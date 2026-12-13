@@ -2834,7 +2834,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
         '</div>' +
         '<div class="zos-col">' +
           '<div class="zos-headline">De gezondheid van je ' + (scanCtx.type === "instelling" ? "instelling" : "praktijk") + '.<br>In <em>&eacute;&eacute;n oogopslag</em>.</div>' +
-          '<div class="zos-sub">Vijf domeinen bepalen je ' + (scanCtx.type === "instelling" ? "resultaat" : "praktijkresultaat") + '. Zie waar je <strong>sterk staat</strong>, waar de kansen liggen en waar je nu het grootste verschil kan maken.</div>' +
+          '<div class="zos-sub">' + (["Geen", "Eén", "Twee", "Drie", "Vier", "Vijf"][Math.min(5, (perspScores || []).length)] || "Vijf") + ' ' + ((perspScores || []).length === 1 ? "domein bepaalt" : "domeinen bepalen") + ' je ' + (scanCtx.type === "instelling" ? "resultaat" : "praktijkresultaat") + '. Zie waar je <strong>sterk staat</strong>, waar de kansen liggen en waar je nu het grootste verschil kan maken.</div>' +
           '<div class="health-card">' +
             '<div class="eyebrow">' + (scanCtx.type === "instelling" ? "Health Score" : "Practice Health Score") + '</div>' +
             '<div class="row"><div class="score">' + overall + '<small>/100</small></div>' +
