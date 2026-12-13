@@ -1598,11 +1598,56 @@
   // Twee aanvullende domeinen uit de bank. Ze staan BEWUST buiten de 5 BSC-perspectieven: de ring,
   // de Practice Health Score en scan_scores naar de backend blijven daardoor ongewijzigd (de backend
   // verwacht precies die 5 sleutels). Ze krijgen een eigen status in het rapport en het scanprofiel.
+  const TOPIC_VIP = {};
   const EXTRA_GROUPS = [
     { key: "kwaliteit", label: "Kwaliteit & veiligheid", domein: "kw", isExtra: true, questions: ["Q1", "Q2", "Q3", "Q4"].map(bankQuestion) },
     { key: "privacy", label: "Privacy & digitale basis", domein: "pv", isExtra: true, questions: ["D1", "D2", "D3"].map(bankQuestion) },
   ];
-  const GROUP_DOMEIN = { financieel: "fin", patient: "pat", processen: "int", team: "leer", leiderschap: "lead", kwaliteit: "kw", privacy: "pv" };
+  const GROUP_DOMEIN = { financieel: "fin", patient: "pat", processen: "int", team: "leer", leiderschap: "lead", kwaliteit: "kw", privacy: "pv", vip: "kw" };
+  // Vlaams kader (woonzorgcentra): kwaliteitsindicatoren van het Vlaams Indicatorenproject. De referentie
+  // is de verdeling over alle Vlaamse woonzorgcentra in het sectorrapport 2023 van het Vlaams Instituut
+  // voor Kwaliteit van Zorg (VIKZ): p20 / p50 (mediaan) / p80 van het percentage per woonzorgcentrum.
+  // Dit is een sectorbenchmark, GEEN wettelijke grenswaarde: Vlaanderen legt voor deze uitkomsten geen
+  // chiffer op. Groen = gelijk aan of beter dan de sectormediaan, amber = tussen mediaan en de
+  // slechtste 20 procent, rood = in de slechtste 20 procent. dir "low" = lager is beter.
+  const VIP_BRON = "Vlaams Indicatorenproject woonzorgcentra, sectorrapport kwaliteitsindicatoren 2023 (VIKZ, 1 oktober 2024)";
+  const VIP = [
+    { id: "dw", short: "Doorligwonden", dir: "low", p20: 0, p50: 1.5, p80: 3.3, sector: 2.1,
+      label: "Hoeveel procent van je bewoners heeft een doorligwonde (categorie 2, 3 of 4) die in jullie woonzorgcentrum is ontstaan? (getal, in %, of Weet ik niet)",
+      improve: "Bespreek met het team waar doorligwonden ontstaan (afdeling, dienst, risicobewoners) en welke preventie (wisselhouding, matras, huidinspectie) je kunt versterken." },
+    { id: "og", short: "Onbedoeld gewichtsverlies (1 maand)", dir: "low", p20: 1.0, p50: 3.4, p80: 7.0, sector: 4.5,
+      label: "Hoeveel procent van je bewoners verloor onbedoeld 5% of meer van het lichaamsgewicht in een maand? (getal, in %, of Weet ik niet)",
+      improve: "Controleer of bewoners maandelijks gewogen worden en wie opvolgt bij gewichtsverlies (diëtist, huisarts, maaltijdbegeleiding)." },
+    { id: "vi", short: "Valincidenten (1 maand)", dir: "low", p20: 10.4, p50: 14.5, p80: 18.6, sector: 14.6,
+      label: "Hoeveel procent van je bewoners had de afgelopen maand minstens één valincident? (getal, in %, of Weet ik niet)",
+      improve: "Analyseer de valincidenten per tijdstip en plaats en bespreek preventieve maatregelen in het team. Registreer elk valincident, ook zonder gevolgen." },
+    { id: "ffo", short: "Fysieke fixatie overdag", dir: "low", p20: 5.6, p50: 13.5, p80: 22.4, sector: 14.5,
+      label: "Bij hoeveel procent van je bewoners wordt overdag minstens één vrijheidsbeperkende maatregel toegepast, bijvoorbeeld een voorzettafel? (getal, in %, of Weet ik niet)",
+      improve: "Evalueer per bewoner of de maatregel nog nodig is en welk alternatief mogelijk is. Leg de afweging en de evaluatie vast." },
+    { id: "ffn", short: "Fysieke fixatie 's nachts", dir: "low", p20: 16.6, p50: 31.6, p80: 43.1, sector: 30.0,
+      label: "Bij hoeveel procent van je bewoners wordt 's nachts minstens één vrijheidsbeperkende maatregel toegepast, bijvoorbeeld bedhekken? (getal, in %, of Weet ik niet)",
+      improve: "Evalueer per bewoner of bedhekken of een andere maatregel nog nodig is en onderzoek alternatieven zoals een lager bed of een valmat." },
+    { id: "iva", short: "Griepvaccinatie personeel", dir: "high", p20: 25.0, p50: 42.1, p80: 60.4, sector: 44.3,
+      label: "Hoeveel procent van je personeel is gevaccineerd tegen griep? (getal, in %, of Weet ik niet)",
+      improve: "Bekijk met de preventieadviseur welke drempels er zijn en hoe je vaccinatie laagdrempelig kunt aanbieden." },
+    { id: "pzl", short: "Plan voor zorg rond levenseinde", dir: "high", p20: 36.8, p50: 64.3, p80: 85.3, sector: 62.4,
+      label: "Voor hoeveel procent van je bewoners is er een plan voor zorg rond het levenseinde? (getal, in %, of Weet ik niet)",
+      improve: "Plan gesprekken over vroegtijdige zorgplanning bij opname en bij elke grote wijziging in de toestand van de bewoner." },
+  ];
+  function vipStatus(ind, v) {
+    const n = parseFloat(v);
+    if (v === undefined || v === null || v === "" || isNaN(n)) return null;
+    if (ind.dir === "low") return n <= ind.p50 ? "green" : n <= ind.p80 ? "amber" : "red";
+    return n >= ind.p50 ? "green" : n >= ind.p20 ? "amber" : "red";
+  }
+  function vipQuestion(ind) {
+    return { key: "vip_" + ind.id, label: ind.label, ctx: "I:afdeling,directie", numeric: { min: 0, max: 100 }, skippable: true, noBackend: true,
+      quick: ["Weet ik niet"], improve: ind.improve, domein: "kw",
+      status: (v) => vipStatus(ind, v) };
+  }
+  EXTRA_GROUPS.push({ key: "vip", label: "Vlaamse kwaliteitsindicatoren", domein: "kw", isExtra: true, questions: VIP.map(vipQuestion) });
+  VIP.forEach((ind) => { TOPIC_VIP["vip_" + ind.id] = ind.short; });
+
 
   function qsOf(group, env) { return group.questions.filter((q) => qVisible(q, env)); }
   // Alleen vragen met een status (en een niet-null uitkomst) tellen mee.
@@ -1628,7 +1673,7 @@
     onderscheid: "Onderscheidend vermogen", schaalbaarheid: "Schaalbaarheid", onafhankelijkheid: "Afhankelijkheid van jou",
     prioriteitsscherpte: "Prioriteiten stellen", terugkerendeOmzet: "Terugkerende omzet",
   };
-  function topicOf(q, fallbackLabel) { return TOPIC_V2[q.key] || TOPIC_LABELS[q.key] || fallbackLabel || "Aandachtspunt"; }
+  function topicOf(q, fallbackLabel) { return TOPIC_VIP[q.key] || TOPIC_V2[q.key] || TOPIC_LABELS[q.key] || fallbackLabel || "Aandachtspunt"; }
 
   // Afgeleid totaal: per behandelaar x aantal behandelaars (solo = 1). De bestaande statusfuncties
   // (bezetting, no-show, niet-betaald) rekenen met answers.maxCapaciteit als 100%-basis.
@@ -2066,6 +2111,7 @@
   // niet werd aanvaard, zodat de gebruiker meteen kan corrigeren.
   function validateAnswer(q, text) {
     if (q.numeric) {
+      if (q.skippable && /^(weet ik niet|overslaan)$/i.test(text.trim())) return { ok: true, value: "" };
       const normalized = text.replace(",", ".").replace(/\s+/g, "");
       const n = parseFloat(normalized);
       if (!/^-?\d+(\.\d+)?$/.test(normalized) || isNaN(n)) {
@@ -2479,13 +2525,13 @@
             '<img class="mark" src="' + ZOS_LOGO_MARK + '" alt="Zenpertise OS" style="width:30px;height:30px;border-radius:8px;flex-shrink:0;">' +
             '<div class="word"><b>ZENPERTISE</b><span>OS</span></div>' +
           '</div>' +
-          '<div class="zos-eyebrow">Practice Balance Scorecard</div>' +
+          '<div class="zos-eyebrow">' + (scanCtx.type === "instelling" ? "Balance Scorecard" : "Practice Balance Scorecard") + '</div>' +
         '</div>' +
         '<div class="zos-col">' +
-          '<div class="zos-headline">De gezondheid van je praktijk.<br>In <em>&eacute;&eacute;n oogopslag</em>.</div>' +
-          '<div class="zos-sub">Vijf domeinen bepalen je praktijkresultaat. Zie waar je <strong>sterk staat</strong>, waar de kansen liggen en waar je nu het grootste verschil kan maken.</div>' +
+          '<div class="zos-headline">De gezondheid van je ' + (scanCtx.type === "instelling" ? "instelling" : "praktijk") + '.<br>In <em>&eacute;&eacute;n oogopslag</em>.</div>' +
+          '<div class="zos-sub">Vijf domeinen bepalen je ' + (scanCtx.type === "instelling" ? "resultaat" : "praktijkresultaat") + '. Zie waar je <strong>sterk staat</strong>, waar de kansen liggen en waar je nu het grootste verschil kan maken.</div>' +
           '<div class="health-card">' +
-            '<div class="eyebrow">Practice Health Score</div>' +
+            '<div class="eyebrow">' + (scanCtx.type === "instelling" ? "Health Score" : "Practice Health Score") + '</div>' +
             '<div class="row"><div class="score">' + overall + '<small>/100</small></div>' +
             (belowTarget.length ? '<div class="trend">' + belowTarget.length + ' van ' + N + ' onder doel</div>' : '<div class="trend">Alle domeinen op doel</div>') +
             '</div>' +
@@ -2509,6 +2555,51 @@
         '</div>' +
       '</div>'
     );
+  }
+
+
+  // Grafiek "jouw resultaat t.o.v. de Vlaamse sector": per indicator een balk met drie zones
+  // (goed / aandacht / slechtste 20 procent van de Vlaamse woonzorgcentra), de sectormediaan en jouw waarde.
+  function buildVipChartHtml() {
+    const rows = [];
+    VIP.forEach((ind) => {
+      const q = flatQuestions.find((x) => x.key === "vip_" + ind.id);
+      if (!q) return;
+      const v = answers["vip_" + ind.id];
+      const n = parseFloat(v);
+      if (v === undefined || v === "" || isNaN(n)) return;
+      const st = vipStatus(ind, v);
+      const max = Math.max(ind.p80 * 1.5, n * 1.1, 1);
+      const pct = (x) => Math.max(0, Math.min(100, (x / max) * 100));
+      const G = "#cfe3da", A = "#f1ddb0", R = "#efc4bd";
+      let zones;
+      if (ind.dir === "low") zones = [[0, pct(ind.p50), G], [pct(ind.p50), pct(ind.p80), A], [pct(ind.p80), 100, R]];
+      else zones = [[0, pct(ind.p20), R], [pct(ind.p20), pct(ind.p50), A], [pct(ind.p50), 100, G]];
+      const dotCol = st === "green" ? "#2f6f5e" : st === "amber" ? "#c98a2c" : "#c0392b";
+      let bar = '<div style="position:relative;height:14px;border-radius:7px;overflow:hidden;background:#eee;">';
+      zones.forEach((z) => { bar += '<div style="position:absolute;top:0;bottom:0;left:' + z[0] + '%;width:' + (z[1] - z[0]) + '%;background:' + z[2] + ';"></div>'; });
+      bar += '<div style="position:absolute;top:0;bottom:0;left:' + pct(ind.p50) + '%;width:2px;background:#22302b;opacity:.55;"></div></div>';
+      bar += '<div style="position:relative;height:0;"><div style="position:absolute;top:-18px;left:calc(' + pct(n) + '% - 6px);width:12px;height:22px;border-radius:6px;background:' + dotCol + ';border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);"></div></div>';
+      rows.push(
+        '<div style="margin:0 0 18px;">' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:5px;"><strong>' + escapeHtml(ind.short) + '</strong>' +
+          '<span>jij: <strong>' + n + '%</strong> &middot; sectormediaan ' + String(ind.p50).replace(".", ",") + '%</span></div>' + bar +
+          '<div style="font-size:11px;color:#6b7a74;margin-top:10px;">' + (ind.dir === "low" ? "Lager is beter" : "Hoger is beter") + ' &middot; slechtste 20% van de sector: ' + (ind.dir === "low" ? "boven " + String(ind.p80).replace(".", ",") : "onder " + String(ind.p20).replace(".", ",")) + '%</div>' +
+        '</div>');
+    });
+    if (!rows.length) return "";
+    return '<div class="vip-chart" style="margin:16px 20px;padding:16px 18px;border:1px solid #e4dcc9;border-radius:12px;background:#fffdf8;">' +
+      '<h3 style="margin:0 0 4px;font-size:16px;color:#17382f;">Vlaamse kwaliteitsindicatoren: jouw resultaat t.o.v. de sector</h3>' +
+      '<div style="font-size:12px;color:#6b7a74;margin-bottom:14px;">Groen: gelijk aan of beter dan de mediaan van de Vlaamse woonzorgcentra. Oranje: tussen de mediaan en de slechtste 20%. Rood: in de slechtste 20%. Dit is een vergelijking met de sector, geen wettelijke grenswaarde.</div>' +
+      rows.join("") +
+      '<div style="font-size:11px;color:#6b7a74;">Bron: ' + escapeHtml(VIP_BRON) + '. Eigen registratie en definities zoals in het Vlaams Indicatorenproject.</div>' +
+      '</div>';
+  }
+  function buildKaderHtml() {
+    if (scanCtx.type !== "instelling") return "";
+    return '<div class="kader" style="margin:0 20px 16px;padding:14px 18px;background:#f6f1e7;border-radius:12px;font-size:12px;line-height:1.5;color:#22302b;">' +
+      '<strong>Vlaams kader.</strong> Woonzorgcentra werken onder het Woonzorgdecreet van 15 februari 2019 en het bijhorende uitvoeringsbesluit met de erkenningsnormen. Kwaliteit wordt in Vlaanderen opgevolgd via het Vlaams Indicatorenproject. Deze scan vervangt geen inspectie, kwaliteitssysteem of juridisch advies; controleer de geldende normen altijd bij Zorg en Gezondheid.' +
+      '</div>';
   }
 
   function showReport() {
@@ -2646,6 +2737,8 @@
         buildBscDashboardHtml(perspScores, chartSvg, quickWins) +
         keyInsightHtml +
         '<div class="score-grid">' + scoreCardsHtml + '</div>' +
+        buildVipChartHtml() +
+        buildKaderHtml() +
         '<div class="improve-wrapper">' +
           '<div class="improve-list' + (hasImprovements ? ' locked' : '') + '" id="improveList"><h3>Verbeterpunten</h3>' + improveHtml + '</div>' +
           (hasImprovements
@@ -3496,7 +3589,10 @@
     if (answers.v2_L3n && DRUKPATROON_CODES[answers.v2_L3n]) start.drukpatroon = DRUKPATROON_CODES[answers.v2_L3n];
     if (answers.v2_L4n) start.uitstelTaak = answers.v2_L4n;
     if (answers.v2_L5) { const m = answers.v2_L5.split("; ").filter((x) => x && x !== "Geen"); if (m.length) start.vasteMomenten = m; }
+    const indicatoren = {};
+    VIP.forEach((ind) => { const v = parseFloat(answers["vip_" + ind.id]); if (!isNaN(v) && flatQuestions.some((fq) => fq.key === "vip_" + ind.id)) indicatoren[ind.id] = v; });
     const profile = { zenpertiseScan: 1, datum: localDateIso(), context: ctx, scores: scores, kpi0: kpi0, pareto: pareto, acties: acties, start: start };
+    if (Object.keys(indicatoren).length) profile.indicatoren = indicatoren;
     if (flagged.length) profile.kaizen0 = { titel: "Verbeter: " + topicOf(flagged[0].q, flagged[0].g.label) };
     return profile;
   }
