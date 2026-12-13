@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groepsoverzicht — Zenpertise</title>
+<style>
+  :root { --g:#2f6f5e; --dg:#17382f; --gold:#c98a2c; --cr:#f6f1e7; --ink:#22302b; --mut:#6b7a74; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif; background:#f4f6f5; color:var(--ink); }
+  header { background:var(--g); color:#fff; padding:18px 24px; }
+  header h1 { margin:0; font-size:20px; } header p { margin:4px 0 0; font-size:13px; opacity:.9; }
+  main { max-width:1180px; margin:0 auto; padding:20px; }
+  .card { background:#fff; border:1px solid #e4dcc9; border-radius:12px; padding:18px 20px; margin-bottom:18px; }
+  h2 { margin:0 0 8px; font-size:17px; color:var(--dg); }
+  .mut { color:var(--mut); font-size:12px; line-height:1.5; }
+  button, .btn { background:var(--g); color:#fff; border:0; border-radius:8px; padding:9px 14px; font-size:13px; cursor:pointer; }
+  button.alt { background:#fff; color:var(--g); border:1px solid var(--g); }
+  textarea { width:100%; height:110px; border:1px solid #cfd8d4; border-radius:8px; padding:8px; font-family:ui-monospace,Menlo,monospace; font-size:12px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:8px 8px; border-bottom:1px solid #eee; text-align:left; white-space:nowrap; }
+  th { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--mut); }
+  .dot { display:inline-block; min-width:44px; text-align:center; padding:2px 8px; border-radius:10px; font-weight:600; }
+  .green { background:#cfe3da; color:#17382f; } .amber { background:#f1ddb0; color:#6b4a0b; } .red { background:#efc4bd; color:#7a1f14; } .none { background:#eee; color:#888; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  .bar { position:relative; height:16px; border-radius:8px; overflow:hidden; background:#eee; }
+  .bar div { position:absolute; top:0; bottom:0; }
+  .mk { position:absolute; top:-3px; width:10px; height:22px; border-radius:5px; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transform:translateX(-5px); }
+  .scroll { overflow-x:auto; }
+  .ind { margin:0 0 26px; }
+  .ind .t { display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px; }
+  .warn { background:var(--cr); border-radius:10px; padding:12px 14px; font-size:12px; line-height:1.5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Zenpertise Groepsoverzicht</h1>
+  <p>Vergelijk meerdere woonzorgcentra of locaties met elkaar en met de Vlaamse sector. Alles gebeurt in je browser: er wordt niets verstuurd of bewaard.</p>
+</header>
+<main>
+  <div class="card">
+    <h2>1. Lees de gegevens in</h2>
+    <p class="mut">Voeg per locatie het scanprofiel (.json) toe dat je na de scan downloadt. De bestandsnaam wordt de locatienaam, hernoem het bestand dus vooraf naar de locatie. Je kunt ook cijfers uit je eigen systemen plakken (zie punt 2).</p>
+    <div class="row">
+      <input type="file" id="files" accept=".json,application/json" multiple>
+      <button class="alt" id="clear">Alles wissen</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>2. Of plak je eigen cijfers (optioneel)</h2>
+    <p class="mut">Een regel per locatie, kolommen gescheiden door een komma of tab. Kolommen: <code>locatie, dw, og, vi, ffo, ffn, iva, pzl</code> (alle in procent, lege cel mag). Betekenis: doorligwonden, onbedoeld gewichtsverlies, valincidenten, fysieke fixatie overdag, fysieke fixatie 's nachts, griepvaccinatie personeel, plan voor zorg rond levenseinde.</p>
+    <textarea id="csv" placeholder="Locatie A, 2.1, 3.0, 12, 10, 30, 45, 70&#10;Locatie B, 4.0, 5.5, 19, 20, 40, 30, 50"></textarea>
+    <div class="row" style="margin-top:8px;"><button id="addCsv">Toevoegen</button></div>
+  </div>
+  <div id="out"></div>
+  <div class="warn">
+    <strong>Let op.</strong> De vergelijking gebruikt de verdeling over alle Vlaamse woonzorgcentra uit het sectorrapport 2023 van het Vlaams Instituut voor Kwaliteit van Zorg (Vlaams Indicatorenproject, 1 oktober 2024). Het is een sectorbenchmark, geen wettelijke grenswaarde, en niet gecorrigeerd voor bewonersprofiel. Gebruik geen namen van bewoners of personeel in de bestanden.
+  </div>
+</main>
+<script>
+(function () {
+  var VIP = [
+    { id:"dw", short:"Doorligwonden", dir:"low", p20:0, p50:1.5, p80:3.3 },
+    { id:"og", short:"Onbedoeld gewichtsverlies (1 maand)", dir:"low", p20:1.0, p50:3.4, p80:7.0 },
+    { id:"vi", short:"Valincidenten (1 maand)", dir:"low", p20:10.4, p50:14.5, p80:18.6 },
+    { id:"ffo", short:"Fysieke fixatie overdag", dir:"low", p20:5.6, p50:13.5, p80:22.4 },
+    { id:"ffn", short:"Fysieke fixatie 's nachts", dir:"low", p20:16.6, p50:31.6, p80:43.1 },
+    { id:"iva", short:"Griepvaccinatie personeel", dir:"high", p20:25.0, p50:42.1, p80:60.4 },
+    { id:"pzl", short:"Plan voor zorg rond levenseinde", dir:"high", p20:36.8, p50:64.3, p80:85.3 }
+  ];
+  var DOMEINEN = { fin:"Financieel", pat:"Bewoner en familie", int:"Interne processen", leer:"Leren en groeien", lead:"Leiderschap", kw:"Kwaliteit", pv:"Privacy" };
+  var locs = [];
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function status(ind, v){ if (v==null||isNaN(v)) return null; if (ind.dir==="low") return v<=ind.p50?"green":v<=ind.p80?"amber":"red"; return v>=ind.p50?"green":v>=ind.p20?"amber":"red"; }
+  function num(x){ x = parseFloat(String(x).replace(",", ".")); return isNaN(x) ? null : x; }
+  function addProfile(name, p) {
+    var l = { naam:name, niveau:(p.context&&p.context.niveau)||"", ind:{}, cnt:{green:0,amber:0,red:0}, dom:{} };
+    (p.scores||[]).forEach(function(s){ var k = s.status==="groen"?"green":s.status==="rood"?"red":"amber"; l.cnt[k]++; var d=l.dom[s.domein]||(l.dom[s.domein]={green:0,amber:0,red:0}); d[k]++; });
+    var i = p.indicatoren||{}; VIP.forEach(function(v){ if (i[v.id]!=null) l.ind[v.id]=num(i[v.id]); });
+    locs.push(l);
+  }
+  document.getElementById("files").addEventListener("change", function(e){
+    var fs = Array.prototype.slice.call(e.target.files), n = fs.length;
+    fs.forEach(function(f){
+      var r = new FileReader();
+      r.onload = function(){ try { var p = JSON.parse(r.result); if (!p.zenpertiseScan) throw 0; addProfile(f.name.replace(/\.json$/i,"").replace(/^zenpertise-scanprofiel-?/,"")||f.name, p); } catch(err){ alert("Dit is geen Zenpertise-scanprofiel: " + f.name); } if (--n===0) render(); };
+      r.readAsText(f);
+    });
+    e.target.value = "";
+  });
+  document.getElementById("addCsv").onclick = function(){
+    document.getElementById("csv").value.split(/\n/).forEach(function(line){
+      if (!line.trim()) return;
+      var parts = line.split(/\t|;|,/);
+      var name = parts[0].trim(); if (!name) return;
+      var l = { naam:name, niveau:"", ind:{}, cnt:{green:0,amber:0,red:0}, dom:{} };
+      VIP.forEach(function(v, k){ var x = num(parts[k+1]); if (x!=null) l.ind[v.id]=x; });
+      locs.push(l);
+    });
+    document.getElementById("csv").value = ""; render();
+  };
+  document.getElementById("clear").onclick = function(){ locs = []; render(); };
+  function chip(st, txt){ return '<span class="dot '+(st||"none")+'">'+(txt==null?"–":txt)+'</span>'; }
+  function render() {
+    var out = document.getElementById("out");
+    if (!locs.length) { out.innerHTML = ""; return; }
+    var h = '<div class="card"><h2>Overzicht per locatie</h2><div class="scroll"><table><tr><th>Locatie</th><th>Niveau</th><th>Rood</th><th>Oranje</th><th>Groen</th>';
+    VIP.forEach(function(v){ h += '<th>'+esc(v.short)+'</th>'; });
+    h += '</tr>';
+    locs.forEach(function(l){
+      h += '<tr><td><strong>'+esc(l.naam)+'</strong></td><td>'+esc(l.niveau)+'</td><td>'+chip(l.cnt.red?"red":"none",l.cnt.red)+'</td><td>'+chip(l.cnt.amber?"amber":"none",l.cnt.amber)+'</td><td>'+chip(l.cnt.green?"green":"none",l.cnt.green)+'</td>';
+      VIP.forEach(function(v){ var x=l.ind[v.id]; h += '<td>'+chip(status(v,x), x==null?null:String(x).replace(".",",")+"%")+'</td>'; });
+      h += '</tr>';
+    });
+    // gemiddelde
+    h += '<tr><td><strong>Gemiddelde van de groep</strong></td><td></td><td></td><td></td><td></td>';
+    VIP.forEach(function(v){ var xs = locs.map(function(l){return l.ind[v.id];}).filter(function(x){return x!=null;}); var a = xs.length ? xs.reduce(function(s,x){return s+x;},0)/xs.length : null; h += '<td>'+chip(status(v,a), a==null?null:(Math.round(a*10)/10+"").replace(".",",")+"%")+'</td>'; });
+    h += '</tr><tr><td class="mut">Sectormediaan Vlaanderen 2023</td><td></td><td></td><td></td><td></td>';
+    VIP.forEach(function(v){ h += '<td class="mut">'+String(v.p50).replace(".",",")+"%</td>"; });
+    h += '</tr></table></div><p class="mut">Een gemiddelde over locaties is een eenvoudig gemiddelde, niet gewogen naar het aantal bewoners.</p>';
+    h += '<div class="row"><button id="exp" class="alt">Download als CSV</button></div></div>';
+    h += '<div class="card"><h2>Waar staan de locaties t.o.v. de sector?</h2><p class="mut">Elke stip is een locatie. De streep is de sectormediaan. Groen = gelijk aan of beter dan de mediaan, oranje = tussen de mediaan en de slechtste 20%, rood = slechtste 20%.</p>';
+    VIP.forEach(function(v){
+      var vals = locs.map(function(l){return l.ind[v.id];}).filter(function(x){return x!=null;});
+      if (!vals.length) return;
+      var max = Math.max(v.p80*1.5, Math.max.apply(null, vals)*1.1, 1);
+      function pc(x){ return Math.max(0,Math.min(100,x/max*100)); }
+      var z = v.dir==="low" ? [[0,pc(v.p50),"#cfe3da"],[pc(v.p50),pc(v.p80),"#f1ddb0"],[pc(v.p80),100,"#efc4bd"]] : [[0,pc(v.p20),"#efc4bd"],[pc(v.p20),pc(v.p50),"#f1ddb0"],[pc(v.p50),100,"#cfe3da"]];
+      h += '<div class="ind"><div class="t"><strong>'+esc(v.short)+'</strong><span class="mut">'+(v.dir==="low"?"Lager is beter":"Hoger is beter")+' · mediaan '+String(v.p50).replace(".",",")+'%</span></div><div class="bar">';
+      z.forEach(function(q){ h += '<div style="left:'+q[0]+'%;width:'+(q[1]-q[0])+'%;background:'+q[2]+'"></div>'; });
+      h += '<div style="left:'+pc(v.p50)+'%;width:2px;background:#22302b;opacity:.55"></div>';
+      locs.forEach(function(l){ var x=l.ind[v.id]; if (x==null) return; var st=status(v,x); h += '<span class="mk" title="'+esc(l.naam)+': '+x+'%" style="left:'+pc(x)+'%;background:'+(st==="green"?"#2f6f5e":st==="amber"?"#c98a2c":"#c0392b")+'"></span>'; });
+      h += '</div></div>';
+    });
+    h += '</div>';
+    out.innerHTML = h;
+    var ex = document.getElementById("exp");
+    if (ex) ex.onclick = function(){
+      var rows = [["locatie","niveau","rood","oranje","groen"].concat(VIP.map(function(v){return v.id;})).join(";")];
+      locs.forEach(function(l){ rows.push([l.naam,l.niveau,l.cnt.red,l.cnt.amber,l.cnt.green].concat(VIP.map(function(v){return l.ind[v.id]==null?"":l.ind[v.id];})).join(";")); });
+      var b = new Blob([rows.join("\n")], {type:"text/csv"}), a = document.createElement("a");
+      a.href = URL.createObjectURL(b); a.download = "zenpertise-groepsoverzicht.csv"; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); URL.revokeObjectURL(a.href); }, 500);
+    };
+  }
+})();
+</script>
+</body>
+</html>
