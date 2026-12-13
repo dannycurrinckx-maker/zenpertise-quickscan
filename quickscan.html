@@ -2096,6 +2096,22 @@
     // Praktijkcontinuiteit (praktijken). Voor een instelling vervalt dit blok: de bank heeft daar een eigen blok voor.
     PC_QUESTIONS.filter((q) => qVisible(q, env)).forEach((q) => list.push({ perspKey: "praktijkwerking", perspLabel: "Praktijkwerking", isPC: true, ...q }));
     BSC.concat(EXTRA_GROUPS).forEach((persp) => persp.questions.filter((q) => qVisible(q, env)).forEach((q) => list.push({ perspKey: persp.key, perspLabel: persp.label, groupDomein: GROUP_DOMEIN[persp.key], isExtra: !!persp.isExtra, ...q })));
+    // Instelling: de vragenlijst spreekt over inkomsten, bewoners en afdeling i.p.v. omzet, patienten en praktijk.
+    if (env.code === "I") {
+      const wie = env.niveau === "team" ? "je team" : env.niveau === "directie" ? "de instelling" : "je afdeling";
+      const INST = {
+        omzetTrend: { label: "Zijn de inkomsten van de instelling de afgelopen 6 maanden gestegen, gelijk gebleven of gedaald?",
+          improve: { amber: "De inkomsten stagneren: breng in kaart welke posten (bv. bezetting, zorgzwaarte, bijkomende diensten) achterblijven en wat je daar aan kan doen.", rood: "Breng in kaart wat de daling in inkomsten veroorzaakt (bezettingsgraad, zorgzwaarte-inschaling, financiering) en stel een gericht herstelplan op." } },
+        v2_F4: { label: "Ruwweg welk deel van je inkomsten gaat naar vaste kosten (huur, personeel, leasing)?" },
+        tevredenheid: { label: "Hoe vaak meet je de tevredenheid van bewoners en familie?",
+          quick: ["Structureel — vast meetmoment of vaste vraag, bv. jaarlijks of na elk familiecontact", "Af en toe — soms een informele vraag, geen vast systeem", "Nooit — ik vraag er niet actief naar"],
+          improve: "Voer een vast, kort meetmoment in voor bewoners en familie (bv. een korte vragenlijst of een vaste vraag in het familiegesprek) zodat je trends vroeg opmerkt." },
+        onafhankelijkheid: { label: "Kan " + wie + " minstens één week goed blijven draaien als jij er zelf niet bent (ziekte, vakantie), zonder dat bewoners dat sterk merken?",
+          improve: "Breng in kaart welke beslissingen of taken enkel bij jou liggen, en draag er bewust één per maand over aan een collega, zodat je minder afhankelijk wordt van je eigen aanwezigheid." },
+        v2_L4n: { label: "Welke taak stel je het vaakst uit? (korte tekst, geen namen van personen of bewoners)" },
+      };
+      list.forEach((q) => { const o = INST[q.key]; if (o) Object.assign(q, o); });
+    }
     return list;
   }
 
