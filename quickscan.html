@@ -2072,10 +2072,17 @@
     // Eerst het niveau (instelling), zodat de aantalvraag per niveau kan verwijzen naar team, afdeling of instelling.
     if (env.code === "I") setup(bankQuestion("B4"));
     if (env.code !== "S") {
-      const b3 = bankQuestion("B3");
       const waar = env.code === "G" ? "in je praktijk" : env.niveau === "team" ? "in jouw team" : env.niveau === "afdeling" ? "op jouw afdeling" : env.niveau === "directie" ? "in de hele instelling" : "in jouw team, afdeling of instelling";
-      b3.label = "Hoeveel zorgverleners werken er " + waar + "? Tel het aantal personen (koppen), niet het aantal FTE (voltijdse equivalenten). Een schatting volstaat.";
-      setup(b3);
+      const tel = " Tel het aantal personen (koppen), niet het aantal FTE (voltijdse equivalenten). Een schatting volstaat.";
+      if (env.code === "I") {
+        // Instelling: apart verpleegkundigen en zorgkundigen; v2_B3 (totaal) wordt hieruit afgeleid.
+        setup({ key: "v2_B3v", label: "Hoeveel verpleegkundigen werken er " + waar + "?" + tel, numeric: { min: 0 }, ctx: "I", noBackend: true });
+        setup({ key: "v2_B3z", label: "En hoeveel zorgkundigen werken er " + waar + "?" + tel, numeric: { min: 0 }, ctx: "I", noBackend: true });
+      } else {
+        const b3 = bankQuestion("B3");
+        b3.label = "Hoeveel behandelaars of zorgverleners werken er " + waar + "?" + tel;
+        setup(b3);
+      }
     }
     if (env.code !== "I") setup(bankQuestion("B5"));
     // Taak #385/#386 — conventiestatus (RIZIV/mutualiteit): enkel praktijken, niet voor dierenarts of instelling.
@@ -2367,6 +2374,10 @@
     // v2: afgeleide capaciteit bijwerken, en na het niveau (instelling) de vragenlijst opnieuw opbouwen
     // omdat sommige vragen enkel op bepaalde niveaus getoond worden. De basisvragen staan vooraan,
     // dus qIndex blijft geldig.
+    if (q.key === "v2_B3v" || q.key === "v2_B3z") {
+      const tot = (parseFloat(answers.v2_B3v) || 0) + (parseFloat(answers.v2_B3z) || 0);
+      answers.v2_B3 = String(Math.max(1, tot));
+    }
     if (q.key === "v2_B5" || q.key === "v2_B3") updateDerivedCapacity();
     if (q.key === "v2_B4") flatQuestions = buildFlatQuestions(currentSector, currentEnv());
 
@@ -3766,6 +3777,7 @@
     const type = scanCtx.type || "solo";
     const ctx = { type: type, sector: currentSector && SECTORS[currentSector] ? SECTORS[currentSector].name : "", aantalBehandelaars: type === "solo" ? 1 : numAns("v2_B3") };
     if (type === "instelling") ctx.niveau = niveauCodeOf(answers);
+    if (type === "instelling") { ctx.verpleegkundigen = numAns("v2_B3v"); ctx.zorgkundigen = numAns("v2_B3z"); }
     return ctx;
   }
 
