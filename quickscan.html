@@ -10,7 +10,6 @@ function build(){var u=document.createElement("div");u.id="zpLockUi";u.innerHTML
 function go(){var v=document.getElementById("zpLockIn").value.trim().toUpperCase();sha(v).then(function(x){if(x===H){try{sessionStorage.setItem(K,H)}catch(e){}d.className=d.className.replace(" zp-locked","");u.remove();}else{document.getElementById("zpLockErr").textContent="Onjuiste code.";}})}
 document.getElementById("zpLockBtn").onclick=go;document.getElementById("zpLockIn").onkeydown=function(e){if(e.key==="Enter")go()};}
 if(document.body)build();else document.addEventListener("DOMContentLoaded",build);})();</script>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zenpertise Quick Scan</title>
@@ -613,7 +612,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
           key: "teamTevredenheid", label: "Hoe tevreden is het team gemiddeld? (schaal 1-5)",
           quick: ["5", "4", "3", "2", "1"],
           numeric: { min: 1, max: 5 },
-          status: (v) => { const n = parseFloat(v); if (isNaN(n)) return "amber"; if (n >= 4) return "green"; if (n === 3) return "amber"; return "red"; },
+          status: (v) => { const n = parseFloat(v); if (isNaN(n)) return "amber"; if (n >= 4) return "green"; if (n >= 3) return "amber"; return "red"; },
           improve: "Zet een korte, terugkerende teampuls-survey op om vroeg signalen van dalende tevredenheid op te vangen.",
         },
         {
@@ -1674,7 +1673,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
     { id: "bel", art: "26", short: "Beleid per aandachtsgebied",
       label: "Is er een beleid rond valpreventie, doorligwonden, ondervoeding, infectiepreventie, vrijheidsbeperkende maatregelen, dementiezorg en levenseinde, in overeenstemming met de praktijk?" },
     { id: "bil", art: "27 en 28", short: "BelRAI-inschaling",
-      label: "Wordt de zorgzwaarte van elke nieuwe bewoner binnen één maand na opname vastgesteld met het BelRAI-instrument?" },
+      label: "Wordt de zorgzwaarte van elke nieuwe bewoner binnen acht weken na opname vastgesteld met het BelRAI-instrument, en wordt vóór de opname nagegaan of er een actuele BelRAI bestaat?" },
     { id: "wzl", art: "30", short: "Digitaal woonzorgleefplan",
       label: "Heeft elke bewoner een digitaal woonzorgleefplan met onder meer het medicatieschema, afspraken over fixatie en een liaisonfiche?" },
     { id: "ov", art: "31", short: "Overleg over het leefplan",
@@ -1780,7 +1779,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
       ["95% of meer", "90 tot 95%", "Onder 90%"], ["g", "a", "r"],
       { ctx: "I:directie", domein: "fin", improve: "Zoek uit waarom bedden leeg blijven (wachtlijst, opnametempo, renovatie, personeelstekort) en wat een daling van één procentpunt aan inkomsten kost." }),
     zQuestion("z_res", "Hoe verhoudt het financiële resultaat van het afgelopen jaar zich tot het jaar daarvoor?",
-      ["Beter dan het jaar ervoor", "Ongeveer gelijk", "Slechter, maar nog positief", "Negatief resultaat"], ["g", "g", "a", "r"],
+      ["Positief en beter dan het jaar ervoor", "Positief en ongeveer gelijk", "Positief, maar slechter dan het jaar ervoor", "Negatief resultaat (ook als beter dan vorig jaar)"], ["g", "a", "a", "r"],
       { ctx: "I:directie", domein: "fin", improve: "Ontleed het resultaat in inkomsten, personeelskosten, uitzend en overige kosten, en bepaal welke post het verschil verklaart." }),
   ];
   const Z_TEAM = [
