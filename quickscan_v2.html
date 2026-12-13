@@ -1648,6 +1648,50 @@
   EXTRA_GROUPS.push({ key: "vip", label: "Vlaamse kwaliteitsindicatoren", domein: "kw", isExtra: true, questions: VIP.map(vipQuestion) });
   VIP.forEach((ind) => { TOPIC_VIP["vip_" + ind.id] = ind.short; });
 
+  // Erkenningsnormen woonzorgcentra: de verplichtingen die Zorginspectie toetst. Bron: Besluit van de
+  // Vlaamse Regering van 28 juni 2019 betreffende de programmatie, de erkenningsvoorwaarden en de
+  // subsidieregeling voor woonzorgvoorzieningen, bijlage 11 (woonzorgcentra), artikelnummering zoals in
+  // de tekst op Themis (Vlaamse Codex). Zelfevaluatie, geen inspectie: de tekst kan sindsdien gewijzigd zijn.
+  const ERK_BRON = "Besluit van de Vlaamse Regering van 28 juni 2019, bijlage 11 (erkenningsvoorwaarden woonzorgcentra), geconsolideerde tekst op Themis (Vlaamse overheid)";
+  const ERK = [
+    { id: "kh", art: "25", short: "Kwaliteitshandboek",
+      label: "Heeft jullie woonzorgcentrum een kwaliteitshandboek met de verplichte procedures (onthaal en opname, vrijheidsbeperkende maatregelen, klachten, geneesmiddelenmanagement, grensoverschrijdend gedrag) en volgt de praktijk dat handboek?" },
+    { id: "bel", art: "26", short: "Beleid per aandachtsgebied",
+      label: "Is er een beleid rond valpreventie, doorligwonden, ondervoeding, infectiepreventie, vrijheidsbeperkende maatregelen, dementiezorg en levenseinde, in overeenstemming met de praktijk?" },
+    { id: "bil", art: "27 en 28", short: "BelRAI-inschaling",
+      label: "Wordt de zorgzwaarte van elke nieuwe bewoner binnen één maand na opname vastgesteld met het BelRAI-instrument?" },
+    { id: "wzl", art: "30", short: "Digitaal woonzorgleefplan",
+      label: "Heeft elke bewoner een digitaal woonzorgleefplan met onder meer het medicatieschema, afspraken over fixatie en een liaisonfiche?" },
+    { id: "ov", art: "31", short: "Overleg over het leefplan",
+      label: "Wordt het woonzorgleefplan periodiek met de bewoner of vertegenwoordiger besproken en bijgestuurd?" },
+    { id: "wa", art: "33", short: "Visie en jaarplan wonen en leven",
+      label: "Is er een uitgeschreven visie op begeleiding wonen en leven en een jaarplan met activiteiten?" },
+    { id: "pal", art: "34", short: "Team vroegtijdige zorgplanning en palliatieve zorg",
+      label: "Is er een interdisciplinair team voor vroegtijdige zorgplanning, palliatieve zorg en levenseindezorg met minstens de coördinerende en raadgevende arts?" },
+    { id: "med", art: "35", short: "Reglement medische activiteit",
+      label: "Heeft elke behandelende arts het algemeen reglement van de medische activiteit ontvangen en ondertekend?" },
+    { id: "sam", art: "37", short: "Samenwerkingsovereenkomsten",
+      label: "Zijn er schriftelijke overeenkomsten met een geriatrische dienst, een palliatief netwerk en het regionale platform ziekenhuishygiëne?" },
+    { id: "kl", art: "42", short: "Klachtenprocedure",
+      label: "Is er een klachtenprocedure met een aangeduide klachtenbehandelaar, en krijgt de indiener feedback binnen de afgesproken termijn?" },
+    { id: "kc", art: "46", short: "Kwaliteitscoördinator",
+      label: "Doet het woonzorgcentrum een beroep op een kwaliteitscoördinator?" },
+    { id: "wp", art: "24", short: "Warmteactieplan",
+      label: "Is er een intern warmteactieplan dat in werking treedt bij de waarschuwingsfase van het Vlaams warmteactieplan?" },
+    { id: "bv", art: "50", short: "Brandveiligheid",
+      label: "Voldoet het woonzorgcentrum aan de brandveiligheidsreglementering (brandweerverslag in orde)?" },
+  ];
+  const ERK_OPTS = ["Ja, aantoonbaar", "Gedeeltelijk", "Nee", "Weet ik niet"];
+  function erkStatus(v) { return v === ERK_OPTS[0] ? "green" : v === ERK_OPTS[1] ? "amber" : v === ERK_OPTS[2] ? "red" : null; }
+  function erkQuestion(e) {
+    return { key: "erk_" + e.id, label: e.label + " (art. " + e.art + ")", ctx: "I:afdeling,directie", quick: ERK_OPTS.slice(), noBackend: true, domein: "kw",
+      improve: "Controleer art. " + e.art + " van bijlage 11 bij het besluit van 28 juni 2019 en leg schriftelijk vast hoe jullie hieraan voldoen, zodat het bij een inspectie aantoonbaar is.",
+      status: erkStatus };
+  }
+  EXTRA_GROUPS.push({ key: "erk", label: "Erkenningsnormen (inspectie)", domein: "kw", isExtra: true, questions: ERK.map(erkQuestion) });
+  GROUP_DOMEIN.erk = "kw";
+  ERK.forEach((e) => { TOPIC_VIP["erk_" + e.id] = e.short; });
+
 
   function qsOf(group, env) { return group.questions.filter((q) => qVisible(q, env)); }
   // Alleen vragen met een status (en een niet-null uitkomst) tellen mee.
@@ -2595,10 +2639,39 @@
       '<div style="font-size:11px;color:#6b7a74;">Bron: ' + escapeHtml(VIP_BRON) + '. Eigen registratie en definities zoals in het Vlaams Indicatorenproject.</div>' +
       '</div>';
   }
+  // Overzicht erkenningsnormen: per norm het artikel, jouw antwoord en de status.
+  function buildErkHtml() {
+    const rows = [];
+    ERK.forEach((e) => {
+      const q = flatQuestions.find((x) => x.key === "erk_" + e.id);
+      const v = answers["erk_" + e.id];
+      if (!q || !v) return;
+      const st = erkStatus(v);
+      const col = st === "green" ? "#2f6f5e" : st === "amber" ? "#c98a2c" : st === "red" ? "#c0392b" : "#9aa5a0";
+      rows.push('<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #eee;font-size:13px;">' +
+        '<span style="width:11px;height:11px;border-radius:50%;background:' + col + ';flex:none;"></span>' +
+        '<span style="flex:1;"><strong>' + escapeHtml(e.short) + '</strong> <span style="color:#6b7a74;">&middot; art. ' + escapeHtml(e.art) + '</span></span>' +
+        '<span style="color:#22302b;">' + escapeHtml(v) + '</span></div>');
+    });
+    if (!rows.length) return "";
+    return '<div class="erk-chart" style="margin:16px 20px;padding:16px 18px;border:1px solid #e4dcc9;border-radius:12px;background:#fffdf8;">' +
+      '<h3 style="margin:0 0 4px;font-size:16px;color:#17382f;">Erkenningsnormen woonzorgcentra: jouw zelfevaluatie</h3>' +
+      '<div style="font-size:12px;color:#6b7a74;margin-bottom:10px;">Dit zijn verplichtingen uit de erkenningsvoorwaarden waarop Zorginspectie toetst. Groen: aantoonbaar in orde. Oranje: gedeeltelijk. Rood: niet in orde. Dit is je eigen inschatting, geen inspectieresultaat.</div>' +
+      rows.join("") +
+      '<div style="font-size:11px;color:#6b7a74;margin-top:10px;">Bron: ' + escapeHtml(ERK_BRON) + '. Artikelnummers volgens die tekst; controleer de laatst geldende versie.</div>' +
+      '</div>';
+  }
   function buildKaderHtml() {
     if (scanCtx.type !== "instelling") return "";
+    const staff = [["O", "0,25", "-", "-"], ["A", "1,20", "1,05", "-"], ["B", "5", "5,2", "1"], ["C", "5", "6,2", "1,5"], ["Cd", "5", "6,7", "1,5"], ["D", "1,2", "5,2", "2,6"]];
+    let t = '<table style="border-collapse:collapse;width:100%;font-size:12px;margin:8px 0;"><tr style="background:#ece6d6;text-align:left;"><th style="padding:4px 8px;">Categorie</th><th style="padding:4px 8px;">Verpleegkundigen</th><th style="padding:4px 8px;">Zorgkundigen</th><th style="padding:4px 8px;">Reactivering</th></tr>';
+    staff.forEach((r) => { t += '<tr>' + r.map((c) => '<td style="padding:4px 8px;border-top:1px solid #e4dcc9;">' + c + '</td>').join("") + '</tr>'; });
+    t += '</table>';
     return '<div class="kader" style="margin:0 20px 16px;padding:14px 18px;background:#f6f1e7;border-radius:12px;font-size:12px;line-height:1.5;color:#22302b;">' +
-      '<strong>Vlaams kader.</strong> Woonzorgcentra werken onder het Woonzorgdecreet van 15 februari 2019 en het bijhorende uitvoeringsbesluit met de erkenningsnormen. Kwaliteit wordt in Vlaanderen opgevolgd via het Vlaams Indicatorenproject. Deze scan vervangt geen inspectie, kwaliteitssysteem of juridisch advies; controleer de geldende normen altijd bij Zorg en Gezondheid.' +
+      '<strong>Vlaams kader.</strong> Woonzorgcentra werken onder het Woonzorgdecreet van 15 februari 2019 en het uitvoeringsbesluit van 28 juni 2019 (erkenningsvoorwaarden: bijlage 11). Zorginspectie toetst de erkenningsvoorwaarden. Kwaliteit wordt opgevolgd via het Vlaams Indicatorenproject.' +
+      '<div style="margin-top:10px;"><strong>Gefinancierde personeelsnormen per 30 bewoners (in voltijds equivalenten, vanaf 1 juli 2021)</strong>' + t +
+      'Bron: Departement Zorg, brief TFO/2021/07 van 28 juni 2021 (VIA6-akkoord), Vlaamse sociale bescherming. Deze normen kunnen sindsdien geïndexeerd of gewijzigd zijn; vergelijk ze met de laatst geldende versie. Dit zijn financieringsnormen en geen resultaat van deze scan.</div>' +
+      '<div style="margin-top:8px;">Deze scan vervangt geen inspectie, kwaliteitssysteem of juridisch advies. Controleer de geldende normen altijd bij Zorg en Gezondheid.</div>' +
       '</div>';
   }
 
@@ -2737,7 +2810,7 @@
         buildBscDashboardHtml(perspScores, chartSvg, quickWins) +
         keyInsightHtml +
         '<div class="score-grid">' + scoreCardsHtml + '</div>' +
-        buildVipChartHtml() +
+        buildVipChartHtml() + buildErkHtml() +
         buildKaderHtml() +
         '<div class="improve-wrapper">' +
           '<div class="improve-list' + (hasImprovements ? ' locked' : '') + '" id="improveList"><h3>Verbeterpunten</h3>' + improveHtml + '</div>' +
@@ -3593,6 +3666,9 @@
     VIP.forEach((ind) => { const v = parseFloat(answers["vip_" + ind.id]); if (!isNaN(v) && flatQuestions.some((fq) => fq.key === "vip_" + ind.id)) indicatoren[ind.id] = v; });
     const profile = { zenpertiseScan: 1, datum: localDateIso(), context: ctx, scores: scores, kpi0: kpi0, pareto: pareto, acties: acties, start: start };
     if (Object.keys(indicatoren).length) profile.indicatoren = indicatoren;
+    const erkennings = {};
+    ERK.forEach((e) => { const st = erkStatus(answers["erk_" + e.id]); if (st && flatQuestions.some((fq) => fq.key === "erk_" + e.id)) erkennings[e.id] = st; });
+    if (Object.keys(erkennings).length) profile.erkenningsnormen = erkennings;
     if (flagged.length) profile.kaizen0 = { titel: "Verbeter: " + topicOf(flagged[0].q, flagged[0].g.label) };
     return profile;
   }
