@@ -1572,6 +1572,8 @@
       domein: b.verbeteractie ? b.verbeteractie.domein : undefined,
     };
     if (id === "Q4") q.ctx = "GI"; // bank: "Bij solo: wegvallen."
+    // Teamlead en afdelingshoofd hebben geen financieel inzicht: financiele vragen enkel voor directie.
+    if (id === "F4" || id === "F5" || id === "F7") q.ctx = "SGI:directie";
     if (b.type === "getal") q.numeric = { min: id === "B3" || id === "B5" ? 1 : 0 };
     else if (b.type === "tekst") { q.freeText = true; q.maxLen = 80; q.quick = ["Overslaan"]; q.noBackend = true; }
     else if (b.type === "meerkeuze") { q.multi = true; q.quick = b.opties.slice(); }
@@ -2067,8 +2069,14 @@
     // v2 basisvragen volgens de goedgekeurde bank: B3 (aantal, G en I), B4 (niveau, I), B5 (capaciteit
     // per behandelaar, S en G). De oude totaalvraag maxCapaciteit wordt hieruit afgeleid (zie
     // updateDerivedCapacity en answeredQaList). B1 = sectorkeuze en B2 = startkeuze staan vooraan.
-    if (env.code !== "S") setup(bankQuestion("B3"));
+    // Eerst het niveau (instelling), zodat de aantalvraag per niveau kan verwijzen naar team, afdeling of instelling.
     if (env.code === "I") setup(bankQuestion("B4"));
+    if (env.code !== "S") {
+      const b3 = bankQuestion("B3");
+      const waar = env.code === "G" ? "in je praktijk" : env.niveau === "team" ? "in jouw team" : env.niveau === "afdeling" ? "op jouw afdeling" : env.niveau === "directie" ? "in de hele instelling" : "in jouw team, afdeling of instelling";
+      b3.label = "Hoeveel zorgverleners werken er " + waar + "? Tel het aantal personen (koppen), niet het aantal FTE (voltijdse equivalenten). Een schatting volstaat.";
+      setup(b3);
+    }
     if (env.code !== "I") setup(bankQuestion("B5"));
     // Taak #385/#386 — conventiestatus (RIZIV/mutualiteit): enkel praktijken, niet voor dierenarts of instelling.
     if (env.code !== "I" && sectorKey !== "dierenarts") {
