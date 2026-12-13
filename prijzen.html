@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prijzen — Zenpertise Dashboard</title>
+<style>
+  :root { --primary:#2f6f5e; --primary-dark:#234f42; --bg:#f4f7f6; --border:#dbe4e1; --red:#c0392b; --amber:#c98a2c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:#1f2d29; display:flex; justify-content:center; padding:24px; }
+  .app { width:100%; max-width:760px; }
+  .card { background:#fff; border-radius:14px; box-shadow:0 2px 14px rgba(0,0,0,.06); border:1px solid var(--border); overflow:hidden; }
+  .header { background:var(--primary); color:#fff; padding:18px 22px; }
+  .header h1 { font-size:19px; margin:0 0 3px; } .header p { font-size:13px; margin:0; opacity:.92; }
+  .content { padding:20px 22px 26px; line-height:1.55; font-size:14.5px; }
+  h2 { font-size:15.5px; color:var(--primary-dark); margin:22px 0 8px; }
+  .seg { display:flex; flex-wrap:wrap; gap:8px; }
+  .seg label { flex:1; min-width:150px; border:1px solid var(--border); border-radius:10px; padding:10px 12px; cursor:pointer; background:#fff; }
+  .seg input { margin-right:6px; }
+  .seg label.on { border-color:var(--primary); background:#eef5f2; }
+  .plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+  .plan { border:1px solid var(--border); border-radius:12px; padding:14px; cursor:pointer; background:#fff; text-align:center; }
+  .plan.on { border-color:var(--primary); box-shadow:0 0 0 2px rgba(47,111,94,.25); background:#f6faf8; }
+  .plan .nm { font-size:13px; color:#556; } .plan .pr { font-size:28px; font-weight:700; color:var(--primary-dark); margin:4px 0; } .plan .sm { font-size:12px; color:#667; }
+  label.f { display:block; font-size:12.5px; color:#556; margin:12px 0 4px; }
+  input[type=text], input[type=email] { width:100%; font:inherit; padding:9px 11px; border:1px solid #ccd3ce; border-radius:8px; }
+  .chk { display:flex; gap:8px; align-items:flex-start; font-size:13px; margin:10px 0; color:#33413c; }
+  .chk input { margin-top:3px; }
+  .btn { background:var(--primary); color:#fff; border:0; border-radius:10px; padding:12px 18px; font-size:15px; cursor:pointer; width:100%; margin-top:8px; }
+  .btn:disabled { background:#9db8af; cursor:not-allowed; }
+  .btn.ghost { background:#fff; color:var(--primary); border:1px solid var(--primary); text-align:center; display:block; text-decoration:none; }
+  .note { background:#fbfaf7; border:1px dashed var(--border); border-radius:10px; padding:10px 13px; font-size:13px; color:#556; margin:14px 0; }
+  .msg { font-size:13.5px; margin-top:10px; min-height:18px; } .msg.err { color:var(--red); }
+  .status { border:1px solid var(--border); border-radius:12px; padding:18px; background:#f6faf8; }
+  .status h2 { margin-top:0; }
+  a { color:var(--primary); }
+  .hidden { display:none !important; }
+  .sum { font-size:14px; margin-top:12px; }
+</style>
+</head>
+<body>
+<div class="app"><div class="card">
+  <div class="header">
+    <h1>Zenpertise Dashboard</h1>
+    <p>Opvolging en methodes voor je praktijk. Je gegevens blijven op je eigen toestel.</p>
+  </div>
+  <div class="content">
+
+  <!-- ====== Terugkeer na Mollie: status ====== -->
+  <div id="statusView" class="hidden"></div>
+
+  <!-- ====== Keuze en bestelling ====== -->
+  <div id="orderView">
+    <div id="renewNote" class="note hidden">Je verlengt je licentie: na betaling ontvang je per e-mail een nieuwe code. Voer die in via &ldquo;Nieuwe code invoeren&rdquo; in het dashboard. Je bestaande gegevens blijven behouden.</div>
+    <p>Gratis scan, daarna betaal je enkel wat je gebruikt. Het dashboard is een <strong>eenmalige betaling</strong> voor de gekozen looptijd, <strong>zonder automatische verlenging</strong>. Na afloop kan je je gegevens nog altijd downloaden.</p>
+
+    <h2>1. Voor wie?</h2>
+    <div class="seg" id="typeSeg">
+      <label><input type="radio" name="type" value="solo" checked>Solo praktijk</label>
+      <label><input type="radio" name="type" value="groep">Groepspraktijk</label>
+      <label><input type="radio" name="type" value="instelling">Instelling</label>
+    </div>
+
+    <div id="quoteView" class="hidden">
+      <div class="note">Voor een instelling (bv. woonzorgcentrum, ziekenhuisafdeling) werken we met een offerte op maat. Stuur ons een kort bericht en we nemen contact op.</div>
+      <a id="quoteBtn" class="btn ghost" href="#">Vraag een offerte aan</a>
+    </div>
+
+    <div id="buyView">
+      <h2>2. Looptijd</h2>
+      <div class="plans" id="plans"></div>
+
+      <div class="sum" id="sum"></div>
+
+      <h2>3. Je gegevens</h2>
+      <label class="f" for="naam">Naam</label>
+      <input type="text" id="naam" autocomplete="name" maxlength="120">
+      <label class="f" for="email">E-mailadres (hier ontvang je de licentiecode en de factuur)</label>
+      <input type="email" id="email" autocomplete="email" maxlength="200">
+      <div class="chk"><input type="checkbox" id="consent"><label for="consent">Ik heb de <a href="privacyverklaring.html" target="_blank" rel="noopener">privacyverklaring</a> gelezen en ga ermee akkoord dat Zenpertise mijn naam en e-mailadres verwerkt voor deze bestelling, de factuur en het versturen van de licentiecode.</label></div>
+      <div class="chk"><input type="checkbox" id="waiver"><label for="waiver">Ik wil dat de licentiecode onmiddellijk geleverd wordt en begrijp dat ik daarmee mijn herroepingsrecht voor deze digitale inhoud verlies (voor zover van toepassing).</label></div>
+
+      <button class="btn" id="payBtn" disabled>Betaal veilig via Mollie</button>
+      <div class="msg" id="msg" role="status"></div>
+      <div class="note">Prijzen in euro, geen BTW aangerekend (vrijstelling kleine ondernemingen). Je betaalt via Mollie; Zenpertise ziet je kaart- of bankgegevens niet. Het dashboard is geen medisch hulpmiddel en geen juridisch of fiscaal advies.</div>
+    </div>
+  </div>
+  </div>
+</div></div>
+
+<script>
+(function(){
+"use strict";
+/* ======================= CONFIGURATIE (enige plek met prijzen in deze pagina) =======================
+   LET OP: dit is enkel voor WEERGAVE. De echte prijs wordt altijd door de server berekend
+   (dashboard_license.py); een aangepaste waarde hier verandert dus niets aan het bedrag dat je betaalt.
+   Houd deze waarden gelijk aan dashboard_license.py. */
+const CONFIG = {
+  BACKEND_URL: "https://zenpertise-backend.onrender.com",
+  PRICES_SOLO: { m1: 19, m6: 89, m12: 149 },
+  GROUP_FACTOR: 2.5,                 // groepspraktijk = solo x factor, afgerond op hele euro (half omhoog)
+  BUNDLE_ENABLED: false,             // bundel rapport + 1 maand dashboard; standaard UIT (ook server-side)
+  BUNDLE_PRICE_SOLO: 39,
+  QUOTE_EMAIL: "info@danyuzen.com",
+  PLAN_LABELS: { m1: "1 maand", m6: "6 maanden", m12: "12 maanden", bundel: "Rapport + 1 maand" },
+  POLL_ATTEMPTS: 20, POLL_INTERVAL_MS: 2500
+};
+/* ================================================================================================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const roundEuro = x => Math.floor(x + 0.5);
+function price(plan, type){
+  const base = plan === "bundel" ? CONFIG.BUNDLE_PRICE_SOLO : CONFIG.PRICES_SOLO[plan];
+  return type === "groep" ? roundEuro(base * CONFIG.GROUP_FACTOR) : base;
+}
+const eur = n => "€ " + n;
+
+let type = "solo", plan = "m6";
+
+function renderPlans(){
+  const keys = ["m1", "m6", "m12"].concat(CONFIG.BUNDLE_ENABLED ? ["bundel"] : []);
+  $("plans").innerHTML = keys.map(k => {
+    const sub = k === "bundel" ? "scanrapport + 1 maand dashboard" : (k === "m1" ? "proberen" : (k === "m12" ? "beste prijs per maand" : "populair"));
+    const pm = k === "bundel" ? "" : " &middot; " + eur((price(k, type) / ({ m1: 1, m6: 6, m12: 12 }[k])).toFixed(2).replace(/\.00$/, "")) + " per maand";
+    return '<div class="plan' + (k === plan ? " on" : "") + '" data-plan="' + k + '" role="radio" tabindex="0" aria-checked="' + (k === plan) + '"><div class="nm">' + esc(CONFIG.PLAN_LABELS[k]) + '</div><div class="pr">' + eur(price(k, type)) + '</div><div class="sm">' + sub + pm + '</div></div>';
+  }).join("");
+  $("plans").querySelectorAll(".plan").forEach(el => {
+    const pick = () => { plan = el.dataset.plan; renderPlans(); };
+    el.addEventListener("click", pick);
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+  });
+  $("sum").innerHTML = "Je kiest: <strong>" + esc(CONFIG.PLAN_LABELS[plan]) + "</strong> voor een " + (type === "groep" ? "groepspraktijk" : "solo praktijk") + " &mdash; <strong>" + eur(price(plan, type)) + "</strong>, eenmalig, geen automatische verlenging.";
+}
+function setType(t){
+  type = t;
+  document.querySelectorAll("#typeSeg label").forEach(l => l.classList.toggle("on", l.querySelector("input").value === t));
+  $("quoteView").classList.toggle("hidden", t !== "instelling");
+  $("buyView").classList.toggle("hidden", t === "instelling");
+  if (t !== "instelling") renderPlans();
+}
+function validEmail(v){ return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v); }
+function refresh(){ $("payBtn").disabled = !($("naam").value.trim() && validEmail($("email").value.trim()) && $("consent").checked && $("waiver").checked); }
+
+async function pay(){
+  const btn = $("payBtn"), msg = $("msg");
+  msg.className = "msg"; msg.textContent = "Even geduld, je wordt doorgestuurd naar de betaalpagina...";
+  btn.disabled = true;
+  try {
+    const res = await fetch(CONFIG.BACKEND_URL + "/api/dashboard/create-payment", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      // Enkel keuzes; GEEN prijs. De server bepaalt het bedrag.
+      body: JSON.stringify({ plan: plan, type: type, naam: $("naam").value.trim(), email: $("email").value.trim(), consent: $("consent").checked, withdrawal_waiver: $("waiver").checked })
+    });
+    if (!res.ok) {
+      const b = await res.json().catch(() => ({}));
+      throw new Error(typeof b.detail === "string" ? b.detail : "Serverfout (" + res.status + ")");
+    }
+    const data = await res.json();
+    if (!data.checkout_url) throw new Error("Geen betaallink ontvangen.");
+    window.location.href = data.checkout_url;
+  } catch (e) {
+    msg.className = "msg err"; msg.textContent = "Betalen lukte niet: " + e.message + " Probeer opnieuw of mail naar " + CONFIG.QUOTE_EMAIL + ".";
+    refresh();
+  }
+}
+
+// ---------- terugkeer na Mollie: echte status opvragen (zelfde aanpak als de Quick Scan) ----------
+const COPY = {
+  checking: ["Even geduld...", "We controleren de status van je betaling."],
+  paid: ["Bedankt voor je betaling!", "Je licentiecode en factuur worden nu per e-mail verstuurd. Dat duurt meestal maar enkele seconden, soms enkele minuten. Zie je niets na een kwartier? Kijk ook in je spamfolder en mail anders naar " + CONFIG.QUOTE_EMAIL + ". Open daarna het dashboard en plak de code bij &ldquo;Licentiecode&rdquo;."],
+  pending: ["We wachten nog op bevestiging", "Je betaling is nog niet bevestigd door Mollie. Dat kan bij sommige betaalmethodes langer duren. Zodra de bevestiging binnen is, krijg je je code automatisch per e-mail. Je hoeft niets opnieuw te betalen."],
+  failed: ["Betaling niet voltooid", "Je betaling is niet gelukt of geannuleerd. Er is niets afgeschreven en er is geen code verstuurd. Wil je het opnieuw proberen?"],
+  unknown: ["Status onbekend", "We konden deze betaling niet terugvinden (bv. een verlopen link). Heb je wel betaald maar krijg je geen e-mail? Neem dan contact op via " + CONFIG.QUOTE_EMAIL + "."]
+};
+function showStatus(state){
+  $("orderView").classList.add("hidden"); $("statusView").classList.remove("hidden");
+  const c = COPY[state] || COPY.unknown;
+  $("statusView").innerHTML = '<div class="status"><h2>' + esc(c[0]) + '</h2><p>' + c[1] + '</p>' +
+    (state === "failed" || state === "unknown" ? '<a class="btn ghost" href="prijzen.html">Opnieuw proberen</a>' : '') + '</div>';
+}
+async function pollStatus(ref){
+  showStatus("checking");
+  for (let i = 0; i < CONFIG.POLL_ATTEMPTS; i++) {
+    try {
+      const res = await fetch(CONFIG.BACKEND_URL + "/api/payment-status?ref=" + encodeURIComponent(ref));
+      if (res.ok) {
+        const d = await res.json();
+        if (d.status === "paid" || d.status === "failed" || d.status === "unknown") { showStatus(d.status); return; }
+      }
+    } catch (e) { /* netwerkfout: opnieuw proberen */ }
+    await new Promise(r => setTimeout(r, CONFIG.POLL_INTERVAL_MS));
+  }
+  showStatus("pending");
+}
+
+// ---------- init ----------
+document.querySelectorAll("#typeSeg input").forEach(i => i.addEventListener("change", () => setType(i.value)));
+["naam", "email"].forEach(id => $(id).addEventListener("input", refresh));
+["consent", "waiver"].forEach(id => $(id).addEventListener("change", refresh));
+$("payBtn").addEventListener("click", pay);
+$("quoteBtn").href = "mailto:" + CONFIG.QUOTE_EMAIL + "?subject=" + encodeURIComponent("Offerte Zenpertise Dashboard (instelling)");
+const q = new URLSearchParams(window.location.search);
+if (q.get("verleng")) $("renewNote").classList.remove("hidden");
+// Vooraf ingevulde keuze uit de scan: prijzen.html?type=solo|groep|instelling (enkel deze drie waarden, de rest wordt genegeerd)
+const startType = ["solo", "groep", "instelling"].includes(q.get("type")) ? q.get("type") : "solo";
+document.querySelectorAll("#typeSeg input").forEach(i => { i.checked = (i.value === startType); });
+setType(startType);
+if (q.get("betaald") && q.get("ref") && /^[0-9a-f]{32}$/.test(q.get("ref"))) pollStatus(q.get("ref"));
+else if (q.get("betaald")) showStatus("unknown");
+})();
+</script>
+</body>
+</html>

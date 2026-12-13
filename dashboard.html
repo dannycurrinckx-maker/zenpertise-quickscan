@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zenpertise OS — Praktijkdashboard</title>
+<style>
+  :root { --g:#2d6a57; --gd:#1f4f41; --amber:#c98b2b; --red:#c0392b; --bg:#f4f6f4; --card:#fff; --line:#e1e6e2; --mut:#667; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:#222; font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  header { background:var(--g); color:#fff; padding:14px 20px; }
+  header h1 { margin:0; font-size:18px; letter-spacing:.3px; }
+  header p { margin:2px 0 0; font-size:12.5px; opacity:.9; }
+  .navwrap { max-width:1100px; margin:0 auto; padding:10px 14px 0; }
+  .grp { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-bottom:4px; }
+  .grp > span { font-size:10.5px; text-transform:uppercase; letter-spacing:.7px; color:var(--mut); width:74px; }
+  .grp button { background:#e6ece8; border:0; border-radius:8px; padding:6px 11px; font-size:13px; cursor:pointer; color:#234; }
+  .grp button.on { background:var(--g); color:#fff; font-weight:600; }
+  main { max-width:1100px; margin:6px auto 30px; background:var(--card); padding:18px; border-radius:10px; min-height:60vh; border:1px solid var(--line); }
+  h2 { margin:0 0 4px; font-size:18px; color:var(--gd); }
+  h3 { margin:18px 0 6px; font-size:15px; color:var(--gd); }
+  .sub { color:var(--mut); font-size:13px; margin:0 0 14px; }
+  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); }
+  .grid2 { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+  .card { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:#fff; }
+  .big { font-size:28px; font-weight:700; color:var(--gd); line-height:1.1; }
+  .lbl { font-size:11.5px; text-transform:uppercase; letter-spacing:.6px; color:var(--mut); }
+  .ok { color:var(--g); } .warn { color:var(--amber); } .bad { color:var(--red); }
+  button.btn { background:var(--g); color:#fff; border:0; border-radius:8px; padding:8px 14px; cursor:pointer; font-size:13.5px; }
+  button.btn.ghost { background:#fff; color:var(--g); border:1px solid var(--g); }
+  button.btn.sm { padding:4px 9px; font-size:12px; }
+  button.link { background:none; border:0; color:var(--g); cursor:pointer; text-decoration:underline; font-size:12.5px; padding:0 4px; }
+  input, select, textarea { font:inherit; padding:7px 9px; border:1px solid #ccd3ce; border-radius:7px; background:#fff; }
+  input[type=range] { padding:0; }
+  textarea { width:100%; min-height:70px; }
+  form.row { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin:8px 0 14px; }
+  form.row label { display:flex; flex-direction:column; font-size:12px; color:var(--mut); gap:3px; }
+  form.row input[type=number] { width:96px; }
+  table { border-collapse:collapse; width:100%; font-size:13.5px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:11.5px; text-transform:uppercase; color:var(--mut); letter-spacing:.5px; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:10px; font-size:11.5px; background:#e8efea; color:var(--gd); margin-right:4px; }
+  .pill.a { background:#f7ecd6; color:#8a5d10; } .pill.r { background:#f6dcd8; color:#8d2a1f; }
+  .bar { height:12px; background:#edf1ee; border-radius:6px; overflow:hidden; }
+  .bar > i { display:block; height:100%; }
+  .stack { display:flex; height:22px; border-radius:6px; overflow:hidden; background:#edf1ee; }
+  .stack > i { display:block; height:100%; }
+  .q { border:1px solid var(--line); border-radius:10px; padding:10px; min-height:140px; }
+  .q h4 { margin:0 0 6px; font-size:13.5px; } .q .item { background:#f6f8f6; border-radius:7px; padding:6px 8px; margin:5px 0; font-size:13px; }
+  .note { background:#f4f8f5; border-left:3px solid var(--g); padding:8px 12px; font-size:13px; margin:12px 0; border-radius:0 6px 6px 0; }
+  .alert { background:#fbf3e3; border-left:3px solid var(--amber); padding:7px 12px; font-size:13px; margin:6px 0; border-radius:0 6px 6px 0; }
+  .alert.r { background:#fbeae7; border-left-color:var(--red); }
+  .timer { font-size:64px; font-weight:700; text-align:center; letter-spacing:2px; color:var(--gd); }
+  .empty { padding:22px; text-align:center; color:var(--mut); border:1px dashed #c7d0ca; border-radius:10px; }
+  .saved { position:fixed; right:14px; bottom:12px; font-size:12px; color:#fff; background:var(--gd); padding:4px 10px; border-radius:12px; opacity:0; transition:opacity .3s; }
+  .saved.on { opacity:.92; }
+  .col { border:1px solid var(--line); border-radius:10px; padding:8px; background:#fafcfb; min-height:120px; }
+  .col h4 { margin:0 0 6px; font-size:12.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--gd); }
+  .kc { background:#fff; border:1px solid var(--line); border-radius:8px; padding:7px 9px; margin:6px 0; font-size:13px; }
+  .tag { font-size:11px; color:var(--mut); }
+  .chk { display:flex; gap:8px; margin:6px 0; cursor:pointer; align-items:flex-start; }
+  svg text { font-family:inherit; }
+  @media (max-width:640px){ main{padding:12px;} .timer{font-size:48px;} .grp > span{width:100%;} }
+  /* ---------- toegangslaag (licentie / demo) ---------- */
+  #zp-bars .zpbar { max-width:1100px; margin:8px auto 0; padding:8px 14px; font-size:13px; border-radius:8px; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; border:1px solid var(--line); background:#fff; }
+  #zp-bars .zpbar.info { background:#f4f8f5; border-color:#cfe0d6; }
+  #zp-bars .zpbar.warnb { background:#fbf3e3; border-color:#ecd49b; }
+  #zp-bars .zpbar.bad { background:#fbeae7; border-color:#efc2bb; }
+  #zp-bars .zpbar.demo { background:#eaf1fb; border-color:#bcd0ea; }
+  #zp-bars .zpbar b { color:var(--gd); }
+  #zp-bars .sp { flex:1; }
+  #zp-bars button, #zp-bars a.zpbtn { font:inherit; font-size:12.5px; padding:4px 10px; border-radius:7px; border:1px solid var(--g); background:#fff; color:var(--g); cursor:pointer; text-decoration:none; display:inline-block; }
+  #zp-bars button.pri, #zp-bars a.zpbtn.pri { background:var(--g); color:#fff; }
+  #zp-gate { position:fixed; inset:0; z-index:50; background:var(--bg); overflow:auto; display:none; }
+  #zp-gate.on { display:block; }
+  #zp-gate .box { max-width:520px; margin:6vh auto; padding:0 14px; }
+  #zp-gate .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px 22px; box-shadow:0 2px 14px rgba(0,0,0,.06); }
+  #zp-gate h2 { margin:0 0 6px; }
+  #zp-gate label { display:block; font-size:12px; color:var(--mut); margin:12px 0 4px; }
+  #zp-gate input[type=text] { width:100%; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:16px; letter-spacing:1px; text-transform:uppercase; }
+  #zp-gate .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; align-items:center; }
+  #zp-gate .msg { margin-top:10px; font-size:13px; min-height:18px; }
+  #zp-gate .msg.err { color:var(--red); } #zp-gate .msg.ok { color:var(--g); }
+  #zp-gate hr { border:0; border-top:1px solid var(--line); margin:18px 0; }
+  #zp-gate .small { font-size:12px; color:var(--mut); }
+  #zp-gate a { color:var(--g); }
+  #zp-toast { position:fixed; left:50%; transform:translateX(-50%); bottom:56px; background:#333; color:#fff; padding:7px 14px; border-radius:10px; font-size:13px; opacity:0; transition:opacity .25s; pointer-events:none; z-index:60; max-width:90vw; }
+  #zp-toast.on { opacity:.95; }
+  body.zp-ro #view form, body.zp-ro #view .card { opacity:.92; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ZENPERTISE OS · Praktijkdashboard</h1>
+  <p>Je gegevens blijven op dit toestel. Enkel je licentiecode wordt eenmalig bij activatie gecontroleerd; er worden geen gegevens uit je dashboard verstuurd.</p>
+</header>
+<div id="zp-bars"></div>
+<div class="navwrap" id="nav"></div>
+<main id="view"></main>
+<div class="saved" id="saved">Opgeslagen op dit toestel</div>
+<div id="zp-toast" role="status"></div>
+<div id="zp-gate"></div>
+
+<script id="zp-license">
+(function(){
+"use strict";
+/* =====================================================================================
+   Zenpertise Dashboard - toegangslaag (licentie, demo, alleen-lezen)
+
+   Het ENIGE netwerkverkeer van dit bestand: eenmalig bij activatie een POST naar
+   ZP_CONFIG.BACKEND_URL + ZP_CONFIG.VERIFY_PATH met enkel de ingevoerde licentiecode.
+   Geen tracking, geen derden, geen gebruikersgegevens naar een server.
+
+   Eerlijke afweging: na activatie leest de client enkel de door de server bevestigde
+   einddatum uit de lokaal bewaarde licentie. Wie de browseropslag aanpast (of de code van dit
+   bestand wijzigt) kan de toegang omzeilen. Dat is bewust aanvaard: het dashboard is een
+   lokaal-eerst bestand zonder account, en de gegevens zijn van de gebruiker zelf.
+   ===================================================================================== */
+const ZP_CONFIG = {
+  BACKEND_URL: "https://zenpertise-backend.onrender.com",
+  VERIFY_PATH: "/api/dashboard/verify",
+  PRICES_URL: "prijzen.html",
+  RENEW_URL: "prijzen.html?verleng=1",
+  CONTACT_EMAIL: "info@danyuzen.com",
+  WARN_DAYS: 14,
+  LICENSE_KEY: "zenpertise_license_v1",
+  DATA_KEYS: ["zenpertise_dashboard_v2", "zenpertise_dashboard_v1"],
+  VERIFY_TIMEOUT_MS: 60000
+};
+const PLAN_LABELS = { m1: "1 maand", m6: "6 maanden", m12: "12 maanden" };
+const TYPE_LABELS = { solo: "solo praktijk", groep: "groepspraktijk" };
+const CODE_CHARS = /^[2-9A-HJ-NP-Z]{24}$/;
+
+// ---------- opslag: localStorage met in-memory fallback ----------
+const memStore = {};
+function lsGet(k){ try { const v = localStorage.getItem(k); if (v !== null && v !== undefined) return v; } catch(e){} return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null; }
+function lsSet(k, v){ memStore[k] = v; try { localStorage.setItem(k, v); } catch(e){} }
+
+// ---------- hulpfuncties ----------
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function todayStr(){ const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function daysBetween(a, b){ return Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 86400000); }
+function fmtDate(iso){ const p = String(iso).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(iso); }
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Code normaliseren: hoofdletterongevoelig, spaties/streepjes mogen, prefix ZP optioneel. */
+function normalizeCode(input){
+  if (typeof input !== "string" || input.length > 80) return null;
+  let s = input.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (s.length === 26 && s.slice(0, 2) === "ZP") s = s.slice(2);
+  if (!CODE_CHARS.test(s)) return null;
+  return "ZP-" + s.match(/.{4}/g).join("-");
+}
+
+/** Status afleiden uit de lokaal bewaarde licentie en de datum van vandaag. */
+function evaluate(rec, today){
+  if (!rec || typeof rec !== "object" || !ISO.test(String(rec.end || ""))) return null;
+  const left = daysBetween(today || todayStr(), rec.end);
+  const active = left >= 0;
+  return {
+    status: active ? "active" : "expired",
+    daysLeft: Math.max(left, 0),
+    daysExpired: Math.max(-left, 0),
+    warn: active && left <= ZP_CONFIG.WARN_DAYS,
+    plan: rec.plan, planLabel: PLAN_LABELS[rec.plan] || rec.plan_label || String(rec.plan || ""),
+    type: rec.type, typeLabel: TYPE_LABELS[rec.type] || rec.type_label || String(rec.type || ""),
+    end: rec.end, issued: rec.issued || ""
+  };
+}
+
+function readRecord(){
+  try { const r = lsGet(ZP_CONFIG.LICENSE_KEY); if (!r) return null; const o = JSON.parse(r); return evaluate(o) ? o : null; } catch(e){ return null; }
+}
+
+// ---------- toestand ----------
+const st = { mode: "gate", rec: null, ev: null };   // mode: gate | demo | full | readonly
+function applyRecord(){
+  st.rec = readRecord();
+  st.ev = st.rec ? evaluate(st.rec) : null;
+  st.mode = !st.ev ? "gate" : (st.ev.status === "active" ? "full" : "readonly");
+}
+
+// ---------- activatie (enige netwerkoproep) ----------
+async function activate(input){
+  const code = normalizeCode(input);
+  if (!code) return { ok: false, error: "Dit is geen geldig codeformaat. Een code ziet er zo uit: ZP-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX." };
+  if (!ZP_CONFIG.BACKEND_URL) return { ok: false, error: "Activeren is nu niet mogelijk (geen server ingesteld)." };
+  let res, data;
+  try {
+    const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), ZP_CONFIG.VERIFY_TIMEOUT_MS) : null;
+    res = await fetch(ZP_CONFIG.BACKEND_URL + ZP_CONFIG.VERIFY_PATH, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: code }), signal: ctrl ? ctrl.signal : undefined
+    });
+    if (timer) clearTimeout(timer);
+  } catch(e){
+    return { ok: false, error: "Geen verbinding met de server. Controleer je internet en probeer opnieuw (de server kan na een rustperiode tot een minuut nodig hebben om wakker te worden)." };
+  }
+  if (res.status === 429) return { ok: false, error: "Te veel pogingen. Probeer het over enkele minuten opnieuw." };
+  if (res.status === 503) return { ok: false, error: "De activatie is tijdelijk niet beschikbaar. Probeer later opnieuw of mail naar " + ZP_CONFIG.CONTACT_EMAIL + "." };
+  if (!res.ok) return { ok: false, error: "Er ging iets mis bij het controleren van de code (" + res.status + ")." };
+  try { data = await res.json(); } catch(e){ return { ok: false, error: "Onverwacht antwoord van de server." }; }
+  if (!data || (data.status !== "active" && data.status !== "expired") || !ISO.test(String(data.end || ""))) {
+    return { ok: false, error: "Deze code is niet geldig. Controleer of je hem juist overtypt hebt." };
+  }
+  const rec = { code: data.code || code, plan: data.plan, type: data.type, issued: data.issued || "", end: data.end, activated: todayStr() };
+  // Een oudere/kortere code mag een langer lopende licentie nooit vervangen.
+  const cur = st.rec;
+  if (cur && ISO.test(String(cur.end)) && cur.end >= rec.end) {
+    return { ok: true, kept: true, status: data.status, end: cur.end, message: "Je huidige licentie loopt langer dan deze code (tot " + fmtDate(cur.end) + "). Die blijft behouden." };
+  }
+  lsSet(ZP_CONFIG.LICENSE_KEY, JSON.stringify(rec));
+  applyRecord();
+  return { ok: true, status: data.status, end: rec.end };
+}
+
+// ---------- UI ----------
+let toastTimer;
+function toast(msg){
+  const el = document.getElementById("zp-toast"); if (!el) return;
+  el.textContent = msg; el.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("on"), 2800);
+}
+function existingDataRaw(){ for (const k of ZP_CONFIG.DATA_KEYS) { const v = lsGet(k); if (v) return v; } return null; }
+function downloadRaw(){
+  const raw = existingDataRaw(); if (!raw) { toast("Er zijn geen gegevens op dit toestel."); return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([raw], { type: "application/json" }));
+  a.download = "zenpertise-profiel-" + todayStr() + ".json"; a.click();
+}
+
+function renderBars(){
+  const el = document.getElementById("zp-bars"); if (!el) return;
+  const priceLink = '<a class="zpbtn" href="' + ZP_CONFIG.PRICES_URL + '" target="_blank" rel="noopener">Prijzen</a>';
+  const renew = '<a class="zpbtn pri" href="' + ZP_CONFIG.RENEW_URL + '" target="_blank" rel="noopener">Verlengen</a>';
+  const codeBtn = '<button type="button" data-zp="code">Nieuwe code invoeren</button>';
+  let h = "";
+  const ev = st.ev;
+  if (st.mode === "demo") {
+    h = '<div class="zpbar demo"><b>DEMO</b><span>Voorbeeldgegevens. Je invoer wordt niet bewaard; importeren en downloaden zijn uitgeschakeld.</span><span class="sp"></span><button type="button" class="pri" data-zp="code">Activeer met code</button>' + priceLink + '</div>';
+  } else if (st.mode === "full" && ev) {
+    h = '<div class="zpbar info"><span><b>Licentie</b> ' + esc(ev.planLabel) + ' &middot; ' + esc(ev.typeLabel) + ' &middot; geldig tot <b>' + fmtDate(ev.end) + '</b> &middot; nog <b>' + ev.daysLeft + '</b> ' + (ev.daysLeft === 1 ? "dag" : "dagen") + '</span><span class="sp"></span>' + codeBtn + '</div>';
+    if (ev.warn) h += '<div class="zpbar warnb"><span><b>Je licentie loopt over ' + ev.daysLeft + ' ' + (ev.daysLeft === 1 ? "dag" : "dagen") + ' af.</b> Verleng tijdig zodat je zonder onderbreking verder kan. Je gegevens blijven altijd van jou.</span><span class="sp"></span>' + renew + '</div>';
+  } else if (st.mode === "readonly" && ev) {
+    h = '<div class="zpbar bad"><span><b>Je licentie is verlopen op ' + fmtDate(ev.end) + '.</b> Het dashboard is nu alleen-lezen. Je kan je gegevens nog altijd downloaden.</span><span class="sp"></span><button type="button" data-zp="download">Download profielbestand</button>' + codeBtn + renew + '</div>';
+  }
+  el.innerHTML = h;
+  document.body.classList.toggle("zp-ro", st.mode === "readonly");
+  el.querySelectorAll("[data-zp]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.zp === "code") openGate(true);
+    if (b.dataset.zp === "download") { if (window.ZPApp && window.ZPApp.exportNow) window.ZPApp.exportNow(); else downloadRaw(); }
+  }));
+}
+
+function closeGate(){ const g = document.getElementById("zp-gate"); if (g) { g.classList.remove("on"); g.innerHTML = ""; } }
+function openGate(closable){
+  const g = document.getElementById("zp-gate"); if (!g) return;
+  const hasData = !!existingDataRaw();
+  g.innerHTML =
+    '<div class="box"><div class="panel">' +
+    '<h2>Zenpertise Dashboard</h2>' +
+    '<p class="sub">Voer je licentiecode in om het volledige dashboard te gebruiken, of probeer eerst de demo.</p>' +
+    '<label for="zp-code">Licentiecode</label>' +
+    '<input type="text" id="zp-code" placeholder="ZP-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+    '<div class="row"><button class="btn" id="zp-act" type="button">Activeren</button>' +
+    (closable ? '<button class="btn ghost" id="zp-close" type="button">Sluiten</button>' : '') + '</div>' +
+    '<div class="msg" id="zp-msg" role="status"></div>' +
+    '<hr><div class="row" style="margin-top:0"><button class="btn ghost" id="zp-demo" type="button">Probeer de demo</button>' +
+    '<a href="' + ZP_CONFIG.PRICES_URL + '" target="_blank" rel="noopener">Bekijk de prijzen</a></div>' +
+    '<p class="small" style="margin-top:14px">Je gegevens blijven op dit toestel. Bij het activeren wordt eenmalig enkel je code naar de Zenpertise-server gestuurd om te controleren; daarna werkt het dashboard zonder internet. De demo gebruikt voorbeeldgegevens en bewaart niets.</p>' +
+    (hasData ? '<hr><p class="small">Er staan al gegevens van een eerdere versie op dit toestel. Die blijven bewaard en je kan ze altijd downloaden: <button class="link" id="zp-raw" type="button">Download profielbestand</button></p>' : '') +
+    '<p class="small">Hulp nodig? <a href="mailto:' + ZP_CONFIG.CONTACT_EMAIL + '">' + ZP_CONFIG.CONTACT_EMAIL + '</a></p>' +
+    '</div></div>';
+  g.classList.add("on");
+  const $ = id => document.getElementById(id), msg = (t, c) => { const m = $("zp-msg"); m.textContent = t; m.className = "msg" + (c ? " " + c : ""); };
+  const doActivate = async () => {
+    const btn = $("zp-act"); btn.disabled = true; msg("Code wordt gecontroleerd...");
+    const r = await activate($("zp-code").value);
+    btn.disabled = false;
+    if (!r.ok) { msg(r.error, "err"); return; }
+    closeGate(); startApp();
+    toast(r.message || (st.mode === "full" ? "Licentie geactiveerd." : "Deze licentie is verlopen: alleen-lezen modus."));
+  };
+  $("zp-act").addEventListener("click", doActivate);
+  $("zp-code").addEventListener("keydown", e => { if (e.key === "Enter") doActivate(); });
+  $("zp-demo").addEventListener("click", () => { st.mode = "demo"; st.rec = null; st.ev = null; closeGate(); startApp(); });
+  if ($("zp-close")) $("zp-close").addEventListener("click", closeGate);
+  if ($("zp-raw")) $("zp-raw").addEventListener("click", downloadRaw);
+  setTimeout(() => { try { $("zp-code").focus(); } catch(e){} }, 30);
+}
+
+function startApp(){ renderBars(); if (window.ZPApp) window.ZPApp.start(); renderBars(); }
+
+// ---------- bewaking: wat mag in demo en alleen-lezen ----------
+function guard(ev){
+  const m = st.mode; if (m !== "demo" && m !== "readonly") return;
+  const t = ev.target; if (!t || typeof t.closest !== "function") return;
+  let blocked = false, msg = "";
+  if (ev.type === "click") {
+    const b = t.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
+    if (m === "readonly") { blocked = !(a === "tab" || a === "export"); msg = "Alleen-lezen: verleng je licentie om te wijzigen."; }
+    else { blocked = (a === "export" || a === "ics"); msg = "Niet beschikbaar in de demo."; }
+  } else if (ev.type === "submit") {
+    if (m === "readonly" && t.closest("[data-form]")) { blocked = true; msg = "Alleen-lezen: verleng je licentie om te wijzigen."; }
+  } else if (ev.type === "change" || ev.type === "input") {
+    const e = t.closest("[data-change]");
+    if (e) {
+      if (m === "readonly") { blocked = true; msg = "Alleen-lezen: verleng je licentie om te wijzigen."; }
+      else if (e.dataset.change === "import") { blocked = true; msg = "Importeren is niet beschikbaar in de demo."; }
+    }
+  }
+  if (blocked) { ev.stopPropagation(); ev.preventDefault(); if (ev.type !== "input") toast(msg); if (t.value !== undefined && ev.type === "change" && t.type === "file") { try { t.value = ""; } catch(e){} } }
+}
+["click", "submit", "change", "input"].forEach(type => document.addEventListener(type, guard, true));
+
+function lockView(){
+  if (st.mode !== "readonly") return;
+  document.querySelectorAll("#view input, #view select, #view textarea, #view button").forEach(el => {
+    const a = el.dataset && el.dataset.act; if (a === "tab" || a === "export") return; el.disabled = true;
+  });
+}
+
+window.ZPL = {
+  config: ZP_CONFIG,
+  mode: () => st.mode,
+  canWrite: () => st.mode === "full",
+  state: () => ({ mode: st.mode, ev: st.ev }),
+  afterRender: lockView,
+  savedText: () => st.mode === "demo" ? "Demo: niet opgeslagen" : "Opgeslagen op dit toestel",
+  normalizeCode: normalizeCode, evaluate: evaluate, activate: activate,
+  boot: function(){ applyRecord(); if (st.mode === "gate") { startApp(); openGate(false); } else startApp(); },
+  _openGate: openGate
+};
+applyRecord();
+})();
+</script>
+<script id="zp-app">
+(function(){
+"use strict";
+const KEY = "zenpertise_dashboard_v2";
+const OLDKEY = "zenpertise_dashboard_v1";
+const D = [["fin","Financieel"],["pat","Patiënt"],["int","Interne processen"],["leer","Leren & groei"],["lead","Leiderschap & veerkracht"]];
+const DN = Object.fromEntries(D);
+const EN = [["fys","Fysiek"],["emo","Emotioneel"],["men","Mentaal"],["bet","Betekenis"]];
+const TA = [["zorg","Directe patiëntenzorg"],["admin","Administratie & dossier"],["overleg","Overleg & vergaderingen"],["onderbr","Onderbrekingen & storingen"],["reis","Reis- en wachttijd"],["herstel","Pauze & herstel"],["ontw","Eigen ontwikkeling"],["leeg","Leegstand (no-shows, gaten)"]];
+const TCOL = ["#2d6a57","#c98b2b","#5a7fa8","#c0392b","#8a7a9b","#7fb39f","#b9a45c","#aab4ae"];
+const LEVELS = [["D1","D1 · enthousiast beginner","Directief: duidelijke instructies, korte controle"],["D2","D2 · ontnuchterde leerling","Coachend: uitleg geven, vragen stellen, aanmoedigen"],["D3","D3 · capabel, wisselend zelfvertrouwen","Ondersteunend: luisteren, bevestigen, laten meebeslissen"],["D4","D4 · zelfstandig expert","Delegerend: doel afspreken en loslaten"]];
+const BOOK = {
+  fin:"Addendum VIII (Financiële discipline) en Addendum X (Diagnose van het bedrijfsmodel)",
+  pat:"Hoofdstuk 12 (Segmentatie via echte klanten) en Blue Ocean Four Actions",
+  int:"Hoofdstuk 14 (Lean, Scrum en bewegingseconomie) en Addendum II (Prioriteringstechnieken)",
+  leer:"Hoofdstuk 8 (Coaching en mentorschap), Hoofdstuk 15 (Radical Candor) en Situationeel Leiderschap (H13)",
+  lead:"Hoofdstuk 4 (Energiemanagement), Hoofdstuk 6 (Druk) en Addendum III"
+};
+const GROUPS = [
+ ["Sturen",[["overzicht","Overzicht"],["vandaag","Vandaag"],["acties","Actieplan"],["week","Weekritueel"]]],
+ ["Focus",[["pareto","Pareto 80/20"],["eisen","Eisenhower"],["pomo","Pomodoro"],["energie","Energie"],["tijd","Tijdaudit"],["tm","Time management"],["tz","Zorgvloer-methodes"]]],
+ ["Verbeteren",[["kaizen","Kaizen / PDCA"],["okr","OKR's"],["swot","SWOT"],["kpi","Meetcijfers"],["fin","Financieel"],["kw","Kwaliteit & veiligheid"],["pv","Privacy & digitaal"]]],
+ ["Team",[["team","Team & feedback"],["druk","Druk & gesprekken"],["inst","Bezetting & rooster"]]],
+ ["Meer",[["scans","Scans"],["methodes","Methodes"],["profiel","Profiel"]]]
+];
+const CONCEPTS = [
+ ["Kaizen 改善","Kies één verbetering die zo klein is dat overslaan onzinnig zou voelen, en doe die elke dag."],
+ ["Shokunin 職人","Kies één vaardigheid (bv. een slecht-nieuwsgesprek of een overdracht) en oefen die deze week bewust, zonder van methode te wisselen."],
+ ["Nana korobi ya oki 七転び八起き","Noteer één misser van deze week en wat je er concreet van leert. Opstaan telt, niet het vallen."],
+ ["Ichi go ichi e 一期一会","Geef in elk gesprek van vandaag 100% presentie: telefoon weg, één gesprek tegelijk."],
+ ["Kata 型","Maak van een terugkerend moment (bv. de start of het einde van je dag) een vaste, korte vorm die je elke keer hetzelfde doet."],
+ ["Heiwa 平和","Zoek één spanning in het team op en bespreek die rustig en direct, vóór ze groter wordt."],
+ ["Ato ni nokoru 後に残る","Vraag je af wat er achterblijft na jouw week: bij je team, je patiënten en jezelf. Wat wil je dat blijft?"]
+];
+
+// ---------- opslag (enkel lokaal) ----------
+let mem = null;
+function blank(){ return {v:2,scans:[],actions:[],paretos:[],kpis:[],reviews:{},
+  pomo:{work:25,short:5,long:15,log:[]},
+  settings:{rescanDays:56,paretoUnit:"€/maand",oneOnOneDays:28,adminTarget:""},
+  today:{},energy:{},rituals:{fys:"",emo:"",men:"",bet:""},audit:{},kaizen:[],okrs:[],
+  swot:{s:[],w:[],o:[],t:[]},team:[],feedback:[],
+  fin:{tarief:"",sessies:"",weken:"46",omzet:"",vast:"",variabel:"",kas:"",open:""},frog:{},postponed:[],emap:{},slots:[],delay:[],interr:{},pressure:{type:"",trigger:"",counter:""},prep:[],abcde:[],f25:[],qw:{},ctx:{type:"",sector:"",level:"",aantal:""},kw:{log:[],chk:{}},priv:{chk:{},note:{}},inst:{log:[]}}; }
+function load(){ try { let r = localStorage.getItem(KEY) || localStorage.getItem(OLDKEY); if (r) return Object.assign(blank(), JSON.parse(r)); } catch(e){} return mem || blank(); }
+let S = (ZPL.mode()==="full"||ZPL.mode()==="readonly") ? load() : blank();
+let savedTimer;
+function save(){ mem = S; if (ZPL.canWrite()) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+  const el = document.getElementById("saved"); el.textContent = ZPL.savedText(); el.classList.add("on"); clearTimeout(savedTimer); savedTimer = setTimeout(()=>el.classList.remove("on"), 1100); }
+
+// ---------- helpers ----------
+const uid = () => Math.random().toString(36).slice(2,9);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today = () => new Date().toISOString().slice(0,10);
+const fmtD = d => { const p=String(d).split("-"); return p.length===3 ? p[2]+"/"+p[1]+"/"+p[0].slice(2) : d; };
+const addDays = (d,n) => { const x=new Date(d+"T12:00:00"); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); };
+const daysBetween = (a,b) => Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000);
+const avg = sc => { const v = D.map(d=>+sc[d[0]]).filter(n=>!isNaN(n)); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : 0; };
+const mean = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0;
+const col = n => n>=80 ? "var(--g)" : n>=50 ? "var(--amber)" : "var(--red)";
+const cls = n => n>=80 ? "ok" : n>=50 ? "warn" : "bad";
+const eur = n => (Math.round(n)).toLocaleString("nl-BE")+" €";
+const num = v => { const n = parseFloat(String(v).replace(",",".")); return isNaN(n) ? null : n; };
+const sortedScans = () => S.scans.slice().sort((a,b)=>a.date<b.date?-1:1);
+const isoWeek = (dt) => { const d=dt?new Date(dt+"T12:00:00"):new Date(); const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); const day=t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-day); const y=new Date(Date.UTC(t.getUTCFullYear(),0,1)); return t.getUTCFullYear()+"-W"+String(Math.ceil(((t-y)/86400000+1)/7)).padStart(2,"0"); };
+const weekNo = () => parseInt(isoWeek().split("W")[1],10);
+const qRank = a => (a.important&&a.urgent)?0 : (a.important)?1 : (a.urgent)?2 : 3;
+const qName = a => ["Doe nu","Plan in","Delegeer","Schrap/beperk"][qRank(a)];
+const openActs = () => S.actions.filter(a=>a.status!=="klaar");
+const lastDays = n => { const r=[]; for(let i=n-1;i>=0;i--) r.push(addDays(today(),-i)); return r; };
+const todayRec = () => { const t=today(); if(!S.today[t]) S.today[t]={top:["","",""],done:[false,false,false],blocks:{},close:[false,false,false,false]}; return S.today[t]; };
+
+// ---------- SVG-grafieken ----------
+function lineChart(pts, w=640, h=190){
+  const pl=34, pr=12, pt=12, pb=26, iw=w-pl-pr, ih=h-pt-pb;
+  const X = i => pl + (pts.length<2 ? iw/2 : i*iw/(pts.length-1)), Y = v => pt + ih - v/100*ih;
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Trend van de score">`;
+  [0,50,80,100].forEach(g=>{ s+=`<line x1="${pl}" x2="${w-pr}" y1="${Y(g)}" y2="${Y(g)}" stroke="${g===80?'#9bc2b2':'#e5eae6'}" ${g===80?'stroke-dasharray="4 3"':''}/><text x="${pl-6}" y="${Y(g)+4}" font-size="10" text-anchor="end" fill="#889">${g}</text>`; });
+  if (pts.length>1) s+=`<polyline fill="none" stroke="var(--g)" stroke-width="2.5" points="${pts.map((p,i)=>X(i)+","+Y(p.y)).join(" ")}"/>`;
+  pts.forEach((p,i)=>{ s+=`<circle cx="${X(i)}" cy="${Y(p.y)}" r="4.5" fill="${col(p.y)}"/><text x="${X(i)}" y="${Y(p.y)-9}" font-size="11" text-anchor="middle" fill="#334">${Math.round(p.y)}</text><text x="${X(i)}" y="${h-8}" font-size="10" text-anchor="middle" fill="#889">${esc(fmtD(p.x))}</text>`; });
+  return s+"</svg>";
+}
+function spark(vals, w=140, h=34){
+  if (vals.length<2) return "";
+  const mn=Math.min(...vals), mx=Math.max(...vals), r=(mx-mn)||1;
+  const pts = vals.map((v,i)=>(i*(w-6)/(vals.length-1)+3)+","+(h-4-(v-mn)/r*(h-8))).join(" ");
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><polyline fill="none" stroke="var(--g)" stroke-width="2" points="${pts}"/></svg>`;
+}
+function paretoChart(items, w=640, h=250){
+  const tot = items.reduce((a,b)=>a+b.value,0) || 1;
+  const pl=38, pr=38, pt=14, pb=62, iw=w-pl-pr, ih=h-pt-pb, bw=iw/items.length;
+  const mx = Math.max(...items.map(i=>i.value)) || 1;
+  let cum=0, line=[], s=`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Pareto-diagram">`;
+  s+=`<line x1="${pl}" x2="${w-pr}" y1="${pt+ih*0.2}" y2="${pt+ih*0.2}" stroke="#9bc2b2" stroke-dasharray="4 3"/><text x="${w-pr+3}" y="${pt+ih*0.2+4}" font-size="10" fill="#889">80%</text>`;
+  let vital = true;
+  items.forEach((it,i)=>{
+    cum += it.value; const pc = cum/tot;
+    const bh = it.value/mx*ih, x = pl + i*bw + 6;
+    const isVital = vital; if (pc>=0.8) vital = false;
+    s+=`<rect x="${x}" y="${pt+ih-bh}" width="${bw-12}" height="${bh}" rx="3" fill="${isVital?'var(--g)':'#b9c7bf'}"/>`;
+    s+=`<text x="${x+(bw-12)/2}" y="${pt+ih-bh-4}" font-size="10.5" text-anchor="middle" fill="#334">${Math.round(it.value)}</text>`;
+    const nm = it.name.length>14 ? it.name.slice(0,13)+"…" : it.name;
+    s+=`<text transform="translate(${x+(bw-12)/2},${pt+ih+10}) rotate(35)" font-size="10.5" fill="#445">${esc(nm)}</text>`;
+    line.push((x+(bw-12)/2)+","+(pt+ih-pc*ih));
+  });
+  s+=`<polyline fill="none" stroke="var(--amber)" stroke-width="2.2" points="${line.join(" ")}"/>`;
+  line.forEach(p=>{ const [x,y]=p.split(","); s+=`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--amber)"/>`; });
+  [0,50,100].forEach(g=>{ s+=`<text x="${w-pr+3}" y="${pt+ih-g/100*ih+4}" font-size="10" fill="#889">${g}%</text>`; });
+  return s+"</svg>";
+}
+function energyChart(w=640,h=200){
+  const days = lastDays(14), pl=30, pr=12, pt=10, pb=24, iw=w-pl-pr, ih=h-pt-pb;
+  const X = i => pl + i*iw/(days.length-1), Y = v => pt + ih - (v-1)/4*ih;
+  const colors = {fys:"#2d6a57",emo:"#c98b2b",men:"#5a7fa8",bet:"#8a7a9b"};
+  let s=`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Energie laatste 14 dagen">`;
+  [1,2,3,4,5].forEach(g=>{ s+=`<line x1="${pl}" x2="${w-pr}" y1="${Y(g)}" y2="${Y(g)}" stroke="#e5eae6"/><text x="${pl-6}" y="${Y(g)+4}" font-size="10" text-anchor="end" fill="#889">${g}</text>`; });
+  EN.forEach(e=>{
+    const pts = days.map((d,i)=>S.energy[d] && S.energy[d][e[0]]!=null ? [X(i),Y(S.energy[d][e[0]])] : null);
+    let seg=[]; pts.forEach(p=>{ if(p) seg.push(p.join(",")); else { if(seg.length>1) s+=`<polyline fill="none" stroke="${colors[e[0]]}" stroke-width="2" points="${seg.join(" ")}"/>`; seg=[]; } });
+    if(seg.length>1) s+=`<polyline fill="none" stroke="${colors[e[0]]}" stroke-width="2" points="${seg.join(" ")}"/>`;
+    pts.forEach(p=>{ if(p) s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${colors[e[0]]}"/>`; });
+  });
+  days.forEach((d,i)=>{ if(i%3===0||i===days.length-1) s+=`<text x="${X(i)}" y="${h-7}" font-size="10" text-anchor="middle" fill="#889">${esc(fmtD(d).slice(0,5))}</text>`; });
+  s+="</svg>";
+  s+=`<div style="font-size:12px;margin-top:4px">${EN.map(e=>`<span style="color:${colors[e[0]]}">● ${e[1]}</span>`).join("&nbsp;&nbsp;")}</div>`;
+  return s;
+}
+
+// ---------- weergave ----------
+let tab = "overzicht", auditWeek = isoWeek();
+function hiddenTabs(){ const t=S.ctx.type, h=[]; if(t!=="instelling") h.push("inst"); if(t==="solo"){ h.push("team","tz"); } return h; }
+function render(){
+  const hid=hiddenTabs(); if(hid.includes(tab)) tab="overzicht";
+  document.getElementById("nav").innerHTML = GROUPS.map(g=>[g[0],g[1].filter(t=>!hid.includes(t[0]))]).filter(g=>g[1].length).map(g=>`<div class="grp"><span>${g[0]}</span>${g[1].map(t=>`<button data-act="tab" data-t="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join("")}</div>`).join("");
+  const V = {overzicht:vOverzicht,vandaag:vVandaag,acties:vActies,week:vWeek,pareto:vPareto,eisen:vEisen,pomo:vPomo,energie:vEnergie,tijd:vTijd,tm:vTm,tz:vTz,kw:vKw,pv:vPv,inst:vInst,druk:vDruk,kaizen:vKaizen,okr:vOkr,swot:vSwot,kpi:vKpi,fin:vFin,team:vTeam,scans:vScans,methodes:vMethodes,profiel:vProfiel};
+  document.getElementById("view").innerHTML = (!S.ctx.type && tab==="overzicht" ? ctxCard(true) : "") + V[tab]();
+  if (tab==="pomo") updTimer();
+  ZPL.afterRender();
+}
+
+// ---------- signalen: wat vraagt aandacht ----------
+function signals(){
+  const out=[], t=today();
+  const sc = sortedScans();
+  if (sc.length){ const left = daysBetween(t, addDays(sc[sc.length-1].date, S.settings.rescanDays)); if (left<0) out.push(["r",`Je herscan is ${Math.abs(left)} dagen te laat.`,"scans"]); }
+  const late = openActs().filter(a=>a.due && a.due<t);
+  if (late.length) out.push(["r",`${late.length} actie(s) voorbij de deadline: ${late.slice(0,2).map(a=>esc(a.title)).join(", ")}${late.length>2?"…":""}`,"acties"]);
+  const q1 = openActs().filter(a=>qRank(a)===0).length;
+  if (q1>3) out.push(["a",`${q1} acties staan op “Doe nu”. Dat zijn veel brandjes. Plan er een deel in of laat het wachten.`,"eisen"]);
+  S.team.forEach(m=>{ const last = m.last||""; if (!last || daysBetween(last,t)>S.settings.oneOnOneDays) out.push(["a",`1-op-1 met ${esc(m.name)} is meer dan ${S.settings.oneOnOneDays} dagen geleden.`,"team"]); });
+  const d7 = lastDays(7);
+  EN.forEach(e=>{ const v = d7.map(d=>S.energy[d]&&S.energy[d][e[0]]).filter(x=>x!=null); if (v.length>=3 && mean(v)<=2.5) out.push(["a",`${e[1]}e energie ligt deze week gemiddeld op ${mean(v).toFixed(1)}/5. Een structurele aanpak is nodig, geen eenmalige oplossing.`,"energie"]); });
+  if (!S.energy[t]) out.push(["a","Je energie van vandaag is nog niet genoteerd (30 seconden).","energie"]);
+  const au = S.audit[isoWeek()]; if (au && S.settings.adminTarget!=="" ){ const tot=TA.reduce((a,c)=>a+(+au[c[0]]||0),0); if(tot>0){ const p=(+au.admin||0)/tot*100; if (p>+S.settings.adminTarget) out.push(["a",`Administratie is ${Math.round(p)}% van je week, boven je eigen streefwaarde van ${S.settings.adminTarget}%.`,"tijd"]); } }
+  S.slots.forEach(x=>{ if(!x.last || daysBetween(x.last,t)>x.every) out.push(["a",`Vast moment “${esc(x.name)}” is aan de beurt.`,"tm"]); });
+  const openInc=S.kw.log.filter(x=>!x.done).length; if(openInc>0) out.push(["a",`${openInc} melding(en) in Kwaliteit & veiligheid zijn nog niet afgehandeld.`,"kw"]);
+  const pvNee=PRIV.filter(p=>S.priv.chk[p[0]]==="nee").length; if(pvNee>0) out.push(["a",`${pvNee} punt(en) in de privacy-zelfcheck staan op “nee”. Bespreek ze met je jurist of functionaris.`,"pv"]);
+  const i28=S.inst.log.filter(x=>daysBetween(x.date,t)<=28), miss=i28.filter(x=>x.min==="nee").length; if(miss>=3) out.push(["a",`De minimumbezetting werd de laatste 4 weken ${miss} keer niet gehaald.`,"inst"]);
+  return out;
+}
+
+function vOverzicht(){
+  const sc = sortedScans(), sig = signals();
+  const t = today(), tr = S.today[t], topDone = tr ? tr.done.filter((x,i)=>x&&tr.top[i]).length : 0, topN = tr ? tr.top.filter(Boolean).length : 0;
+  const open = openActs(), done = S.actions.length-open.length;
+  const tp = S.pomo.log.filter(l=>new Date(l.ts).toISOString().slice(0,10)===t).length;
+  const wkMin = S.pomo.log.filter(l=>Date.now()-l.ts<7*864e5).reduce((a,b)=>a+b.min,0);
+  const en7 = lastDays(7).map(d=>S.energy[d]).filter(Boolean).map(r=>mean(EN.map(e=>r[e[0]]).filter(x=>x!=null)));
+  const okrP = S.okrs.length ? mean(S.okrs.map(okrProg)) : null;
+  const cards = `<div class="grid">
+    <div class="card"><div class="lbl">Top 3 vandaag</div><div class="big">${topDone}/${topN}</div><div style="font-size:13px;color:var(--mut)">afgerond</div></div>
+    <div class="card"><div class="lbl">Energie (7 dagen)</div><div class="big ${en7.length?cls((mean(en7)-1)/4*100):''}">${en7.length?mean(en7).toFixed(1):"—"}<span style="font-size:14px;color:var(--mut)">/5</span></div></div>
+    <div class="card"><div class="lbl">Focus laatste 7 dagen</div><div class="big">${(wkMin/60).toFixed(1)}</div><div style="font-size:13px;color:var(--mut)">uur · ${tp} blok(ken) vandaag</div></div>
+    <div class="card"><div class="lbl">Acties</div><div class="big">${done}/${S.actions.length}</div><div style="font-size:13px;color:var(--mut)">afgerond</div></div>
+    <div class="card"><div class="lbl">OKR-voortgang</div><div class="big">${okrP===null?"—":Math.round(okrP)+"%"}</div></div>
+    <div class="card"><div class="lbl">Kaizen lopend</div><div class="big">${S.kaizen.filter(k=>k.stage!=="Klaar").length}</div></div>
+  </div>`;
+  let scanBlock = "";
+  if (sc.length){
+    const last = sc[sc.length-1], prev = sc[sc.length-2], s0 = avg(last.scores), delta = prev ? s0-avg(prev.scores) : null;
+    const next = addDays(last.date, S.settings.rescanDays), left = daysBetween(t,next);
+    scanBlock = `<h3>Quick Scan</h3><div class="grid">
+      <div class="card"><div class="lbl">Practice Health Score</div><div class="big ${cls(s0)}">${Math.round(s0)}<span style="font-size:14px;color:var(--mut)">/100</span></div>${delta===null?'':`<div class="${delta>=0?'ok':'bad'}" style="font-size:13px">${delta>=0?'▲':'▼'} ${Math.abs(delta).toFixed(1)} sinds vorige scan</div>`}</div>
+      <div class="card"><div class="lbl">Volgende herscan</div><div class="big" style="font-size:22px">${esc(fmtD(next))}</div><div style="font-size:13px" class="${left<0?'bad':'ok'}">${left<0?Math.abs(left)+' dagen te laat':'over '+left+' dagen'}</div></div></div>
+      <div class="card" style="margin-top:12px">${lineChart(sc.map(s=>({x:s.date,y:avg(s.scores)})))}</div>
+      ${D.map(d=>{const n=+last.scores[d[0]]||0; const p = prev?n-(+prev.scores[d[0]]||0):null; return `<div style="display:grid;grid-template-columns:190px 1fr 90px;gap:10px;align-items:center;margin:6px 0"><span>${d[1]}</span><div class="bar"><i style="width:${n}%;background:${col(n)}"></i></div><span class="${cls(n)}"><b>${n}</b>${p===null?'':` <small class="${p>=0?'ok':'bad'}">${p>=0?'+':''}${p}</small>`}</span></div>`;}).join("")}`;
+  }
+  const prio = open.slice().sort((a,b)=>qRank(a)-qRank(b) || ((a.due||"9")<(b.due||"9")?-1:1)).slice(0,5);
+  if (!sc.length && !S.actions.length && !S.kaizen.length && !Object.keys(S.energy).length) return `<h2>Welkom</h2><p class="sub">Dit dashboard helpt je een praktijk te sturen: focus, energie, verbeteringen, team en cijfers op één plek.</p>
+    <div class="empty"><p>Nog geen gegevens op dit toestel.</p><button class="btn" data-act="tab" data-t="scans">Scan toevoegen</button> <button class="btn" data-act="tab" data-t="vandaag">Plan vandaag</button> <button class="btn ghost" data-act="demo">Voorbeeldgegevens laden</button></div>`;
+  return `<h2>Overzicht</h2><p class="sub">${esc(new Date().toLocaleDateString("nl-BE",{weekday:"long",day:"numeric",month:"long"}))}</p>
+  ${sig.length?`<h3>Wat vraagt aandacht</h3>${sig.map(x=>`<div class="alert ${x[0]==='r'?'r':''}">${x[1]} <button class="link" data-act="tab" data-t="${x[2]}">open</button></div>`).join("")}`:`<div class="note">Niets dringends. Goed bezig.</div>`}
+  <h3>Vandaag en deze week</h3>${cards}${scanBlock}
+  <h3>Eerstvolgende acties</h3>
+  ${prio.length ? `<table><tr><th>Actie</th><th>Domein</th><th>Eisenhower</th><th>Deadline</th></tr>${prio.map(a=>`<tr><td>${esc(a.title)}</td><td>${esc(DN[a.persp]||"")}</td><td>${qName(a)}</td><td>${a.due?esc(fmtD(a.due)):"—"}</td></tr>`).join("")}</table>` : `<div class="empty">Geen open acties. Voeg er toe bij “Actieplan”.</div>`}`;
+}
+
+// ---------- vandaag ----------
+function vVandaag(){
+  const r = todayRec(), open = openActs().filter(a=>qRank(a)<=1);
+  const hours = ["08","09","10","11","12","13","14","15","16","17"];
+  const CL = ["Resultaten van vandaag genoteerd","Open eindjes genoteerd of afgerond","Top 3 voor morgen gekozen","Werkdag bewust afgesloten (laptop dicht, telefoon weg)"];
+  return `<h2>Vandaag</h2><p class="sub">Kies drie dingen, blokkeer tijd ervoor, en sluit de dag af. Afsluiten beschermt je capaciteit.</p>
+  <h3>Top 3 van de dag</h3>
+  ${[0,1,2].map(i=>`<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-change="topDone" data-i="${i}" ${r.done[i]?"checked":""}><input type="text" data-change="topText" data-i="${i}" value="${esc(r.top[i])}" placeholder="Belangrijkste ${i+1}" style="flex:1" list="openlist"></div>`).join("")}
+  <datalist id="openlist">${open.map(a=>`<option value="${esc(a.title)}">`).join("")}</datalist>
+  <p class="tag">Tip: kies uit je open acties met “Doe nu” of “Plan in”. Begin elke dag met het belangrijkste, niet met het dringendste.</p>
+  <h3>Dagblokken</h3>
+  <table>${hours.map(h=>`<tr><td style="width:60px"><b>${h}:00</b></td><td><input type="text" data-change="block" data-h="${h}" value="${esc(r.blocks[h]||"")}" placeholder="—" style="width:100%"></td></tr>`).join("")}</table>
+  <p class="tag">Plan bewust pauzes en een blok zonder onderbreking voor je belangrijkste taak. Gebruik de Pomodoro-timer om te starten.</p>
+  <h3>Afsluitritueel</h3>
+  ${CL.map((c,i)=>`<label class="chk"><input type="checkbox" data-change="close" data-i="${i}" ${r.close[i]?"checked":""}><span>${esc(c)}</span></label>`).join("")}
+  <div style="margin-top:10px"><button class="btn ghost" data-act="tab" data-t="energie">Energie van vandaag noteren</button> <button class="btn ghost" data-act="tab" data-t="pomo">Start een Pomodoro</button></div>`;
+}
+
+// ---------- actieplan ----------
+function vActies(){
+  const grp = {open:"Open",bezig:"Bezig",klaar:"Klaar"};
+  const list = st => S.actions.filter(a=>a.status===st).sort((a,b)=>(a.due||"9")<(b.due||"9")?-1:1);
+  return `<h2>Actieplan 30/60/90</h2><p class="sub">Elk verbeterpunt wordt een actie met eigenaar, deadline en een Eisenhower-keuze.</p>
+  <form class="row" data-form="actie">
+    <label>Actie<input type="text" name="title" required style="width:220px" placeholder="bv. Herinnering 48u vooraf instellen"></label>
+    <label>Domein<select name="persp">${D.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join("")}</select></label>
+    <label>Eigenaar<input type="text" name="owner" style="width:110px"></label>
+    <label>Deadline<input type="date" name="due"></label>
+    <label>Horizon<select name="horizon"><option>30</option><option>60</option><option>90</option></select></label>
+    <label>Pomodoro’s (schatting)<input type="number" min="0" name="est" style="width:80px" value="2"></label>
+    <label style="flex-direction:row;align-items:center;gap:5px"><input type="checkbox" name="important" checked>Belangrijk</label>
+    <label style="flex-direction:row;align-items:center;gap:5px"><input type="checkbox" name="urgent">Urgent</label>
+    <button class="btn">Toevoegen</button>
+  </form>
+  ${S.actions.length ? Object.keys(grp).map(st=>{ const l=list(st); return l.length?`<h3>${grp[st]} (${l.length})</h3><table><tr><th>Actie</th><th>Domein</th><th>30/60/90</th><th>Eigenaar</th><th>Deadline</th><th>Eisenhower</th><th>Pomodoro</th><th></th></tr>${l.map(a=>`<tr><td>${esc(a.title)}</td><td>${esc(DN[a.persp]||"")}</td><td>${esc(a.horizon)}d</td><td>${esc(a.owner||"—")}</td><td class="${a.due&&a.due<today()&&st!=='klaar'?'bad':''}">${a.due?esc(fmtD(a.due)):"—"}</td><td><span class="pill ${qRank(a)===0?'r':qRank(a)===1?'':'a'}">${qName(a)}</span></td><td>${a.pomos||0}/${a.est||0}</td><td style="white-space:nowrap"><button class="link" data-act="cycle" data-id="${a.id}">${st==='open'?'start':st==='bezig'?'klaar':'heropen'}</button><button class="link" data-act="toPomo" data-id="${a.id}">focus</button><button class="link" data-act="delAction" data-id="${a.id}">✕</button></td></tr>`).join("")}</table>`:"";}).join("") : `<div class="empty">Nog geen acties.</div>`}`;
+}
+
+// ---------- pareto ----------
+function vPareto(){
+  const items = S.paretos.slice().sort((a,b)=>b.value-a.value), tot = items.reduce((a,b)=>a+b.value,0);
+  let cum=0, vital=[], stop=false;
+  items.forEach(it=>{ if(!stop){ vital.push(it); cum+=it.value; if(cum/tot>=0.8) stop=true; } });
+  return `<h2>Pareto 80/20</h2><p class="sub">Een klein aantal oorzaken levert het grootste deel van het verlies. De rest is onderhoud. Dat benoemen maakt loslaten legitiem. Geef elk probleem een waarde in dezelfde eenheid.</p>
+  <form class="row" data-form="pareto">
+    <label>Probleem<input type="text" name="name" required style="width:220px" placeholder="bv. Geweigerde claims"></label>
+    <label>Waarde (${esc(S.settings.paretoUnit)})<input type="number" step="any" min="0" name="value" required></label>
+    <button class="btn">Toevoegen</button>
+  </form>
+  <form class="row" data-form="paretoUnit"><label>Eenheid<input type="text" name="u" value="${esc(S.settings.paretoUnit)}" style="width:120px"></label><button class="btn ghost sm">Wijzig</button> <button type="button" class="btn ghost sm" data-act="taToPareto">Vul met mijn tijdaudit (uren)</button></form>
+  ${items.length ? `<div class="card">${paretoChart(items)}</div>
+    <div class="note"><b>${vital.length} van ${items.length}</b> problemen veroorzaken samen <b>${Math.round(vital.reduce((a,b)=>a+b.value,0)/tot*100)}%</b> van het totaal (${eur(tot)} ${esc(S.settings.paretoUnit)} in totaal). Begin daar: ${vital.map(v=>esc(v.name)).join(", ")}.</div>
+    <table><tr><th>Probleem</th><th>Waarde</th><th>Aandeel</th><th></th></tr>${items.map(it=>`<tr><td>${esc(it.name)}</td><td>${esc(it.value)}</td><td>${Math.round(it.value/tot*100)}%</td><td><button class="link" data-act="p2a" data-id="${it.id}">maak actie</button><button class="link" data-act="delPareto" data-id="${it.id}">✕</button></td></tr>`).join("")}</table>`
+   : `<div class="empty">Nog geen problemen. Tip: neem je verbeterpunten uit de scan en schat per punt wat het kost, of laad je tijdaudit.</div>`}`;
+}
+
+// ---------- eisenhower ----------
+function vEisen(){
+  const open = openActs();
+  const box = (r,title,hint)=>`<div class="q"><h4>${title}<br><small style="color:var(--mut);font-weight:400">${hint}</small></h4>${open.filter(a=>qRank(a)===r).map(a=>`<div class="item">${esc(a.title)}<div style="margin-top:3px"><button class="link" data-act="flipI" data-id="${a.id}">${a.important?'niet belangrijk':'belangrijk'}</button><button class="link" data-act="flipU" data-id="${a.id}">${a.urgent?'niet urgent':'urgent'}</button></div></div>`).join("")||'<small style="color:#99a">leeg</small>'}</div>`;
+  return `<h2>Eisenhower-matrix</h2><p class="sub">Veel dingen voelen urgent omdat ze ongemak geven, niet omdat ze belangrijk zijn. Streef naar veel tijd in vak 2.</p>
+  ${open.length?`<div class="grid2">${box(0,"1 · Doe nu","belangrijk en urgent")}${box(1,"2 · Plan in","belangrijk, niet urgent")}${box(2,"3 · Delegeer","urgent, niet belangrijk")}${box(3,"4 · Schrap of beperk","niet belangrijk, niet urgent")}</div>`:`<div class="empty">Geen open acties. Voeg ze toe bij “Actieplan”.</div>`}`;
+}
+
+// ---------- pomodoro ----------
+let P = {phase:"work", run:false, end:0, left:null, cycle:0, actionId:""};
+let timer = null;
+const phaseLen = () => (P.phase==="work"?S.pomo.work:P.phase==="short"?S.pomo.short:S.pomo.long)*60;
+if (P.left===null) P.left = phaseLen();
+function vPomo(){
+  const open = openActs();
+  const t0 = today(), logT = S.pomo.log.filter(l=>new Date(l.ts).toISOString().slice(0,10)===t0);
+  const wk = S.pomo.log.filter(l=>Date.now()-l.ts<7*864e5).reduce((a,b)=>a+b.min,0);
+  const per = {}; S.pomo.log.forEach(l=>{ per[l.actionId||""]=(per[l.actionId||""]||0)+l.min; });
+  return `<h2>Pomodoro</h2><p class="sub">Het doel is vooral de drempel om te starten verlagen. Je hoeft maar aanwezig te blijven tot de timer afloopt. Handig bij taken met emotioneel gewicht.</p>
+  <div class="card" style="max-width:520px">
+    <div class="lbl" id="pPhase" style="text-align:center"></div>
+    <div class="timer" id="pomoTime">25:00</div>
+    <div style="text-align:center;margin:6px 0 10px"><select data-change="pomoAction" style="max-width:100%"><option value="">— Geen actie gekozen —</option>${open.map(a=>`<option value="${a.id}" ${a.id===P.actionId?'selected':''}>${esc(a.title)}</option>`).join("")}</select></div>
+    <div style="text-align:center"><button class="btn" data-act="pStart" id="pStartBtn">Start</button> <button class="btn ghost" data-act="pReset">Reset</button> <button class="btn ghost" data-act="pSkip">Sla over</button></div>
+  </div>
+  <form class="row" data-form="pomoSet" style="margin-top:14px"><label>Werk (min)<input type="number" min="1" name="w" value="${S.pomo.work}"></label><label>Korte pauze<input type="number" min="1" name="s" value="${S.pomo.short}"></label><label>Lange pauze<input type="number" min="1" name="l" value="${S.pomo.long}"></label><button class="btn ghost sm">Opslaan</button></form>
+  <div class="grid"><div class="card"><div class="lbl">Vandaag</div><div class="big">${logT.length}</div>blokken</div><div class="card"><div class="lbl">Laatste 7 dagen</div><div class="big">${Math.round(wk/60*10)/10}</div>uur gefocust</div></div>
+  ${Object.keys(per).length?`<h3>Focustijd per actie</h3><table>${Object.keys(per).sort((a,b)=>per[b]-per[a]).map(k=>{const a=S.actions.find(x=>x.id===k);return `<tr><td>${a?esc(a.title):"(geen actie)"}</td><td>${per[k]} min</td></tr>`;}).join("")}</table>`:""}`;
+}
+function updTimer(){
+  const t = document.getElementById("pomoTime"); if (!t) return;
+  const m = Math.floor(P.left/60), s = P.left%60;
+  t.textContent = String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  document.getElementById("pPhase").textContent = P.phase==="work"?"Focus":P.phase==="short"?"Korte pauze":"Lange pauze";
+  document.getElementById("pStartBtn").textContent = P.run?"Pauze":"Start";
+}
+function tick(){
+  if (!P.run) return;
+  P.left = Math.max(0, Math.round((P.end-Date.now())/1000));
+  document.title = (P.phase==="work"?"● ":"☕ ")+String(Math.floor(P.left/60)).padStart(2,"0")+":"+String(P.left%60).padStart(2,"0");
+  updTimer();
+  if (P.left<=0) complete();
+}
+function beep(){ try { const c=new (window.AudioContext||window.webkitAudioContext)(), o=c.createOscillator(), g=c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value=660; g.gain.value=.15; o.start(); o.stop(c.currentTime+.4); } catch(e){} }
+function complete(){
+  beep(); clearInterval(timer); P.run=false; document.title="Zenpertise OS — Praktijkdashboard";
+  if (P.phase==="work"){ S.pomo.log.push({ts:Date.now(),actionId:P.actionId,min:S.pomo.work}); const a=S.actions.find(x=>x.id===P.actionId); if(a) a.pomos=(a.pomos||0)+1; save(); P.cycle++; P.phase = P.cycle%4===0?"long":"short"; }
+  else P.phase="work";
+  P.left = phaseLen(); if (tab==="pomo") render();
+}
+
+// ---------- energie ----------
+function vEnergie(){
+  const t = today(), r = S.energy[t] || {};
+  const d7 = lastDays(7);
+  const avgs = EN.map(e=>{ const v = d7.map(d=>S.energy[d]&&S.energy[d][e[0]]).filter(x=>x!=null); return {k:e[0],n:e[1],v:v.length?mean(v):null,c:v.length}; });
+  const weak = avgs.filter(a=>a.c>=3 && a.v<=2.5);
+  const ph = {fys:"bv. een korte wandeling tussen twee afspraken",emo:"bv. één teamlid per dag oprecht erkennen",men:"bv. de eerste 30 minuten geen mail, enkel je belangrijkste taak",bet:"bv. wekelijks één ding noteren dat deze week ertoe deed"};
+  return `<h2>Energie</h2><p class="sub">Tijd is uniform, energie niet. Geef aan het einde van je werkdag elk domein een cijfer van 1 tot 5. Kijk naar het patroon over de week, niet naar één dag.</p>
+  <div class="card"><b>Vandaag (${esc(fmtD(t))})</b>
+  ${EN.map(e=>`<div style="display:grid;grid-template-columns:110px 1fr 30px;gap:10px;align-items:center;margin:8px 0"><span>${e[1]}</span><input type="range" min="1" max="5" step="1" value="${r[e[0]]||3}" data-change="energy" data-k="${e[0]}"><b>${r[e[0]]||"–"}</b></div>`).join("")}
+  <div class="tag">Fysiek: slaap, voeding, beweging · Emotioneel: spanning en erkenning · Mentaal: focus en helderheid · Betekenis: het gevoel dat je werk ertoe doet. Een cijfer telt pas als je de schuif hebt aangeraakt.</div></div>
+  <h3>Laatste 14 dagen</h3><div class="card">${energyChart()}</div>
+  <h3>Gemiddelde laatste 7 dagen</h3>
+  <div class="grid">${avgs.map(a=>`<div class="card"><div class="lbl">${a.n}</div><div class="big ${a.v===null?'':cls((a.v-1)/4*100)}">${a.v===null?"—":a.v.toFixed(1)}</div><div class="tag">${a.c} meting(en)</div></div>`).join("")}</div>
+  ${weak.length?`<div class="alert">${weak.map(w=>w.n).join(" en ")} scoor${weak.length>1?"en":"t"} structureel laag. Dat vraagt een structurele interventie, geen eenmalige oplossing. Kies hieronder een micro-ritueel.</div>`:""}
+  <h3>Micro-rituelen (maximaal 10 minuten)</h3><p class="sub">Kleine, consistente rituelen houden langer stand dan grote veranderingen. Kies er één per domein om deze week te testen.</p>
+  ${EN.map(e=>`<div style="display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;margin:6px 0"><span>${e[1]}</span><input type="text" data-change="ritual" data-k="${e[0]}" value="${esc(S.rituals[e[0]]||"")}" placeholder="${ph[e[0]]}"></div>`).join("")}`;
+}
+
+// ---------- tijdaudit ----------
+function vTijd(){
+  const wk = auditWeek, cur = S.audit[wk] || {}, tot = TA.reduce((a,c)=>a+(+cur[c[0]]||0),0);
+  const weeks = Object.keys(S.audit).sort();
+  const pi = weeks.indexOf(wk), prevK = pi>0 ? weeks[pi-1] : null, prev = prevK ? S.audit[prevK] : null;
+  const ptot = prev ? TA.reduce((a,c)=>a+(+prev[c[0]]||0),0) : 0;
+  const zorgP = tot ? (+cur.zorg||0)/tot*100 : 0, adminP = tot ? (+cur.admin||0)/tot*100 : 0;
+  return `<h2>Tijdaudit</h2><p class="sub">Waar gaat je week echt naartoe? Vul de uren van een gewone werkweek in, schat of bijhouden. Zo zie je wat directe zorg opslokt.</p>
+  <form class="row" data-form="auditWeek"><label>Week<input type="week" name="w" value="${esc(wk)}"></label><button class="btn ghost sm">Ga naar week</button></form>
+  <div class="card">
+  ${TA.map((c,i)=>`<div style="display:grid;grid-template-columns:230px 90px 1fr 60px;gap:10px;align-items:center;margin:6px 0"><span>${c[1]}</span><input type="number" min="0" step="0.5" value="${cur[c[0]]==null?"":cur[c[0]]}" data-change="audit" data-k="${c[0]}" style="width:80px"><div class="bar"><i style="width:${tot?(+cur[c[0]]||0)/tot*100:0}%;background:${TCOL[i]}"></i></div><span>${tot?Math.round((+cur[c[0]]||0)/tot*100):0}%</span></div>`).join("")}
+  <div style="margin-top:8px"><b>Totaal: ${tot} uur</b>${prev?` · vorige week ${ptot} uur`:""}</div></div>
+  ${tot?`<h3>Verdeling</h3><div class="stack">${TA.map((c,i)=>`<i title="${esc(c[1])}" style="width:${(+cur[c[0]]||0)/tot*100}%;background:${TCOL[i]}"></i>`).join("")}</div>
+  <p class="tag">${TA.map((c,i)=>`<span style="color:${TCOL[i]}">● ${c[1]}</span>`).join(" &nbsp;")}</p>
+  <div class="note">Directe zorg: <b>${Math.round(zorgP)}%</b> van je week. Administratie: <b>${Math.round(adminP)}%</b>${prev&&ptot?` (vorige week ${Math.round((+prev.admin||0)/ptot*100)}%)`:""}. Er is hier bewust geen norm; stel je eigen streefwaarde in.</div>`:""}
+  <form class="row" data-form="adminTarget"><label>Eigen streefwaarde administratie (% van de week)<input type="number" min="0" max="100" name="t" value="${esc(S.settings.adminTarget)}"></label><button class="btn ghost sm">Opslaan</button></form>
+  <p class="sub">Tip: stuur de zwaarste categorieën naar je Pareto-diagram (knop bij Pareto) en kies er één voor een Kaizen-verbetering.</p>`;
+}
+
+// ---------- kaizen ----------
+const STAGES = ["Plan","Do","Check","Act","Klaar"];
+function vKaizen(){
+  return `<h2>Kaizen / PDCA</h2><p class="sub">Verbeter in kleine, continue stappen. Kies een verandering die zo klein is dat overslaan onzinnig voelt, en herhaal die vaak genoeg om op te stapelen. Plan, Do, Check, Act.</p>
+  <form class="row" data-form="kaizen">
+    <label>Verbetering<input type="text" name="title" required style="width:220px" placeholder="bv. Herinnering sturen via sms"></label>
+    <label>Kleinste eerste stap<input type="text" name="step" style="width:220px" placeholder="bv. sjabloon schrijven"></label>
+    <label>Verwacht effect<input type="text" name="exp" style="width:180px" placeholder="bv. no-shows -1 per week"></label>
+    <button class="btn">Toevoegen</button>
+  </form>
+  <div class="grid" style="grid-template-columns:repeat(5,minmax(150px,1fr));overflow-x:auto">
+  ${STAGES.map((st,si)=>`<div class="col"><h4>${st}</h4>${S.kaizen.filter(k=>k.stage===st).map(k=>`<div class="kc"><b>${esc(k.title)}</b>${k.step?`<div class="tag">Stap: ${esc(k.step)}</div>`:""}${k.exp?`<div class="tag">Verwacht: ${esc(k.exp)}</div>`:""}
+    <input type="text" data-change="kzResult" data-id="${k.id}" value="${esc(k.result||"")}" placeholder="Wat meet je / leer je?" style="width:100%;margin-top:4px;font-size:12px">
+    <div style="margin-top:3px">${si>0?`<button class="link" data-act="kzMove" data-id="${k.id}" data-d="-1">←</button>`:""}${si<4?`<button class="link" data-act="kzMove" data-id="${k.id}" data-d="1">→</button>`:""}<button class="link" data-act="kzDel" data-id="${k.id}">✕</button></div></div>`).join("")}</div>`).join("")}
+  </div>`;
+}
+
+// ---------- okr ----------
+function krProg(k){ const s=+k.start, t=+k.target, c=+k.cur; if (isNaN(s)||isNaN(t)||isNaN(c)||s===t) return 0; return Math.max(0,Math.min(100,(c-s)/(t-s)*100)); }
+function okrProg(o){ return o.krs.length ? mean(o.krs.map(krProg)) : 0; }
+function vOkr(){
+  return `<h2>OKR's</h2><p class="sub">Eén ambitieus doel (Objective) met 2 tot 4 meetbare Key Results per kwartaal. Houd het klein: liever 1 tot 3 doelen die je echt haalt.</p>
+  <form class="row" data-form="okr"><label>Objective<input type="text" name="title" required style="width:320px" placeholder="bv. Een voorspelbare agenda"></label><label>Periode<input type="text" name="period" style="width:110px" placeholder="Q1 2027"></label><button class="btn">Toevoegen</button></form>
+  ${S.okrs.length?S.okrs.map(o=>{ const p=okrProg(o); return `<div class="card" style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>${esc(o.title)}</b> <span class="tag">${esc(o.period||"")}</span></div><div><span class="big ${cls(p)}" style="font-size:20px">${Math.round(p)}%</span> <button class="link" data-act="okrDel" data-id="${o.id}">verwijder</button></div></div>
+  <div class="bar" style="margin:6px 0"><i style="width:${p}%;background:${col(p)}"></i></div>
+  ${o.krs.map((k,i)=>`<div style="display:grid;grid-template-columns:1fr 70px 70px 70px 50px 20px;gap:6px;align-items:center;margin:4px 0;font-size:13px"><span>${esc(k.txt)}</span><span class="tag">start ${esc(k.start)}</span><span class="tag">doel ${esc(k.target)}</span><input type="number" step="any" value="${esc(k.cur)}" data-change="krCur" data-id="${o.id}" data-i="${i}" style="width:70px;padding:3px 5px"><b>${Math.round(krProg(k))}%</b><button class="link" data-act="krDel" data-id="${o.id}" data-i="${i}">✕</button></div>`).join("")}
+  <form class="row" data-form="kr" data-id="${o.id}" style="margin:6px 0 0"><label>Key Result<input type="text" name="txt" required style="width:240px" placeholder="bv. No-shows per week"></label><label>Start<input type="number" step="any" name="start" required></label><label>Doel<input type="number" step="any" name="target" required></label><button class="btn ghost sm">+ Key Result</button></form></div>`; }).join(""):`<div class="empty">Nog geen OKR's.</div>`}`;
+}
+
+// ---------- swot ----------
+function vSwot(){
+  const Q = [["s","Sterktes","intern, helpt je"],["w","Zwaktes","intern, hindert je"],["o","Kansen","extern, helpt je"],["t","Bedreigingen","extern, hindert je"]];
+  return `<h2>SWOT</h2><p class="sub">Een snelle strategische blik op je praktijk. Zwaktes en bedreigingen kun je meteen omzetten in een actie.</p>
+  <div class="grid2">${Q.map(q=>`<div class="q"><h4>${q[1]} <small style="color:var(--mut);font-weight:400">${q[2]}</small></h4>
+  ${S.swot[q[0]].map((x,i)=>`<div class="item">${esc(x)} <button class="link" data-act="swDel" data-k="${q[0]}" data-i="${i}">✕</button>${q[0]==="w"||q[0]==="t"?`<button class="link" data-act="swAct" data-k="${q[0]}" data-i="${i}">maak actie</button>`:""}</div>`).join("")}
+  <form data-form="swot" data-k="${q[0]}" style="display:flex;gap:6px;margin-top:6px"><input type="text" name="t" required style="flex:1" placeholder="Toevoegen…"><button class="btn ghost sm">+</button></form></div>`).join("")}</div>`;
+}
+
+// ---------- meetcijfers ----------
+const KPI_PRESETS = [
+ ["No-shows per week","aantal","down"],["Wachttijd eerste afspraak","dagen","down"],["Administratie-uren per week","uur","down"],
+ ["Teamtevredenheid","1-5","up"],["Personeelsverloop","% per jaar","down"],["Ziekteverzuim","%","down"],["Onbetaalde facturen > 30 dagen","%","down"]
+];
+function vKpi(){
+  return `<h2>Meetcijfers</h2><p class="sub">Meet zelf de cijfers die ertoe doen, en zie wat de verbetering je oplevert. De euro-waarde per eenheid vul je zelf in; er wordt geen standaardtarief aangenomen.</p>
+  <p class="tag">Snelstart: ${KPI_PRESETS.map((p,i)=>`<button class="link" data-act="kpiPreset" data-i="${i}">+ ${esc(p[0])}</button>`).join(" ")}</p>
+  <form class="row" data-form="kpi">
+    <label>Meetcijfer<input type="text" name="name" required placeholder="bv. No-shows per week" style="width:190px"></label>
+    <label>Eenheid<input type="text" name="unit" placeholder="aantal" style="width:80px"></label>
+    <label>Beter is<select name="dir"><option value="down">lager</option><option value="up">hoger</option></select></label>
+    <label>Startwaarde<input type="number" step="any" name="base" required></label>
+    <label>Doel<input type="number" step="any" name="target" required></label>
+    <label>€ per eenheid<input type="number" step="any" name="eur" value="0"></label>
+    <label>Keer per jaar<input type="number" step="any" name="mult" value="52"></label>
+    <button class="btn">Toevoegen</button>
+  </form>
+  ${S.kpis.length ? S.kpis.map(k=>{
+    const e = k.entries.slice().sort((a,b)=>a.date<b.date?-1:1), lastV = e.length?e[e.length-1].val:k.base;
+    const span = (k.base-k.target)*(k.dir==="down"?1:-1) || 1, prog = Math.max(0,Math.min(100,((k.base-lastV)*(k.dir==="down"?1:-1))/span*100));
+    const gain = (k.dir==="down"?(k.base-lastV):(lastV-k.base))*k.eur*k.mult;
+    return `<div class="card" style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>${esc(k.name)}</b> <small style="color:var(--mut)">(${esc(k.unit||"")}, ${k.dir==="down"?"lager":"hoger"} is beter)</small><br>Start ${esc(k.base)} → nu <b>${esc(lastV)}</b> → doel ${esc(k.target)}</div><div>${spark([k.base].concat(e.map(x=>x.val)))}</div><div style="text-align:right"><span class="big ${cls(prog)}" style="font-size:22px">${Math.round(prog)}%</span><br><small>van het doel</small></div>${k.eur?`<div style="text-align:right"><span class="big ${gain>=0?'ok':'bad'}" style="font-size:22px">${eur(gain)}</span><br><small>per jaar (geschat)</small></div>`:""}</div>
+    <div class="bar" style="margin:8px 0"><i style="width:${prog}%;background:${col(prog)}"></i></div>
+    <form class="row" data-form="meas" data-kid="${k.id}" style="margin:4px 0"><label>Datum<input type="date" name="date" value="${today()}"></label><label>Meting<input type="number" step="any" name="val" required></label><button class="btn ghost sm">Meting toevoegen</button> <button type="button" class="link" data-act="delKpi" data-id="${k.id}">verwijder meetcijfer</button></form>
+    ${e.length?`<small style="color:var(--mut)">${e.map(x=>esc(fmtD(x.date))+": "+esc(x.val)+` <button class="link" data-act="delMeas" data-id="${k.id}" data-i="${S.kpis.find(z=>z.id===k.id).entries.indexOf(x)}">✕</button>`).join(" · ")}</small>`:""}</div>`;}).join("") : `<div class="empty">Nog geen meetcijfers. Begin met de snelstart hierboven.</div>`}`;
+}
+
+// ---------- financieel ----------
+function vFin(){
+  const f = S.fin, T=num(f.tarief), N=num(f.sessies), W=num(f.weken)||46, O=num(f.omzet), V=num(f.vast), Va=num(f.variabel)||0, K=num(f.kas), Op=num(f.open);
+  const omzet = O!==null ? O : (T!==null&&N!==null ? T*N*W/12 : null);
+  const kosten = V!==null ? V+Va : null;
+  const marge = omzet!==null&&kosten!==null ? omzet-kosten : null;
+  const be = (T!==null&&V!==null&&T>0) ? (V+Va)/T : null;
+  const runway = (K!==null&&kosten) ? K/kosten : null;
+  const ns = S.kpis.find(k=>/no-?show/i.test(k.name)); let nsKost=null;
+  if (ns && T!==null){ const e = ns.entries.slice().sort((a,b)=>a.date<b.date?-1:1); const v = e.length?e[e.length-1].val:ns.base; nsKost = v*T*W; }
+  const F = (k,l,p,w)=>`<label>${l}<input type="number" step="any" data-change="fin" data-k="${k}" value="${esc(f[k])}" placeholder="${p||""}" style="width:${w||120}px"></label>`;
+  return `<h2>Financieel</h2><p class="sub">Financiële discipline als leiderschapspraktijk: weet elke maand waar je staat. Alles komt uit jouw eigen cijfers. Er zijn bewust geen vaste tarieven of normen ingebouwd.</p>
+  <form class="row" onsubmit="return false">${F("tarief","Eigen omzet per sessie (€)")}${F("sessies","Sessies per week")}${F("weken","Werkweken per jaar","46")}${F("omzet","Omzet per maand (€), optioneel")}${F("vast","Vaste kosten per maand (€)")}${F("variabel","Variabele kosten per maand (€)")}${F("kas","Kas en bankbuffer (€)")}${F("open","Openstaande facturen (€)")}</form>
+  <div class="grid">
+    <div class="card"><div class="lbl">Omzet per maand</div><div class="big">${omzet===null?"—":eur(omzet)}</div></div>
+    <div class="card"><div class="lbl">Kosten per maand</div><div class="big">${kosten===null?"—":eur(kosten)}</div></div>
+    <div class="card"><div class="lbl">Resultaat per maand</div><div class="big ${marge===null?'':marge>=0?'ok':'bad'}">${marge===null?"—":eur(marge)}</div>${marge!==null&&omzet?`<div class="tag">${Math.round(marge/omzet*100)}% van de omzet</div>`:""}</div>
+    <div class="card"><div class="lbl">Break-even sessies per maand</div><div class="big">${be===null?"—":Math.ceil(be)}</div><div class="tag">kosten gedeeld door je omzet per sessie</div></div>
+    <div class="card"><div class="lbl">Kasbuffer</div><div class="big">${runway===null?"—":runway.toFixed(1)}</div><div class="tag">maanden kosten gedekt</div></div>
+    <div class="card"><div class="lbl">Open facturen</div><div class="big">${Op!==null&&omzet?Math.round(Op/omzet*100)+"%":"—"}</div><div class="tag">van één maand omzet</div></div>
+  </div>
+  ${nsKost!==null?`<div class="note">Gemiste sessies (no-shows) kosten je op jaarbasis ongeveer <b>${eur(nsKost)}</b>, gebaseerd op je laatste meting en je eigen omzet per sessie.</div>`:""}
+  <p class="tag">Break-even telt alle kosten mee tegen je eigen omzet per sessie; het is een grove richtwaarde. Bespreek je cijfers met je boekhouder.</p>`;
+}
+
+// ---------- team ----------
+function vTeam(){
+  return `<h2>Team & feedback</h2><p class="sub">Situationeel leiderschap: stem je stijl af op het ontwikkelniveau van een medewerker voor een bepaalde taak. Gebruik voornamen of initialen en noteer hier geen gezondheids- of beoordelingsgegevens. Alles blijft op dit toestel.</p>
+  <form class="row" data-form="member"><label>Naam of initialen<input type="text" name="name" required style="width:140px"></label><label>Taak of rol<input type="text" name="task" style="width:160px" placeholder="bv. intake"></label>
+  <label>Niveau voor die taak<select name="lvl">${LEVELS.map(l=>`<option value="${l[0]}">${esc(l[1])}</option>`).join("")}</select></label><label>Laatste 1-op-1<input type="date" name="last"></label><button class="btn">Toevoegen</button></form>
+  ${S.team.length?`<table><tr><th>Naam</th><th>Taak</th><th>Niveau</th><th>Aanbevolen stijl</th><th>Laatste 1-op-1</th><th></th></tr>${S.team.map(m=>{ const L=LEVELS.find(l=>l[0]===m.lvl)||LEVELS[0]; const od = !m.last || daysBetween(m.last,today())>S.settings.oneOnOneDays; return `<tr><td>${esc(m.name)}</td><td>${esc(m.task||"—")}</td><td>${esc(L[1])}</td><td>${esc(L[2])}</td><td class="${od?'warn':''}">${m.last?esc(fmtD(m.last)):"nog niet"}</td><td style="white-space:nowrap"><button class="link" data-act="mOne" data-id="${m.id}">1-op-1 vandaag</button><button class="link" data-act="mDel" data-id="${m.id}">✕</button></td></tr>`;}).join("")}</table>`:`<div class="empty">Nog geen teamleden.</div>`}
+  <form class="row" data-form="oneOnOne"><label>1-op-1 minstens elke (dagen)<input type="number" min="7" name="d" value="${S.settings.oneOnOneDays}"></label><button class="btn ghost sm">Opslaan</button></form>
+  <h3>Radical Candor: feedbacklogboek</h3>
+  <div class="note">Oprecht om de ander geven en tegelijk direct zijn. Voorkom “ruïneuze empathie” (aardig maar vaag) en “agressieve confrontatie” (direct maar kil). Noteer hier kort welke feedback je gaf en welke je nog moet geven.</div>
+  <form class="row" data-form="fb"><label>Voor wie<input type="text" name="who" required style="width:130px" list="tlist"></label><datalist id="tlist">${S.team.map(m=>`<option value="${esc(m.name)}">`).join("")}</datalist>
+  <label>Type<select name="type"><option>Erkenning</option><option>Bijsturing</option></select></label><label>Wat precies (gedrag en effect)<input type="text" name="txt" required style="width:300px"></label><button class="btn">Toevoegen</button></form>
+  ${S.feedback.length?`<table><tr><th>Datum</th><th>Voor</th><th>Type</th><th>Inhoud</th><th></th></tr>${S.feedback.slice().reverse().map(x=>`<tr><td>${esc(fmtD(x.date))}</td><td>${esc(x.who)}</td><td>${esc(x.type)}</td><td>${esc(x.txt)}</td><td><button class="link" data-act="fbDel" data-id="${x.id}">✕</button></td></tr>`).join("")}</table>`:""}`;
+}
+
+// ---------- time management ----------
+const DAYS=[["ma","Maandag"],["di","Dinsdag"],["wo","Woensdag"],["do","Donderdag"],["vr","Vrijdag"]], PARTS=[["o","Ochtend"],["m","Middag"],["n","Namiddag"]];
+const SLOT_PRESETS=[["Wekelijkse cashflowreview",7],["Maandafsluiting",30],["Maandelijkse integratiereview",30],["Korte team-retrospective",14],["Vast herstelmoment",7]];
+function vTm(){
+  const t=today(), fr=S.frog[t]||{txt:"",done:false,before:false};
+  const streak=lastDays(14).filter(d=>S.frog[d]&&S.frog[d].done&&S.frog[d].before).length;
+  const wk=isoWeek(), em=S.emap[wk]||{};
+  const agg={}; Object.values(S.emap).forEach(w=>Object.keys(w).forEach(k=>{ if(w[k]) (agg[k]=agg[k]||[]).push(+w[k]); }));
+  let best=null, low=null; Object.keys(agg).forEach(k=>{ const m=mean(agg[k]); if(!best||m>best.m) best={k,m}; if(!low||m<low.m) low={k,m}; });
+  const nm = k => { const [d,p]=k.split("-"); return (DAYS.find(x=>x[0]===d)||[0,d])[1].toLowerCase()+" "+(PARTS.find(x=>x[0]===p)||[0,p])[1].toLowerCase(); };
+  const i7=lastDays(7), imax=Math.max(1,...i7.map(d=>S.interr[d]||0)), itot=i7.reduce((a,d)=>a+(S.interr[d]||0),0);
+  return `<h2>Time management</h2>
+  <div class="note"><b>De kern uit je boek:</b> tijd is uniform, energie niet. Dezelfde twee uur kunnen helderheid opleveren of enkel vermoeidheid. De methodes hieronder gaan daarom over het bewaken van aandacht en energie en over bewust kiezen, niet over alles sneller doen. Bron: Hoofdstuk 4 en 5, Addendum I tot III en VIII.</div>
+
+  <h3>1. Eat the Frog <span class="tag">Addendum II</span></h3>
+  <p class="sub">Doe vandaag de taak die je het meest uitstelt als eerste, vóór mail en overleg. Vermijden laat de taak niet kleiner worden, het laat enkel de spanning groeien.</p>
+  <div class="card"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="text" data-change="frogTxt" value="${esc(fr.txt)}" placeholder="Wat stel ik vandaag het liefst uit?" style="flex:1;min-width:220px">
+  <label class="chk" style="margin:0"><input type="checkbox" data-change="frogBefore" ${fr.before?"checked":""}> Gedaan vóór mail en overleg</label><label class="chk" style="margin:0"><input type="checkbox" data-change="frogDone" ${fr.done?"checked":""}> Klaar</label></div>
+  <div class="tag" style="margin-top:6px">Laatste 14 dagen: ${streak} keer vóór mail en overleg gedaan. Vraag jezelf: welk verhaal vertel ik waarom dit kan wachten? Hoeveel energie kost vermijden vergeleken met doen?</div></div>
+
+  <h3>2. Pomodoro als begrenzing <span class="tag">Addendum I</span></h3>
+  <p class="sub">De waarde zit niet in productiviteit maar in begrenzing: één vast interval (25 tot 45 minuten), een harde stop en een bewuste pauze. De vraag verschuift van “voel ik me klaar?” naar “kan ik dit interval aanwezig blijven?”. Stop als het interval eindigt, ook als je niet klaar bent.</p>
+  <form class="row" data-form="postponed"><label>Taak die ik steeds uitstel<input type="text" name="task" required style="width:260px"></label><label>Welke weerstand voel ik vooraf?<input type="text" name="pre" style="width:240px"></label><button class="btn">Toevoegen</button> <button type="button" class="btn ghost" data-act="tab" data-t="pomo">Start Pomodoro</button></form>
+  ${S.postponed.length?`<table><tr><th>Taak</th><th>Weerstand vooraf</th><th>Na het interval: wat veranderde?</th><th></th></tr>${S.postponed.map(x=>`<tr><td>${esc(x.task)}</td><td>${esc(x.pre||"—")}</td><td><input type="text" data-change="ppPost" data-id="${x.id}" value="${esc(x.post||"")}" style="width:100%" placeholder="Verminderde de weerstand? Hoe was stoppen?"></td><td><button class="link" data-act="ppDel" data-id="${x.id}">✕</button></td></tr>`).join("")}</table>`:""}
+
+  <h3>3. Energy mapping <span class="tag">Addendum III</span></h3>
+  <p class="sub">Geef elk dagdeel van deze week een cijfer voor je helderheid: 3 hoog, 2 middel, 1 laag. Zet zware beslissingen op je hoogste momenten, niet waar de agenda toevallig open is. (${esc(wk)})</p>
+  <table><tr><th></th>${PARTS.map(p=>`<th>${p[1]}</th>`).join("")}</tr>${DAYS.map(d=>`<tr><td><b>${d[1]}</b></td>${PARTS.map(p=>{ const k=d[0]+"-"+p[0], v=em[k]||""; return `<td><select data-change="emap" data-k="${k}"><option value="">–</option><option value="3" ${v==3?"selected":""}>3 hoog</option><option value="2" ${v==2?"selected":""}>2 middel</option><option value="1" ${v==1?"selected":""}>1 laag</option></select></td>`; }).join("")}</tr>`).join("")}</table>
+  ${best?`<div class="note">Over alle genoteerde weken ligt je hoogste capaciteit op <b>${nm(best.k)}</b> (gemiddeld ${best.m.toFixed(1)}/3). Plan je zwaarste beslissing of gesprek daar. Je laagste moment is <b>${nm(low.k)}</b> (${low.m.toFixed(1)}/3): houd dat vrij voor routinewerk of herstel.</div>`:""}
+
+  <h3>4. Vaste ritmes <span class="tag">Addendum III, VII en VIII</span></h3>
+  <p class="sub">Een vast moment krijgt de status van een training: het gebeurt, ook als het druk is. Voeg ritmes toe en vink af wanneer je ze deed.</p>
+  <p class="tag">Snel toevoegen: ${SLOT_PRESETS.map((p,i)=>`<button class="link" data-act="slotPreset" data-i="${i}">+ ${esc(p[0])}</button>`).join(" ")}</p>
+  <form class="row" data-form="slot"><label>Ritme<input type="text" name="name" required style="width:230px"></label><label>Elke (dagen)<input type="number" min="1" name="every" value="7" style="width:80px"></label><button class="btn">Toevoegen</button></form>
+  ${S.slots.length?`<table><tr><th>Ritme</th><th>Elke</th><th>Laatst gedaan</th><th></th></tr>${S.slots.map(x=>{ const due=!x.last||daysBetween(x.last,t)>x.every; return `<tr><td>${esc(x.name)}</td><td>${x.every} d</td><td class="${due?"warn":""}">${x.last?esc(fmtD(x.last)):"nog niet"}${due?" · aan de beurt":""}</td><td style="white-space:nowrap"><button class="link" data-act="slotDone" data-id="${x.id}">vandaag gedaan</button><button class="link" data-act="slotDel" data-id="${x.id}">✕</button></td></tr>`;}).join("")}</table>`:`<div class="empty">Nog geen vaste ritmes.</div>`}
+  <p class="tag">De cashflowreview bekijkt kas, verwachte inkomsten en verplichtingen, en benoemt één aanname over inkomsten die je als zeker behandelt maar nog niet bevestigd is. De maandafsluiting noteert wat verdiend, uitgegeven en onzeker is, plus één aanpassing voor volgende maand. Het interval is hier standaard; pas het aan.</p>
+
+  <h3>5. Vertraging vóór beslissing <span class="tag">Addendum VIII</span></h3>
+  <p class="sub">Beslissingen onder tijdsdruk zijn zelden beslissingen die je genomen zou hebben met voldoende energie. Leg voor elke financiële beslissing boven een drempel die voor jouw praktijk telt een verplichte pauze in, minstens één volle dag.</p>
+  <form class="row" data-form="delay"><label>Voorstel of beslissing<input type="text" name="what" required style="width:260px" placeholder="bv. nieuw toestel kopen"></label><label>Voorgesteld op<input type="date" name="d" value="${t}"></label><label>Minimale wachttijd (dagen)<input type="number" min="1" name="n" value="1" style="width:80px"></label><button class="btn">Toevoegen</button></form>
+  ${S.delay.length?`<table><tr><th>Beslissing</th><th>Voorgesteld</th><th>Mag beslist worden vanaf</th><th>Status</th><th></th></tr>${S.delay.map(x=>{ const wait=t<x.until; return `<tr><td>${esc(x.what)}</td><td>${esc(fmtD(x.d))}</td><td>${esc(fmtD(x.until))}</td><td>${x.done?'<span class="pill">beslist</span>':wait?'<span class="pill a">wacht nog</span>':'<span class="pill">klaar om te beslissen</span>'}</td><td style="white-space:nowrap">${x.done?"":`<button class="link" data-act="dlDone" data-id="${x.id}">beslist</button>`}<button class="link" data-act="dlDel" data-id="${x.id}">✕</button></td></tr>`;}).join("")}</table>`:""}
+
+  <h3>6. Onderbrekingen tellen <span class="tag">eigen suggestie, niet uit het boek</span></h3>
+  <p class="sub">In een zorgpraktijk versnipperen onderbrekingen je aandacht. Tel ze een paar dagen en bespreek het patroon in je team. Dat is een handig startpunt voor een Kaizen-verbetering.</p>
+  <div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn" data-act="intPlus">+1 onderbreking</button><button class="btn ghost" data-act="intMin">−1</button><b>Vandaag: ${S.interr[t]||0}</b><span class="tag">laatste 7 dagen: ${itot}</span></div>
+  <div style="display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:10px">${i7.map(d=>`<div style="flex:1;text-align:center"><div style="background:var(--g);height:${(S.interr[d]||0)/imax*50}px;border-radius:3px 3px 0 0"></div><div class="tag">${esc(fmtD(d).slice(0,5))}<br>${S.interr[d]||0}</div></div>`).join("")}</div></div>
+
+  <h3>Meer lezen in je boek</h3><div class="note">Hoofdstuk 4 (Energiemanagement), Hoofdstuk 5 (Prioriteren als leiderschapskata), Addendum I (Aandacht managen), Addendum II (Prioriteringstechnieken), Addendum III (Energiemanagement en herstel) en Addendum VIII (Financiële discipline). Het afsluitritueel staat onder “Vandaag”, Pareto en Eisenhower onder “Focus”.</div>`;
+}
+
+// ---------- druk & gesprekken ----------
+const PRESS=[["overcontrole","Overcontrole"],["vermijding","Vermijding"],["voorbereiding","Overmatige voorbereiding"],["drukte","Dwangmatige drukte"]];
+function vDruk(){
+  const pr=S.pressure;
+  return `<h2>Druk & gesprekken</h2><p class="sub">Druk veroorzaakt eerst innerlijke weerstand en pas daarna zichtbare problemen. Structuur van buitenaf vermindert innerlijk conflict. Bron: Hoofdstuk 6 en 7, Addendum IV en V.</p>
+  <h3>Mijn drukpatroon <span class="tag">Addendum IV</span></h3>
+  <div class="card"><div class="grid2">
+  <label style="display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px">Mijn dominante reactie onder druk<select data-change="prType"><option value="">— kies —</option>${PRESS.map(p=>`<option value="${p[0]}" ${pr.type===p[0]?"selected":""}>${p[1]}</option>`).join("")}</select></label>
+  <label style="display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px">Wat zet dit betrouwbaar in gang?<input type="text" data-change="prTrigger" value="${esc(pr.trigger)}"></label>
+  <label style="display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px">Hoe beïnvloedt het mijn team?<input type="text" data-change="prTeam" value="${esc(pr.team||"")}"></label>
+  <label style="display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px">Mijn structuur ertegen (focusinterval, volgorde van beslissingen, bewuste pauze)<input type="text" data-change="prCounter" value="${esc(pr.counter)}"></label></div></div>
+  <h3>Voorbereiding van een moeilijk gesprek <span class="tag">Addendum V</span></h3>
+  <p class="sub">Benoem vooraf je niet-onderhandelbare grens, het gewenste resultaat en waarin je echt flexibel bent. Sluit het gesprek af door afspraken en vervolgstappen hardop samen te vatten.</p>
+  <form class="row" data-form="prep"><label>Gesprek met / over<input type="text" name="topic" required style="width:180px"></label><label>Mijn grens<input type="text" name="boundary" required style="width:200px"></label><label>Gewenst resultaat<input type="text" name="outcome" required style="width:200px"></label><label>Hierin ben ik flexibel<input type="text" name="flex" style="width:200px"></label><button class="btn">Toevoegen</button></form>
+  ${S.prep.length?`<table><tr><th>Datum</th><th>Gesprek</th><th>Grens</th><th>Resultaat</th><th>Flexibel</th><th>Afsluiting</th><th></th></tr>${S.prep.slice().reverse().map(x=>`<tr><td>${esc(fmtD(x.date))}</td><td>${esc(x.topic)}</td><td>${esc(x.boundary)}</td><td>${esc(x.outcome)}</td><td>${esc(x.flex||"—")}</td><td><label class="chk" style="margin:0"><input type="checkbox" data-change="prepClose" data-id="${x.id}" ${x.closed?"checked":""}> samengevat</label></td><td><button class="link" data-act="prepDel" data-id="${x.id}">✕</button></td></tr>`).join("")}</table>`:`<div class="empty">Nog geen gespreksvoorbereidingen.</div>`}
+  <h3>Vijf gedragen voor kalmte en focus <span class="tag">Addendum IX</span></h3>
+  <div class="card"><div style="font-size:13.5px">1. Merk de signalen van je lichaam op · 2. Pauzeer vóór je reageert · 3. Betrap automatische negatieve gedachten · 4. Check je energie vóór je beslist · 5. Behandel stressbeheer als onderhoud van je prestaties.</div><div class="tag" style="margin-top:4px">Gebruik ze midden in een drukke situatie, niet alleen ter voorbereiding.</div></div>`;
+}
+
+// ---------- zorgvloer ----------
+const QW={d:["Top-3 taken bepalen vóór de dienst","2-minuten taken direct afhandelen","Werkplek opgeruimd houden","Direct rapporteren na een handeling"],w:["Agenda vooruit plannen","Team-updates bundelen","Voorraden checken","Successen evalueren"],m:["Processen evalueren","Templates updaten","Systemen optimaliseren","Nieuwe quick wins kiezen"]};
+const ABC=[["A","Direct doen (cruciaal)"],["B","Plannen (belangrijk, niet urgent)"],["C","Optioneel"],["D","Delegeren"],["E","Schrappen"]];
+function qwKey(p){ return p==="d"?today():p==="w"?isoWeek():today().slice(0,7); }
+function vTz(){
+  const mine=S.qw;
+  const block=(p,title)=>{ const k=qwKey(p), got=(mine[p+k]||[]); return `<div class="card"><b>${title}</b> <span class="tag">${got.length}/${QW[p].length}</span>${QW[p].map((x,i)=>`<label class="chk" style="display:block;margin:4px 0"><input type="checkbox" data-change="qw" data-p="${p}" data-i="${i}" ${got.includes(i)?"checked":""}> ${esc(x)}</label>`).join("")}</div>`; };
+  return `<h2>Zorgvloer-methodes</h2><div class="note">Uit je document “Timemanagement in de Ouderenzorg”. Advies uit het document: begin met maximaal twee quick wins, evalueer na twee weken en pas aan.</div>
+  <h3>Quick wins-checklist</h3><div class="grid">${block("d","Dagelijks")}${block("w","Wekelijks")}${block("m","Maandelijks")}</div>
+  <p class="tag">Meetbaar resultaat volgens het document: minder overuren, completere rapportages, minder stress, betere teamcommunicatie, meer tijd voor directe zorg. Volg dat op onder Meetcijfers.</p>
+  <h3>ABCDE-sorteerder</h3>
+  <form class="row" data-form="abcde"><label>Taak<input type="text" name="t" required style="width:260px"></label><label>Categorie<select name="c">${ABC.map(a=>`<option value="${a[0]}">${a[0]} ${esc(a[1])}</option>`).join("")}</select></label><button class="btn">Toevoegen</button></form>
+  <div class="grid">${ABC.map(a=>{ const it=S.abcde.filter(x=>x.c===a[0]); return `<div class="q"><h4>${a[0]} · ${esc(a[1])}</h4>${it.map(x=>`<div class="item">${esc(x.t)} <button class="link" data-act="abDel" data-id="${x.id}">✕</button></div>`).join("")||'<span class="tag">leeg</span>'}</div>`; }).join("")}</div>
+  <h3>25/5-regel</h3><p class="sub">Schrijf tot 25 doelen op. Markeer de 5 belangrijkste; de overige 20 blijven bewust liggen tot de top 5 af is.</p>
+  <form class="row" data-form="f25"><label>Doel<input type="text" name="t" required style="width:300px"></label><button class="btn">Toevoegen (${S.f25.length}/25)</button></form>
+  ${S.f25.length?`<table><tr><th>Top 5</th><th>Doel</th><th></th></tr>${S.f25.map(x=>`<tr><td><input type="checkbox" data-change="f25top" data-id="${x.id}" ${x.top?"checked":""}></td><td style="${x.top?"font-weight:600":"color:var(--mut)"}">${esc(x.t)}</td><td><button class="link" data-act="f25Del" data-id="${x.id}">✕</button></td></tr>`).join("")}</table><div class="tag">${S.f25.filter(x=>x.top).length}/5 gekozen${S.f25.filter(x=>x.top).length>5?" · te veel, kies er vijf":""}</div>`:""}
+  <h3>Overzicht van de overige methodes</h3>
+  <table><tr><th>Methode</th><th>Kern</th><th>Voorbeeld in de zorg</th></tr>
+  <tr><td>333</td><td>3 seconden, 3 minuten of 3 uur per taak</td><td>Raam dicht (3 s), korte afstemming (3 min), rapportage (3 u)</td></tr>
+  <tr><td>Time blocking</td><td>Vaste blokken en ruimte voor het onverwachte</td><td>Ochtendzorg, koffie en overleg, administratie</td></tr>
+  <tr><td>MoSCoW</td><td>Must, should, could, won't bij veranderingen</td><td>Nieuwe software: eerst training voor het personeel</td></tr>
+  <tr><td>Kanban</td><td>Te doen, in uitvoering, afgerond</td><td>Medicatieronde in uitvoering, rapportages te doen</td></tr>
+  <tr><td>Theory of Constraints</td><td>Grootste knelpunt eerst, rest erop afstemmen</td><td>Medicatiebeheer kost te veel tijd</td></tr>
+  <tr><td>2-minutenregel</td><td>Duurt het minder dan 2 min, doe het nu</td><td>Notitie, voorraad aanvullen, kort telefoontje</td></tr>
+  <tr><td>Batching</td><td>Gelijksoortige taken bundelen</td><td>Alle bestellingen tegelijk, familiecontacten in één blok</td></tr>
+  <tr><td>Weekplanning</td><td>Ma plannen, di-do kerntaken, vr evalueren</td><td>Vrijdag weekafsluiting</td></tr></table>
+  <h3>Valkuilen</h3><div class="note">Te veel tegelijk willen veranderen · te rigide vasthouden aan de planning · geen tijd inplannen voor onverwachte situaties · geen ruimte voor pauzes.</div>
+  <p class="tag">Pareto, Eisenhower, Pomodoro en tijdblokken staan al onder Focus. De 50 oefeningen uit het werkboek zijn in je document slechts deels uitgewerkt (1 t/m 10 met opdrachten, daarna titels); die staan hier niet in.</p>`;
+}
+
+// ---------- context, kwaliteit, privacy, instelling ----------
+const CTYPES=[["solo","Zelfstandig, alleen"],["groep","Groepspraktijk (met team)"],["instelling","Instelling (ouderenzorg)"]];
+const CLEVEL=[["team","Zorgverlener of team"],["afdeling","Afdelingshoofd"],["directie","Directie"]];
+function ctxCard(first){
+  const c=S.ctx;
+  return `<div class="card" style="border-color:var(--g);margin-bottom:14px"><b>${first?"Eerst: waar werk je?":"Context"}</b><p class="sub">Dit bepaalt welke tabbladen je ziet. Je kunt het later wijzigen.</p>
+  <form class="row" data-form="ctx" style="margin:0">
+  <label>Type<select name="type" required><option value="">— kies —</option>${CTYPES.map(x=>`<option value="${x[0]}" ${c.type===x[0]?"selected":""}>${x[1]}</option>`).join("")}</select></label>
+  <label>Sector of afdeling<input type="text" name="sector" value="${esc(c.sector||"")}" placeholder="bv. kinesitherapie, woonzorgcentrum" style="width:220px"></label>
+  <label>Jouw niveau (instelling)<select name="level"><option value="">—</option>${CLEVEL.map(x=>`<option value="${x[0]}" ${c.level===x[0]?"selected":""}>${x[1]}</option>`).join("")}</select></label>
+  <label>Aantal zorgverleners<input type="number" min="1" name="aantal" value="${esc(c.aantal||"")}" style="width:90px"></label>
+  <button class="btn">Opslaan</button></form></div>`;
+}
+const INC_TYPES=["Incident","Bijna-fout","Klacht","Opmerking"];
+const KWCHK=[["noteer","Incidenten en bijna-fouten worden genoteerd"],["systeem","Na een incident kijken we wat het systeem kan veranderen, niet alleen wie het deed"],["veilig","Een fout melden kan zonder dat het iemand wordt aangerekend"],["bespreek","Meldingen worden op een vast moment met het team besproken"]];
+function vKw(){
+  const t=today(), l=S.kw.log, last30=l.filter(x=>daysBetween(x.date,t)<=30).length, prev30=l.filter(x=>{ const d=daysBetween(x.date,t); return d>30&&d<=60; }).length;
+  return `<h2>Kwaliteit & veiligheid</h2><div class="note"><b>Geen namen of gegevens van patiënten of bewoners invullen.</b> Beschrijf wat er gebeurde in algemene woorden. Een melding is bedoeld om het systeem te verbeteren, niet om iemand aan te wijzen. Bron voor het systeemdenken: Kaizen en de lijn uit je boek over vallen en opstaan.</div>
+  <div class="grid"><div class="card"><div class="lbl">Laatste 30 dagen</div><div class="big">${last30}</div></div><div class="card"><div class="lbl">Vorige 30 dagen</div><div class="big">${prev30}</div></div><div class="card"><div class="lbl">Open</div><div class="big">${l.filter(x=>!x.done).length}</div></div></div>
+  <p class="tag">Meer meldingen kan ook betekenen dat er meer gemeld wordt. Lees het als signaal, niet als norm.</p>
+  <h3>Nieuwe melding</h3>
+  <form class="row" data-form="inc"><label>Datum<input type="date" name="date" value="${t}" required></label><label>Soort<select name="type">${INC_TYPES.map(x=>`<option>${x}</option>`).join("")}</select></label><label>Wat gebeurde er (algemeen)<input type="text" name="what" required style="width:260px"></label><label>Wat kan het systeem veranderen?<input type="text" name="sys" style="width:260px"></label><button class="btn">Toevoegen</button></form>
+  ${l.length?`<table><tr><th>Datum</th><th>Soort</th><th>Wat</th><th>Systeemverbetering</th><th>Afgehandeld</th><th></th></tr>${l.slice().reverse().map(x=>`<tr><td>${esc(fmtD(x.date))}</td><td>${esc(x.type)}</td><td>${esc(x.what)}</td><td>${esc(x.sys||"—")}</td><td><input type="checkbox" data-change="incDone" data-id="${x.id}" ${x.done?"checked":""}></td><td style="white-space:nowrap"><button class="link" data-act="incAct" data-id="${x.id}">maak actie</button><button class="link" data-act="incDel" data-id="${x.id}">✕</button></td></tr>`).join("")}</table>`:`<div class="empty">Nog geen meldingen.</div>`}
+  <h3>Zelfcheck</h3>
+  <table>${KWCHK.map(c=>{ const v=S.kw.chk[c[0]]||""; return `<tr><td>${esc(c[1])}</td><td><select data-change="kwchk" data-k="${c[0]}"><option value="">–</option>${["ja","deels","nee"].map(o=>`<option value="${o}" ${v===o?"selected":""}>${o}</option>`).join("")}</select></td></tr>`; }).join("")}</table>`;
+}
+const PRIV=[["toegang","Ik weet wie toegang heeft tot dossiers en gegevens"],["rollen","Toegang is beperkt tot wat nodig is voor de functie"],["wachtwoord","Systemen met gegevens zijn beveiligd met sterke wachtwoorden of tweestapsverificatie"],["toestellen","Toestellen (pc, telefoon) zijn vergrendeld en beveiligd"],["backup","Er is een back-up en het terugzetten is al eens getest"],["verwerker","Met leveranciers die gegevens verwerken zijn afspraken gemaakt (verwerkersovereenkomst)"],["bewaar","Ik weet hoe lang gegevens bewaard worden en wat daarna gebeurt"],["datalek","Ik weet wat te doen bij een datalek en wie ik moet verwittigen"],["mail","Gezondheidsgegevens gaan niet via onbeveiligde e-mail of gewone berichten-apps"],["team","Medewerkers kennen de regels (korte instructie of training)"]];
+function vPv(){
+  const n=PRIV.filter(p=>S.priv.chk[p[0]]==="ja").length;
+  return `<h2>Privacy & digitale basis</h2><div class="note"><b>Zelfcheck, geen juridisch advies.</b> Dit helpt je zien waar je nog moet kijken. Laat de uitkomst nakijken door je jurist of functionaris voor gegevensbescherming. Zenpertise is geen juridisch adviseur.</div>
+  <div class="grid"><div class="card"><div class="lbl">Volledig op orde</div><div class="big">${n}/${PRIV.length}</div></div></div>
+  <table><tr><th>Punt</th><th>Status</th><th>Notitie (geen persoonsgegevens)</th><th></th></tr>${PRIV.map(p=>{ const v=S.priv.chk[p[0]]||""; return `<tr><td>${esc(p[1])}</td><td><select data-change="pvchk" data-k="${p[0]}"><option value="">–</option>${["ja","deels","nee"].map(o=>`<option value="${o}" ${v===o?"selected":""}>${o}</option>`).join("")}</select></td><td><input type="text" data-change="pvnote" data-k="${p[0]}" value="${esc(S.priv.note[p[0]]||"")}" style="width:100%"></td><td>${v==="nee"||v==="deels"?`<button class="link" data-act="pvAct" data-k="${p[0]}">maak actie</button>`:""}</td></tr>`; }).join("")}</table>`;
+}
+const DIENSTEN=["Vroege dienst","Late dienst","Nachtdienst","Weekend"];
+function vInst(){
+  const t=today(), l=S.inst.log, w4=l.filter(x=>daysBetween(x.date,t)<=28);
+  const miss=w4.filter(x=>x.min==="nee").length, form=w4.filter(x=>x.over==="Vast formulier").length, ver=w4.filter(x=>x.verz!==""&&x.verz!=null).map(x=>+x.verz);
+  const uit=w4.filter(x=>x.med==="ja").length;
+  return `<h2>Bezetting & rooster</h2><div class="note">Voor afdelingen in de ouderenzorg. Noteer per dienst in een paar seconden. <b>Geen bewonersgegevens invullen.</b> De vragen komen uit je document over timemanagement in de ouderenzorg (overdracht, medicatieronde) en uit het kwaliteitsdenken in je boek.</div>
+  <div class="grid"><div class="card"><div class="lbl">Minimum niet gehaald (4 weken)</div><div class="big ${miss?"warn":"ok"}">${miss}</div></div><div class="card"><div class="lbl">Overdracht via vast formulier</div><div class="big">${w4.length?Math.round(form/w4.length*100)+"%":"–"}</div></div><div class="card"><div class="lbl">Medicatieronde uitgelopen</div><div class="big">${uit}</div></div><div class="card"><div class="lbl">Gemiddeld verzuim</div><div class="big">${ver.length?mean(ver).toFixed(1)+"%":"–"}</div></div></div>
+  <h3>Dienst noteren</h3>
+  <form class="row" data-form="instlog"><label>Datum<input type="date" name="date" value="${t}" required></label><label>Dienst<select name="dienst">${DIENSTEN.map(x=>`<option>${x}</option>`).join("")}</select></label><label>Minimumbezetting gehaald?<select name="min"><option value="ja">ja</option><option value="nee">nee</option></select></label><label>Verzuim in % (schatting)<input type="number" step="any" min="0" name="verz" style="width:90px"></label><label>Overdracht<select name="over"><option>Vast formulier</option><option>Mondeling</option><option>Wisselend</option></select></label><label>Medicatieronde uitgelopen?<select name="med"><option value="nee">nee</option><option value="ja">ja</option></select></label><button class="btn">Toevoegen</button></form>
+  ${l.length?`<table><tr><th>Datum</th><th>Dienst</th><th>Minimum</th><th>Verzuim</th><th>Overdracht</th><th>Medicatieronde</th><th></th></tr>${l.slice().reverse().slice(0,40).map(x=>`<tr><td>${esc(fmtD(x.date))}</td><td>${esc(x.dienst)}</td><td class="${x.min==="nee"?"bad":""}">${esc(x.min)}</td><td>${x.verz===""||x.verz==null?"–":esc(x.verz)+"%"}</td><td>${esc(x.over)}</td><td>${esc(x.med)}</td><td><button class="link" data-act="instDel" data-id="${x.id}">✕</button></td></tr>`).join("")}</table>`:`<div class="empty">Nog geen diensten genoteerd.</div>`}
+  <p class="tag">Pas de overdracht, 2-minutenregel, time blocking en ABCDE toe via <button class="link" data-act="tab" data-t="tz">Zorgvloer-methodes</button>. Welke bezetting of verzuim voor jullie voorziening acceptabel is, bepaalt het wettelijk kader en je organisatie; het dashboard stelt daar geen norm voor.</p>`;
+}
+
+// ---------- scanprofiel importeren ----------
+const KPI_META={bezetting:["Bezettingsgraad","%","up"],noShow:["No-shows per week","aantal","down"],laatGeannuleerd:["Laat geannuleerd per week","aantal","down"],wachttijd:["Wachttijd eerste afspraak","dagen","down"],nietBetaald:["Onbetaald per week","aantal","down"],adminUren:["Administratie-uren per week","uren","down"],incidenten:["Incidenten per maand","aantal","down"],verloop:["Vertrekkers afgelopen jaar","aantal","down"]};
+function mergeScan(o){
+  const d=o.datum||today(), made=[];
+  if(o.context){ S.ctx=Object.assign(S.ctx,{type:o.context.type||S.ctx.type,sector:o.context.sector||S.ctx.sector,level:o.context.niveau||S.ctx.level,aantal:o.context.aantalBehandelaars||S.ctx.aantal}); }
+  if(Array.isArray(o.scores)){
+    const by={}, ex={}; o.scores.forEach(x=>{ const v=x.status==="groen"?100:x.status==="amber"?50:0; (by[x.domein]=by[x.domein]||[]).push(v); });
+    const sc={}; D.forEach(x=>{ sc[x[0]]=by[x[0]]?Math.round(mean(by[x[0]])):0; });
+    S.scans.push({id:uid(),date:d,scores:sc,note:"Uit scanprofiel"+(by.kw?` · kwaliteit ${Math.round(mean(by.kw))}`:"")+(by.pv?` · privacy ${Math.round(mean(by.pv))}`:"")}); made.push("scan");
+  }
+  if(o.kpi0){ Object.keys(o.kpi0).forEach(k=>{ const m=KPI_META[k], v=num(o.kpi0[k]); if(!m||v===null) return; if(S.kpis.find(z=>z.name===m[0])) return; S.kpis.push({id:uid(),name:m[0],unit:m[1],dir:m[2],base:v,target:v,eur:0,mult:52,entries:[{date:d,val:v}]}); }); made.push("meetcijfers (doel zelf instellen)"); }
+  if(Array.isArray(o.pareto)) o.pareto.forEach(p=>{ const v=num(p.waarde); if(p.naam&&v!==null) S.paretos.push({id:uid(),name:String(p.naam),value:v}); });
+  if(Array.isArray(o.acties)) o.acties.forEach(a=>{ if(!a.titel) return; const pm=({kw:"int",pv:"int"})[a.domein]||a.domein; S.actions.push({id:uid(),title:String(a.titel),persp:["fin","pat","int","leer","lead"].includes(pm)?pm:"int",owner:"",due:"",horizon:"30",important:true,urgent:false,est:2,pomos:0,status:"open"}); }); 
+  const st=o.start||{};
+  if(["overcontrole","vermijding","voorbereiding","drukte"].includes(st.drukpatroon)) S.pressure.type=st.drukpatroon;
+  if(st.uitstelTaak) S.postponed.push({id:uid(),task:String(st.uitstelTaak),pre:"",post:""});
+  if(Array.isArray(st.vasteMomenten)){ const M={"Weekplanning":7,"Maandafsluiting":30,"Herstelmoment":7,"Teamoverleg":14}; st.vasteMomenten.forEach(n=>{ if(M[n]&&!S.slots.find(z=>z.name===n)) S.slots.push({id:uid(),name:n,every:M[n],last:d}); }); }
+  if(o.kaizen0&&o.kaizen0.titel) S.kaizen.push({id:uid(),title:String(o.kaizen0.titel),step:"",exp:"",result:"",stage:"Plan"});
+  save(); render(); return made;
+}
+
+// ---------- scans ----------
+function vScans(){
+  const sc = sortedScans().reverse();
+  return `<h2>Scans</h2><p class="sub">Vul de scores van je Quick Scan in (0 tot 100 per domein). Zo bouw je zelf je trend op.</p>
+  <form class="row" data-form="scan">
+    <label>Datum<input type="date" name="date" value="${today()}" required></label>
+    ${D.map(d=>`<label>${d[1]}<input type="number" min="0" max="100" name="${d[0]}" required></label>`).join("")}
+    <label>Notitie<input type="text" name="note" placeholder="optioneel" style="width:160px"></label>
+    <button class="btn">Toevoegen</button>
+  </form>
+  ${sc.length?`<table><tr><th>Datum</th>${D.map(d=>`<th>${d[1]}</th>`).join("")}<th>Totaal</th><th></th></tr>${sc.map(s=>`<tr><td>${esc(fmtD(s.date))}</td>${D.map(d=>`<td class="${cls(+s.scores[d[0]])}">${esc(s.scores[d[0]])}</td>`).join("")}<td><b>${Math.round(avg(s.scores))}</b></td><td><button class="link" data-act="delScan" data-id="${s.id}">verwijder</button></td></tr>`).join("")}</table>`:`<div class="empty">Nog geen scans.</div>`}`;
+}
+
+// ---------- weekritueel ----------
+const STEPS = [
+  "Plan: ik heb mijn meetcijfers van deze week bijgewerkt.",
+  "Plan: ik heb in de Pareto gekeken welk probleem het meeste kost.",
+  "Plan: ik heb maximaal drie acties gekozen uit het tweede Eisenhower-kwadrant.",
+  "Do: ik heb Pomodoro-blokken voor die acties in mijn agenda gezet.",
+  "Check: ik heb gekeken wat er veranderd is sinds vorige week, ook in mijn energie.",
+  "Act: ik heb één kleine aanpassing gekozen voor volgende week (Kaizen)."
+];
+function vWeek(){
+  const wk = isoWeek(), r = S.reviews[wk] || {checks:[],learn:"",next:""};
+  const last = sortedScans().slice(-1)[0];
+  const weakest = last ? D.slice().sort((a,b)=>(+last.scores[a[0]]||0)-(+last.scores[b[0]]||0))[0][0] : null;
+  const c = CONCEPTS[weekNo()%CONCEPTS.length];
+  const d7 = lastDays(7);
+  const doneWk = S.actions.filter(a=>a.status==="klaar").length;
+  const en = d7.map(d=>S.energy[d]).filter(Boolean).map(x=>mean(EN.map(e=>x[e[0]]).filter(v=>v!=null)));
+  const topAll = d7.map(d=>S.today[d]).filter(Boolean); const topT = topAll.reduce((a,x)=>a+x.top.filter(Boolean).length,0), topD = topAll.reduce((a,x)=>a+x.done.filter((v,i)=>v&&x.top[i]).length,0);
+  const mins = S.pomo.log.filter(l=>Date.now()-l.ts<7*864e5).reduce((a,b)=>a+b.min,0);
+  return `<h2>Weekritueel (${esc(wk)})</h2><p class="sub">Een vaste, korte weekreview volgens plan, do, check, act. Kleine stappen, elke week.</p>
+  <div class="grid"><div class="card"><div class="lbl">Top 3 afgerond</div><div class="big">${topT?topD+"/"+topT:"—"}</div></div><div class="card"><div class="lbl">Gem. energie</div><div class="big">${en.length?mean(en).toFixed(1):"—"}</div></div><div class="card"><div class="lbl">Focusuren</div><div class="big">${(mins/60).toFixed(1)}</div></div><div class="card"><div class="lbl">Acties klaar (totaal)</div><div class="big">${doneWk}</div></div></div>
+  <h3>Checklist</h3>
+  ${STEPS.map((s,i)=>`<label class="chk"><input type="checkbox" data-change="rev" data-i="${i}" ${r.checks[i]?"checked":""}> <span>${esc(s)}</span></label>`).join("")}
+  <h3>Wat leerde ik deze week?</h3><textarea data-change="revNote" data-k="learn">${esc(r.learn)}</textarea>
+  <h3>Wat doe ik volgende week anders?</h3><textarea data-change="revNote" data-k="next">${esc(r.next)}</textarea>
+  <div class="note"><b>Begrip van de week: ${esc(c[0])}.</b> ${esc(c[1])}</div>
+  ${weakest?`<div class="note"><b>Zwakste domein nu: ${esc(DN[weakest])}.</b> Verder lezen in je boek: ${esc(BOOK[weakest])}.</div>`:""}`;
+}
+
+// ---------- methodes ----------
+const METHODS = [
+ ["Pareto 80/20","Een klein deel van de oorzaken levert het grootste deel van het verlies. Reductie legitiem maken.","H5 · Add. II","pareto"],
+ ["Eisenhower","Urgent is niet hetzelfde als belangrijk. Laat dringende zaken bewust wachten.","H5 · Add. II","eisen"],
+ ["Pomodoro","Korte, afgebakende focusblokken verlagen de drempel om te starten.","Add. I","pomo"],
+ ["Energiemanagement","Vier domeinen (fysiek, emotioneel, mentaal, betekenis) bewaken, niet alleen tijd.","H4 · Add. III","energie"],
+ ["Tijdaudit","Zien waar je uren echt naartoe gaan, vóór je iets verandert.","H4 · Add. I","tijd"],
+ ["Kaizen en PDCA","Kleine, continue verbeteringen in een vaste cyclus.","H9 · H14","kaizen"],
+ ["OKR's","Eén ambitieus doel met meetbare Key Results.","H13","okr"],
+ ["SWOT","Sterktes, zwaktes, kansen en bedreigingen in één blik.","H12","swot"],
+ ["Situationeel leiderschap","Stijl afstemmen op het niveau van de medewerker voor een taak.","H13","team"],
+ ["Radical Candor","Direct zijn én om de ander geven.","H15 · Add. V","team"],
+ ["Financiële discipline","Maandelijks weten waar je financieel staat.","Add. VIII · X","fin"],
+ ["Personeelsindicatoren","Verloop, verzuim en tevredenheid als stuurinformatie.","Add. XII","kpi"],
+ ["ABCDE-methode","Rangschik taken A tot E; A direct, D delegeren, E schrappen.","Zorgdocument","tz"],
+ ["25/5-regel","Schrijf 25 doelen op, kies er 5, de rest wacht.","Zorgdocument","tz"],
+ ["Quick wins-checklist","Dagelijks, wekelijks en maandelijks een korte vaste reeks.","Zorgdocument","tz"],
+ ["Systeemdenken bij incidenten","Meld wat het systeem kan veranderen, niet wie het deed.","Kaizen","kw"],
+ ["Privacy-zelfcheck","Tien punten over toegang, back-up en afspraken met leveranciers.","Zelfcheck","pv"],
+ ["Rooster en overdracht","Minimumbezetting, overdracht en medicatieronde bijhouden.","Ouderenzorgdocument","inst"],
+ ["Eat the Frog","Doe de meest vermeden taak eerst, vóór mail en overleg.","Add. II","tm"],
+ ["Energy mapping","Zet zware beslissingen waar je capaciteit het hoogst is.","Add. III","tm"],
+ ["Herstel als afsluiting","Schrijf aan het einde van de dag op wat besloten is en wat bewust wacht.","Add. III","vandaag"],
+ ["Vertraging vóór beslissing","Een verplichte pauze tussen voorstel en financiële beslissing.","Add. VIII","tm"],
+ ["Weekelijkse cashflowreview","Een vast moment om kas en verplichtingen te bekijken.","Add. VIII","tm"],
+ ["Drukpatronen herkennen","Overcontrole, vermijding, overmatige voorbereiding of dwangmatige drukte.","Add. IV","druk"],
+ ["Gespreksvoorbereiding","Grens, gewenst resultaat en flexibele zone vooraf benoemen.","Add. V","druk"]
+];
+function vMethodes(){
+  return `<h2>Methodes uit je boek</h2><p class="sub">Elke methode heeft hier een plek. De hoofdstuknummers verwijzen naar de Nederlandse uitgave “Van Zwarte Gordel tot Directiekamer”; controleer ze bij de definitieve druk.</p>
+  <div class="grid2">${METHODS.map(m=>`<div class="card"><b>${esc(m[0])}</b><div style="font-size:13px;margin:4px 0">${esc(m[1])}</div><div class="tag">Boek: ${esc(m[2])}</div><button class="btn ghost sm" data-act="tab" data-t="${m[3]}" style="margin-top:6px">Open in dashboard</button></div>`).join("")}</div>
+  <h3>Past dit bij een zorgpraktijk?</h3><div class="note">Methodes zijn hulpmiddelen, geen wetten. De getallen (zoals 80/20) zijn vuistregels. Ze zeggen niets over de norm voor jouw praktijk.</div>`;
+}
+
+function vProfiel(){
+  return `<h2>Profiel</h2><p class="sub">Alles staat enkel in de browser van dit toestel. Er is geen account en er wordt niets verzonden.</p>
+  <div class="note"><b>Belangrijk:</b> wis je browsergegevens of werk je op een ander toestel, dan is je profiel weg. Bewaar daarom regelmatig een profielbestand.</div>
+  ${ctxCard(false)}<div class="grid">
+    <div class="card"><b>Scanprofiel inladen</b><p class="sub">Het profielbestand dat je na je Quick Scan krijgt. Het wordt toegevoegd en wist niets.</p><input type="file" accept="application/json,.json" data-change="import"></div>
+    <div class="card"><b>Profiel bewaren</b><p class="sub">Download een bestand met al je gegevens.</p><button class="btn" data-act="export">Download profielbestand</button></div>
+    <div class="card"><b>Profiel inladen</b><p class="sub">Laad een eerder bewaard bestand (vervangt de huidige gegevens).</p><input type="file" accept="application/json,.json" data-change="import"></div>
+    <div class="card"><b>Herscan-interval</b><p class="sub">Dagen tussen twee scans.</p><form class="row" data-form="rescan" style="margin:0"><input type="number" min="7" name="d" value="${S.settings.rescanDays}" style="width:80px"><button class="btn ghost sm">Opslaan</button></form><button class="link" data-act="ics">Kalenderherinnering (.ics) downloaden</button></div>
+    <div class="card"><b>Alles wissen</b><p class="sub">Verwijdert alle gegevens op dit toestel.</p><button class="btn ghost" data-act="wipe">Alles wissen</button> <button class="btn ghost" data-act="demo">Voorbeeldgegevens</button></div>
+  </div>`;
+}
+
+// ---------- voorbeeldgegevens ----------
+function demo(){
+  const t=today(), a=(p,ti,ow,du,h,im,ur,es,st)=>({id:uid(),title:ti,persp:p,owner:ow,due:du,horizon:h,important:im,urgent:ur,est:es,pomos:0,status:st||"open"});
+  S = blank();
+  S.scans = [{id:uid(),date:addDays(t,-112),scores:{fin:70,pat:60,int:40,leer:62,lead:50},note:"voorbeeld"},{id:uid(),date:addDays(t,-56),scores:{fin:74,pat:62,int:43,leer:64,lead:53},note:"voorbeeld"},{id:uid(),date:t,scores:{fin:78,pat:64,int:45,leer:66,lead:55},note:"voorbeeld"}];
+  S.actions = [
+    a("int","Administratietijd verlagen (automatiseren)","ikzelf",addDays(t,14),"30",true,true,6,"bezig"),
+    a("pat","Herinnering 48u en 24u vooraf instellen","praktijkassistent",addDays(t,-3),"30",true,true,2),
+    a("int","Vast proces voor gemiste oproepen","ikzelf",addDays(t,30),"60",true,false,3),
+    a("pat","Tevredenheidsmeting na elk consult","team",addDays(t,45),"60",true,false,4),
+    a("leer","Jaarlijkse teambijscholing plannen","ikzelf",addDays(t,60),"90",true,false,2),
+    a("lead","Vast wekelijks herstelmoment inplannen","ikzelf",addDays(t,7),"30",true,false,1),
+    a("fin","Wanbetalers opvolgen met standaardmail","praktijkassistent",addDays(t,20),"30",false,true,2)];
+  S.paretos = [["Administratietijd",640],["Geweigerde claims",540],["No-shows",520],["Laattijdige annulaties",210],["Wanbetaling",150],["Wachttijd",90],["Overig",60]].map(x=>({id:uid(),name:x[0],value:x[1]}));
+  S.kpis = [
+    {id:uid(),name:"No-shows per week",unit:"aantal",dir:"down",base:4,target:1,eur:45,mult:52,entries:[{date:addDays(t,-42),val:4},{date:addDays(t,-21),val:3},{date:t,val:2}]},
+    {id:uid(),name:"Administratie-uren per week",unit:"uur",dir:"down",base:7,target:3,eur:40,mult:52,entries:[{date:addDays(t,-28),val:6.5},{date:t,val:5}]}];
+  const ev = [[3,3,4,4],[3,2,3,4],[2,3,3,3],[2,2,3,4],[3,3,2,4],[4,3,3,4],[4,4,3,5],[3,3,3,4],[3,2,2,3],[2,2,3,3],[3,3,3,4],[2,2,2,3],[3,3,3,4],[3,2,3,4]];
+  lastDays(14).forEach((d,i)=>{ S.energy[d]={fys:ev[i][0],emo:ev[i][1],men:ev[i][2],bet:ev[i][3]}; });
+  S.rituals = {fys:"Wandeling van 10 minuten na de middagpauze",emo:"Elke dag één teamlid oprecht bedanken",men:"Eerste 30 minuten geen mail",bet:"Vrijdag: één ding noteren dat ertoe deed"};
+  S.today[t] = {top:["Herinnering 48u instellen","Planning volgende week","Gesprek met Lien"],done:[true,false,false],blocks:{"09":"Focus: herinneringen","11":"Overleg team","14":"Administratie"},close:[false,false,false,false]};
+  S.audit[isoWeek()] = {zorg:24,admin:9,overleg:3,onderbr:3,reis:1,herstel:2,ontw:1,leeg:3};
+  S.audit[isoWeek(addDays(t,-7))] = {zorg:25,admin:10,overleg:3,onderbr:4,reis:1,herstel:2,ontw:0,leeg:4};
+  S.kaizen = [
+    {id:uid(),title:"Sms-herinnering 24u vooraf",step:"Sjabloon schrijven",exp:"No-shows -1 per week",result:"",stage:"Do"},
+    {id:uid(),title:"Vaste 15 minuten dossierwerk na elke dag",step:"Alarm om 16:45",exp:"Administratie -1u per week",result:"Eerste week: 4 van 5 dagen gelukt",stage:"Check"},
+    {id:uid(),title:"Standaardmail voor onbetaalde facturen",step:"Tekst opstellen",exp:"",result:"",stage:"Plan"}];
+  S.okrs = [{id:uid(),title:"Een voorspelbare agenda",period:"Q1 2027",krs:[{txt:"No-shows per week",start:4,target:1,cur:2},{txt:"Administratie-uren per week",start:7,target:4,cur:5}]}];
+  S.swot = {s:["Trouwe patiëntenkring","Sterk team"],w:["Veel handmatige administratie"],o:["Online afspraken","Samenwerking met huisartsen"],t:["Personeelstekort","Wijzigende regelgeving"]};
+  S.team = [{id:uid(),name:"Lien",task:"intake",lvl:"D3",last:addDays(t,-40)},{id:uid(),name:"Tom",task:"administratie",lvl:"D2",last:addDays(t,-10)}];
+  S.feedback = [{id:uid(),date:addDays(t,-5),who:"Lien",type:"Erkenning",txt:"Rustige intake bij een boze patiënt: de patiënt voelde zich gehoord."}];
+  S.ctx={type:"instelling",sector:"Woonzorgcentrum",level:"afdeling",aantal:"14"};
+  S.kw.log=[{id:uid(),date:addDays(t,-3),type:"Bijna-fout",what:"Medicatie bijna op verkeerde kamer klaargezet",sys:"Kleur- en kamercontrole op het medicatiekarretje",done:false},{id:uid(),date:addDays(t,-20),type:"Klacht",what:"Familie vond de terugkoppeling traag",sys:"Vast belmoment per week",done:true}];
+  S.kw.chk={noteer:"ja",systeem:"deels",veilig:"deels",bespreek:"nee"};
+  S.priv.chk={toegang:"ja",rollen:"deels",wachtwoord:"ja",backup:"nee",verwerker:"deels"};
+  S.inst.log=[0,1,2,3,5,8,9,12,15].map((i,j)=>({id:uid(),date:addDays(t,-i),dienst:DIENSTEN[j%3],min:(j===1||j===4||j===6)?"nee":"ja",verz:String(6+j%4),over:j%3===2?"Mondeling":"Vast formulier",med:j%4===1?"ja":"nee"}));
+  S.abcde=[{id:uid(),t:"Insulinerondes",c:"A"},{id:uid(),t:"Valpreventietraining plannen",c:"B"},{id:uid(),t:"Webinar bekijken",c:"C"},{id:uid(),t:"Materiaal bestellen",c:"D"}];
+  S.f25=[{id:uid(),t:"Medicatiebeheer optimaliseren",top:true},{id:uid(),t:"Bezetting verhogen",top:true},{id:uid(),t:"Maaltijdkwaliteit verbeteren",top:false}];
+  S.qw={["d"+t]:[0,1]};
+  S.frog[t]={txt:"Gesprek over roosterwijziging",done:false,before:true}; S.frog[addDays(t,-1)]={txt:"Offerte aanvragen",done:true,before:true}; S.frog[addDays(t,-2)]={txt:"Dossiers afwerken",done:true,before:false};
+  S.postponed=[{id:uid(),task:"Facturen opvolgen",pre:"Ik wil niemand lastigvallen",post:"Na 25 minuten viel de weerstand mee"}];
+  S.emap[isoWeek()]={"ma-o":3,"ma-m":2,"ma-n":1,"di-o":3,"di-m":2,"di-n":1,"wo-o":2,"wo-m":2,"wo-n":1,"do-o":3,"do-m":1,"do-n":1,"vr-o":2,"vr-m":2,"vr-n":1};
+  S.slots=[{id:uid(),name:"Wekelijkse cashflowreview",every:7,last:addDays(t,-9)},{id:uid(),name:"Maandafsluiting",every:30,last:addDays(t,-12)},{id:uid(),name:"Korte team-retrospective",every:14,last:addDays(t,-3)}];
+  S.delay=[{id:uid(),what:"Nieuw behandeltoestel kopen",d:t,until:addDays(t,2),done:false}];
+  lastDays(7).forEach((d,i)=>{ S.interr[d]=[6,9,5,8,12,4,7][i]; });
+  S.pressure={type:"drukte",trigger:"Volle agenda en een telefoon die blijft rinkelen",team:"Collega's durven me niets meer te vragen",counter:"Twee vaste focusblokken per dag en een telefoonvrije eerste 30 minuten"};
+  S.prep=[{id:uid(),date:addDays(t,-2),topic:"Lien: planning",boundary:"Overleg start altijd op tijd",outcome:"Duidelijke afspraak over wisselbeurten",flex:"Welke dagen precies",closed:true}];
+  S.fin = {tarief:"40",sessies:"90",weken:"46",omzet:"",vast:"9000",variabel:"1500",kas:"22000",open:"4200"};
+  save(); render();
+}
+
+// ---------- gebeurtenissen ----------
+function vcol(){}
+document.addEventListener("click", ev=>{
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  const A = S.actions.find(x=>x.id===id);
+  switch(act){
+    case "tab": tab = b.dataset.t; render(); window.scrollTo(0,0); return;
+    case "demo": if (!S.scans.length || confirm("Dit vervangt je huidige gegevens door voorbeeldgegevens. Doorgaan?")) demo(); return;
+    case "delScan": S.scans = S.scans.filter(x=>x.id!==id); break;
+    case "delAction": S.actions = S.actions.filter(x=>x.id!==id); break;
+    case "cycle": if(A) A.status = A.status==="open"?"bezig":A.status==="bezig"?"klaar":"open"; break;
+    case "flipI": if(A) A.important=!A.important; break;
+    case "flipU": if(A) A.urgent=!A.urgent; break;
+    case "toPomo": P.actionId = id; tab="pomo"; render(); return;
+    case "delPareto": S.paretos = S.paretos.filter(x=>x.id!==id); break;
+    case "taToPareto": { const cur=S.audit[auditWeek]||S.audit[isoWeek()]; if(!cur){ alert("Vul eerst een tijdaudit in."); return; } S.settings.paretoUnit="uren/week"; S.paretos = TA.filter(c=>c[0]!=="zorg"&&c[0]!=="herstel"&&+cur[c[0]]>0).map(c=>({id:uid(),name:c[1],value:+cur[c[0]]})); break; }
+    case "p2a": { const it = S.paretos.find(x=>x.id===id); if(it){ S.actions.push({id:uid(),title:"Aanpakken: "+it.name,persp:"int",owner:"",due:"",horizon:"30",important:true,urgent:false,est:2,pomos:0,status:"open"}); save(); tab="acties"; render(); } return; }
+    case "delKpi": S.kpis = S.kpis.filter(x=>x.id!==id); break;
+    case "delMeas": { const k = S.kpis.find(x=>x.id===id); if(k) k.entries.splice(+b.dataset.i,1); break; }
+    case "kpiPreset": { const p=KPI_PRESETS[+b.dataset.i]; S.kpis.push({id:uid(),name:p[0],unit:p[1],dir:p[2],base:0,target:0,eur:0,mult:52,entries:[]}); alert("Toegevoegd. Pas startwaarde en doel aan door het meetcijfer te verwijderen en opnieuw toe te voegen met je eigen cijfers, of voeg gewoon metingen toe."); break; }
+    case "kzMove": { const k=S.kaizen.find(x=>x.id===id); if(k){ const i=STAGES.indexOf(k.stage)+(+b.dataset.d); if(i>=0&&i<STAGES.length) k.stage=STAGES[i]; } break; }
+    case "kzDel": S.kaizen = S.kaizen.filter(x=>x.id!==id); break;
+    case "okrDel": S.okrs = S.okrs.filter(x=>x.id!==id); break;
+    case "krDel": { const o=S.okrs.find(x=>x.id===id); if(o) o.krs.splice(+b.dataset.i,1); break; }
+    case "swDel": S.swot[b.dataset.k].splice(+b.dataset.i,1); break;
+    case "swAct": { const txt = S.swot[b.dataset.k][+b.dataset.i]; S.actions.push({id:uid(),title:(b.dataset.k==="w"?"Verbeteren: ":"Voorbereiden op: ")+txt,persp:"lead",owner:"",due:"",horizon:"60",important:true,urgent:false,est:2,pomos:0,status:"open"}); save(); tab="acties"; render(); return; }
+    case "mDel": S.team = S.team.filter(x=>x.id!==id); break;
+    case "mOne": { const m=S.team.find(x=>x.id===id); if(m) m.last=today(); break; }
+    case "fbDel": S.feedback = S.feedback.filter(x=>x.id!==id); break;
+    case "abDel": S.abcde=S.abcde.filter(z=>z.id!==id); break;
+    case "f25Del": S.f25=S.f25.filter(z=>z.id!==id); break;
+    case "incAct": { const x=S.kw.log.find(z=>z.id===id); if(x){ S.actions.push({id:uid(),title:"Systeemverbetering: "+(x.sys||x.what),persp:"int",owner:"",due:"",horizon:"30",important:true,urgent:false,est:2,pomos:0,status:"open"}); save(); tab="acties"; render(); } return; }
+    case "incDel": S.kw.log=S.kw.log.filter(z=>z.id!==id); break;
+    case "instDel": S.inst.log=S.inst.log.filter(z=>z.id!==id); break;
+    case "pvAct": { const p=PRIV.find(z=>z[0]===b.dataset.k); if(p){ S.actions.push({id:uid(),title:"Privacy nakijken: "+p[1],persp:"int",owner:"",due:"",horizon:"60",important:true,urgent:false,est:2,pomos:0,status:"open"}); save(); tab="acties"; render(); } return; }
+    case "slotPreset": { const p=SLOT_PRESETS[+b.dataset.i]; S.slots.push({id:uid(),name:p[0],every:p[1],last:""}); break; }
+    case "slotDone": { const x=S.slots.find(z=>z.id===id); if(x) x.last=today(); break; }
+    case "slotDel": S.slots=S.slots.filter(z=>z.id!==id); break;
+    case "dlDone": { const x=S.delay.find(z=>z.id===id); if(x) x.done=true; break; }
+    case "dlDel": S.delay=S.delay.filter(z=>z.id!==id); break;
+    case "ppDel": S.postponed=S.postponed.filter(z=>z.id!==id); break;
+    case "intPlus": S.interr[today()]=(S.interr[today()]||0)+1; break;
+    case "intMin": S.interr[today()]=Math.max(0,(S.interr[today()]||0)-1); break;
+    case "prepDel": S.prep=S.prep.filter(z=>z.id!==id); break;
+    case "pStart": if (P.run){ P.run=false; clearInterval(timer); } else { P.run=true; P.end=Date.now()+P.left*1000; clearInterval(timer); timer=setInterval(tick,400); } updTimer(); return;
+    case "pReset": P.run=false; clearInterval(timer); P.phase="work"; P.left=phaseLen(); document.title="Zenpertise OS — Praktijkdashboard"; updTimer(); return;
+    case "pSkip": complete(); return;
+    case "export": { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"})); a.download="zenpertise-profiel-"+today()+".json"; a.click(); return; }
+    case "wipe": if (confirm("Alle gegevens op dit toestel verwijderen? Dit kan niet ongedaan gemaakt worden.")){ S=blank(); save(); render(); } return;
+    case "ics": { const sc=sortedScans(); const base=sc.length?sc[sc.length-1].date:today(); const d=addDays(base,S.settings.rescanDays).replace(/-/g,""); const ics="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Zenpertise//NL\r\nBEGIN:VEVENT\r\nUID:"+uid()+"@zenpertise\r\nDTSTAMP:"+today().replace(/-/g,"")+"T090000Z\r\nDTSTART;VALUE=DATE:"+d+"\r\nSUMMARY:Zenpertise herscan\r\nDESCRIPTION:Tijd voor je volgende Quick Scan\r\nEND:VEVENT\r\nEND:VCALENDAR"; const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"})); a.download="zenpertise-herscan.ics"; a.click(); return; }
+  }
+  save(); render();
+});
+document.addEventListener("submit", ev=>{
+  const f = ev.target.closest("[data-form]"); if (!f) return; ev.preventDefault();
+  const d = Object.fromEntries(new FormData(f)), k = f.dataset.form;
+  if (k==="scan"){ const sc={}; D.forEach(x=>{ sc[x[0]]=Math.max(0,Math.min(100,+d[x[0]]||0)); }); S.scans.push({id:uid(),date:d.date,scores:sc,note:d.note||""}); }
+  if (k==="actie") S.actions.push({id:uid(),title:d.title,persp:d.persp,owner:d.owner,due:d.due,horizon:d.horizon,important:!!d.important,urgent:!!d.urgent,est:+d.est||0,pomos:0,status:"open"});
+  if (k==="pareto"){ const v=num(d.value); if(v!==null) S.paretos.push({id:uid(),name:d.name,value:v}); }
+  if (k==="paretoUnit") S.settings.paretoUnit = d.u || "€/maand";
+  if (k==="kpi") S.kpis.push({id:uid(),name:d.name,unit:d.unit,dir:d.dir,base:num(d.base)||0,target:num(d.target)||0,eur:num(d.eur)||0,mult:num(d.mult)||52,entries:[]});
+  if (k==="meas"){ const kp=S.kpis.find(x=>x.id===f.dataset.kid), v=num(d.val); if(kp&&v!==null) kp.entries.push({date:d.date,val:v}); }
+  if (k==="pomoSet"){ S.pomo.work=Math.max(1,+d.w||25); S.pomo.short=Math.max(1,+d.s||5); S.pomo.long=Math.max(1,+d.l||15); if(!P.run) P.left=phaseLen(); }
+  if (k==="rescan") S.settings.rescanDays = Math.max(7,+d.d||56);
+  if (k==="oneOnOne") S.settings.oneOnOneDays = Math.max(7,+d.d||28);
+  if (k==="adminTarget") S.settings.adminTarget = d.t===""?"":Math.max(0,Math.min(100,+d.t||0));
+  if (k==="auditWeek"){ if(d.w) auditWeek = d.w; render(); return; }
+  if (k==="kaizen") S.kaizen.push({id:uid(),title:d.title,step:d.step||"",exp:d.exp||"",result:"",stage:"Plan"});
+  if (k==="okr") S.okrs.push({id:uid(),title:d.title,period:d.period||"",krs:[]});
+  if (k==="kr"){ const o=S.okrs.find(x=>x.id===f.dataset.id); if(o) o.krs.push({txt:d.txt,start:num(d.start)||0,target:num(d.target)||0,cur:num(d.start)||0}); }
+  if (k==="swot") S.swot[f.dataset.k].push(d.t);
+  if (k==="member") S.team.push({id:uid(),name:d.name,task:d.task||"",lvl:d.lvl,last:d.last||""});
+  if (k==="fb") S.feedback.push({id:uid(),date:today(),who:d.who,type:d.type,txt:d.txt});
+  if (k==="ctx"){ S.ctx={type:d.type||"",sector:d.sector||"",level:d.level||"",aantal:d.aantal||""}; }
+  if (k==="inc") S.kw.log.push({id:uid(),date:d.date,type:d.type,what:d.what,sys:d.sys||"",done:false});
+  if (k==="instlog") S.inst.log.push({id:uid(),date:d.date,dienst:d.dienst,min:d.min,verz:d.verz===""?"":d.verz,over:d.over,med:d.med});
+  if (k==="abcde") S.abcde.push({id:uid(),t:d.t,c:d.c});
+  if (k==="f25"){ if(S.f25.length>=25) return; S.f25.push({id:uid(),t:d.t,top:false}); }
+  if (k==="postponed") S.postponed.push({id:uid(),task:d.task,pre:d.pre||"",post:""});
+  if (k==="slot") S.slots.push({id:uid(),name:d.name,every:Math.max(1,+d.every||7),last:""});
+  if (k==="delay") S.delay.push({id:uid(),what:d.what,d:d.d||today(),until:addDays(d.d||today(),Math.max(1,+d.n||1)),done:false});
+  if (k==="prep") S.prep.push({id:uid(),date:today(),topic:d.topic,boundary:d.boundary,outcome:d.outcome,flex:d.flex||"",closed:false});
+  save(); render();
+});
+document.addEventListener("change", ev=>{
+  const e = ev.target.closest("[data-change]"); if (!e) return; const c = e.dataset.change, wk = isoWeek();
+  if (c==="pomoAction"){ P.actionId = e.value; return; }
+  if (c==="rev"){ const r = S.reviews[wk] = S.reviews[wk] || {checks:[],learn:"",next:""}; r.checks[+e.dataset.i] = e.checked; save(); return; }
+  if (c==="revNote"){ const r = S.reviews[wk] = S.reviews[wk] || {checks:[],learn:"",next:""}; r[e.dataset.k] = e.value; save(); return; }
+  if (c==="topText"){ todayRec().top[+e.dataset.i] = e.value; save(); return; }
+  if (c==="topDone"){ todayRec().done[+e.dataset.i] = e.checked; save(); render(); return; }
+  if (c==="block"){ todayRec().blocks[e.dataset.h] = e.value; save(); return; }
+  if (c==="close"){ todayRec().close[+e.dataset.i] = e.checked; save(); return; }
+  if (c==="energy"){ const t=today(); S.energy[t] = S.energy[t]||{}; S.energy[t][e.dataset.k] = +e.value; save(); render(); return; }
+  if (c==="ritual"){ S.rituals[e.dataset.k] = e.value; save(); return; }
+  if (c==="audit"){ const v=num(e.value); S.audit[auditWeek] = S.audit[auditWeek]||{}; if(v===null) delete S.audit[auditWeek][e.dataset.k]; else S.audit[auditWeek][e.dataset.k]=Math.max(0,v); save(); render(); return; }
+  if (c==="kzResult"){ const k=S.kaizen.find(x=>x.id===e.dataset.id); if(k){ k.result=e.value; save(); } return; }
+  if (c==="krCur"){ const o=S.okrs.find(x=>x.id===e.dataset.id); if(o&&o.krs[+e.dataset.i]){ const v=num(e.value); if(v!==null){ o.krs[+e.dataset.i].cur=v; save(); render(); } } return; }
+  if (c==="fin"){ S.fin[e.dataset.k] = e.value; save(); render(); return; }
+  if (c==="qw"){ const key=e.dataset.p+qwKey(e.dataset.p), a=S.qw[key]=S.qw[key]||[], i=+e.dataset.i; if(e.checked){ if(!a.includes(i)) a.push(i);} else S.qw[key]=a.filter(x=>x!==i); save(); render(); return; }
+  if (c==="f25top"){ const x=S.f25.find(z=>z.id===e.dataset.id); if(x){ x.top=e.checked; save(); render(); } return; }
+  if (c==="incDone"){ const x=S.kw.log.find(z=>z.id===e.dataset.id); if(x){ x.done=e.checked; save(); render(); } return; }
+  if (c==="kwchk"){ S.kw.chk[e.dataset.k]=e.value; save(); return; }
+  if (c==="pvchk"){ S.priv.chk[e.dataset.k]=e.value; save(); render(); return; }
+  if (c==="pvnote"){ S.priv.note[e.dataset.k]=e.value; save(); return; }
+  if (c==="frogTxt"){ const t=today(); S.frog[t]=S.frog[t]||{txt:"",done:false,before:false}; S.frog[t].txt=e.value; save(); return; }
+  if (c==="frogDone"||c==="frogBefore"){ const t=today(); S.frog[t]=S.frog[t]||{txt:"",done:false,before:false}; S.frog[t][c==="frogDone"?"done":"before"]=e.checked; save(); render(); return; }
+  if (c==="ppPost"){ const x=S.postponed.find(z=>z.id===e.dataset.id); if(x){ x.post=e.value; save(); } return; }
+  if (c==="emap"){ const w=isoWeek(); S.emap[w]=S.emap[w]||{}; if(e.value==="") delete S.emap[w][e.dataset.k]; else S.emap[w][e.dataset.k]=+e.value; save(); render(); return; }
+  if (c==="prType"){ S.pressure.type=e.value; save(); return; }
+  if (c==="prTrigger"){ S.pressure.trigger=e.value; save(); return; }
+  if (c==="prTeam"){ S.pressure.team=e.value; save(); return; }
+  if (c==="prCounter"){ S.pressure.counter=e.value; save(); return; }
+  if (c==="prepClose"){ const x=S.prep.find(z=>z.id===e.dataset.id); if(x){ x.closed=e.checked; save(); } return; }
+  if (c==="import"){ const f = e.files[0]; if(!f) return; const rd = new FileReader(); rd.onload = ()=>{ try { const o = JSON.parse(rd.result); if (o && o.zenpertiseScan){ const m=mergeScan(o); alert("Scanprofiel toegevoegd: "+m.join(", ")+"."); return; } if (!o || typeof o!=="object" || !Array.isArray(o.scans)) throw 0; S = Object.assign(blank(), o); save(); render(); alert("Profiel ingeladen."); } catch(x){ alert("Dit bestand is geen geldig Zenpertise-profiel."); } }; rd.readAsText(f); }
+});
+
+function exportNow(){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"})); a.download="zenpertise-profiel-"+today()+".json"; a.click(); }
+function startApp(){ const m=ZPL.mode(); tab="overzicht"; if (m==="demo"){ demo(); } else { S = (m==="full"||m==="readonly") ? load() : blank(); render(); } }
+window.ZPApp = { start:startApp, exportNow:exportNow };
+ZPL.boot();
+})();
+</script>
+</body>
+</html>
