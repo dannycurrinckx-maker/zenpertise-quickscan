@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
+<script id="zp-lock">(function(){var H="381a4a986a291f3890572d451705a3220ca848aefccddfb79e44301afe0b7483",K="zp_toegang_v1";try{if(sessionStorage.getItem(K)===H)return;}catch(e){}
+var d=document.documentElement;d.className+=" zp-locked";
+var st=document.createElement("style");st.textContent="html.zp-locked body>*:not(#zpLockUi){display:none!important}#zpLockUi{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;max-width:380px;margin:12vh auto;padding:26px;background:#fff;border:1px solid #dbe4e1;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.06);color:#1f2d29}#zpLockUi h1{font-size:19px;margin:0 0 8px;color:#234f42}#zpLockUi p{font-size:14px;line-height:1.5;margin:0 0 14px}#zpLockUi input{width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid #dbe4e1;border-radius:8px;margin-bottom:10px;letter-spacing:2px;text-transform:uppercase}#zpLockUi button{width:100%;padding:10px;font-size:15px;background:#2f6f5e;color:#fff;border:0;border-radius:8px;cursor:pointer}#zpLockErr{color:#b3261e;font-size:13px;min-height:18px;margin-top:8px}";
+document.head.appendChild(st);
+function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
+function build(){var u=document.createElement("div");u.id="zpLockUi";u.innerHTML='<h1>Toegang tijdelijk beperkt</h1><p>Deze toepassing is tijdelijk enkel toegankelijk met een toegangscode. Geen code? Mail naar info@danyuzen.com.</p><input id="zpLockIn" type="text" autocomplete="off" placeholder="Toegangscode"><button id="zpLockBtn" type="button">Verder</button><div id="zpLockErr"></div>';document.body.appendChild(u);
+function go(){var v=document.getElementById("zpLockIn").value.trim().toUpperCase();sha(v).then(function(x){if(x===H){try{sessionStorage.setItem(K,H)}catch(e){}d.className=d.className.replace(" zp-locked","");u.remove();}else{document.getElementById("zpLockErr").textContent="Onjuiste code.";}})}
+document.getElementById("zpLockBtn").onclick=go;document.getElementById("zpLockIn").onkeydown=function(e){if(e.key==="Enter")go()};}
+if(document.body)build();else document.addEventListener("DOMContentLoaded",build);})();</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zenpertise Quick Scan</title>
@@ -1572,6 +1582,8 @@
       domein: b.verbeteractie ? b.verbeteractie.domein : undefined,
     };
     if (id === "Q4") q.ctx = "GI"; // bank: "Bij solo: wegvallen."
+    // Teamlead en afdelingshoofd hebben geen financieel inzicht: financiele vragen enkel voor directie.
+    if (id === "F4" || id === "F5" || id === "F7") q.ctx = "SGI:directie";
     if (b.type === "getal") q.numeric = { min: id === "B3" || id === "B5" ? 1 : 0 };
     else if (b.type === "tekst") { q.freeText = true; q.maxLen = 80; q.quick = ["Overslaan"]; q.noBackend = true; }
     else if (b.type === "meerkeuze") { q.multi = true; q.quick = b.opties.slice(); }
@@ -2067,8 +2079,21 @@
     // v2 basisvragen volgens de goedgekeurde bank: B3 (aantal, G en I), B4 (niveau, I), B5 (capaciteit
     // per behandelaar, S en G). De oude totaalvraag maxCapaciteit wordt hieruit afgeleid (zie
     // updateDerivedCapacity en answeredQaList). B1 = sectorkeuze en B2 = startkeuze staan vooraan.
-    if (env.code !== "S") setup(bankQuestion("B3"));
+    // Eerst het niveau (instelling), zodat de aantalvraag per niveau kan verwijzen naar team, afdeling of instelling.
     if (env.code === "I") setup(bankQuestion("B4"));
+    if (env.code !== "S") {
+      const waar = env.code === "G" ? "in je praktijk" : env.niveau === "team" ? "in jouw team" : env.niveau === "afdeling" ? "op jouw afdeling" : env.niveau === "directie" ? "in de hele instelling" : "in jouw team, afdeling of instelling";
+      const tel = " Tel het aantal personen (koppen), niet het aantal FTE (voltijdse equivalenten). Een schatting volstaat.";
+      if (env.code === "I") {
+        // Instelling: apart verpleegkundigen en zorgkundigen; v2_B3 (totaal) wordt hieruit afgeleid.
+        setup({ key: "v2_B3v", label: "Hoeveel verpleegkundigen werken er " + waar + "?" + tel, numeric: { min: 0 }, ctx: "I", noBackend: true });
+        setup({ key: "v2_B3z", label: "En hoeveel zorgkundigen werken er " + waar + "?" + tel, numeric: { min: 0 }, ctx: "I", noBackend: true });
+      } else {
+        const b3 = bankQuestion("B3");
+        b3.label = "Hoeveel behandelaars of zorgverleners werken er " + waar + "?" + tel;
+        setup(b3);
+      }
+    }
     if (env.code !== "I") setup(bankQuestion("B5"));
     // Taak #385/#386 — conventiestatus (RIZIV/mutualiteit): enkel praktijken, niet voor dierenarts of instelling.
     if (env.code !== "I" && sectorKey !== "dierenarts") {
@@ -2081,6 +2106,22 @@
     // Praktijkcontinuiteit (praktijken). Voor een instelling vervalt dit blok: de bank heeft daar een eigen blok voor.
     PC_QUESTIONS.filter((q) => qVisible(q, env)).forEach((q) => list.push({ perspKey: "praktijkwerking", perspLabel: "Praktijkwerking", isPC: true, ...q }));
     BSC.concat(EXTRA_GROUPS).forEach((persp) => persp.questions.filter((q) => qVisible(q, env)).forEach((q) => list.push({ perspKey: persp.key, perspLabel: persp.label, groupDomein: GROUP_DOMEIN[persp.key], isExtra: !!persp.isExtra, ...q })));
+    // Instelling: de vragenlijst spreekt over inkomsten, bewoners en afdeling i.p.v. omzet, patienten en praktijk.
+    if (env.code === "I") {
+      const wie = env.niveau === "team" ? "je team" : env.niveau === "directie" ? "de instelling" : "je afdeling";
+      const INST = {
+        omzetTrend: { label: "Zijn de inkomsten van de instelling de afgelopen 6 maanden gestegen, gelijk gebleven of gedaald?",
+          improve: { amber: "De inkomsten stagneren: breng in kaart welke posten (bv. bezetting, zorgzwaarte, bijkomende diensten) achterblijven en wat je daar aan kan doen.", rood: "Breng in kaart wat de daling in inkomsten veroorzaakt (bezettingsgraad, zorgzwaarte-inschaling, financiering) en stel een gericht herstelplan op." } },
+        v2_F4: { label: "Ruwweg welk deel van je inkomsten gaat naar vaste kosten (huur, personeel, leasing)?" },
+        tevredenheid: { label: "Hoe vaak meet je de tevredenheid van bewoners en familie?",
+          quick: ["Structureel — vast meetmoment of vaste vraag, bv. jaarlijks of na elk familiecontact", "Af en toe — soms een informele vraag, geen vast systeem", "Nooit — ik vraag er niet actief naar"],
+          improve: "Voer een vast, kort meetmoment in voor bewoners en familie (bv. een korte vragenlijst of een vaste vraag in het familiegesprek) zodat je trends vroeg opmerkt." },
+        onafhankelijkheid: { label: "Kan " + wie + " minstens één week goed blijven draaien als jij er zelf niet bent (ziekte, vakantie), zonder dat bewoners dat sterk merken?",
+          improve: "Breng in kaart welke beslissingen of taken enkel bij jou liggen, en draag er bewust één per maand over aan een collega, zodat je minder afhankelijk wordt van je eigen aanwezigheid." },
+        v2_L4n: { label: "Welke taak stel je het vaakst uit? (korte tekst, geen namen van personen of bewoners)" },
+      };
+      list.forEach((q) => { const o = INST[q.key]; if (o) Object.assign(q, o); });
+    }
     return list;
   }
 
@@ -2359,6 +2400,10 @@
     // v2: afgeleide capaciteit bijwerken, en na het niveau (instelling) de vragenlijst opnieuw opbouwen
     // omdat sommige vragen enkel op bepaalde niveaus getoond worden. De basisvragen staan vooraan,
     // dus qIndex blijft geldig.
+    if (q.key === "v2_B3v" || q.key === "v2_B3z") {
+      const tot = (parseFloat(answers.v2_B3v) || 0) + (parseFloat(answers.v2_B3z) || 0);
+      answers.v2_B3 = String(Math.max(1, tot));
+    }
     if (q.key === "v2_B5" || q.key === "v2_B3") updateDerivedCapacity();
     if (q.key === "v2_B4") flatQuestions = buildFlatQuestions(currentSector, currentEnv());
 
@@ -3758,6 +3803,7 @@
     const type = scanCtx.type || "solo";
     const ctx = { type: type, sector: currentSector && SECTORS[currentSector] ? SECTORS[currentSector].name : "", aantalBehandelaars: type === "solo" ? 1 : numAns("v2_B3") };
     if (type === "instelling") ctx.niveau = niveauCodeOf(answers);
+    if (type === "instelling") { ctx.verpleegkundigen = numAns("v2_B3v"); ctx.zorgkundigen = numAns("v2_B3z"); }
     return ctx;
   }
 
