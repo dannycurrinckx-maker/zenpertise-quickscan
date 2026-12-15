@@ -338,7 +338,7 @@ window.ZPL = {
   afterRender: lockView,
   savedText: () => st.mode === "demo" ? "Demo: niet opgeslagen" : "Opgeslagen op dit toestel",
   normalizeCode: normalizeCode, evaluate: evaluate, activate: activate,
-  boot: function(){ applyRecord(); if (st.mode === "gate") { startApp(); openGate(false); } else startApp(); },
+  boot: function(){ applyRecord(); var wantDemo = false; try { wantDemo = /(^|[?&])demo=1(&|$)/.test(location.search); } catch(e){} if (wantDemo) { st.mode = "demo"; st.rec = null; st.ev = null; startApp(); return; } if (st.mode === "gate") { startApp(); openGate(false); } else startApp(); },
   _openGate: openGate
 };
 applyRecord();
