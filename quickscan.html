@@ -2137,7 +2137,6 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
       box.appendChild(mkBtn("\u{1FA7A}", "Praktijk", "Kinesist, logopedist, tandarts, huisarts of dierenarts", ["data-kind", "praktijk"], () => { scanCtx.kind = "praktijk"; renderSectorPicker(); }));
       box.appendChild(mkBtn("\u{1F3E0}", "Instelling", "Woonzorgcentrum of andere ouderenzorg-instelling", ["data-kind", "instelling"], () => { scanCtx.kind = "instelling"; scanCtx.type = "instelling"; renderSectorPicker(); }));
       box.appendChild(mkBtn("\u{1F441}", "Dashboard-demo bekijken", "Gratis voorbeeld met fictieve gegevens, niets wordt bewaard", ["data-ctx", "demo"], () => { window.location.href = "dashboard.html?demo=1"; }));
-      box.appendChild(mkBtn("\u{262F}", "Yushin", "Referentiesoftware voor TCM en Japanse acupunctuur", ["data-ctx", "yushin"], () => { window.location.href = "yushin.html"; }));
       box.appendChild(mkBtn("\u{1F4CA}", "Direct naar het dashboard", "Overslaan van de scan: bekijk het betalende Zenpertise Dashboard en de prijzen", ["data-ctx", "dashboard"], () => { window.location.href = "prijzen.html"; }));
       sectorPicker.appendChild(box);
       return;
