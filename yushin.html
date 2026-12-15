@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<script id="zp-lock">(function(){var H="3ff298598ae37e11f1e993964f3f2783eb2e24c9c8b7c5fb94d35883e557dd48",K="zp_toegang_v1";try{if(sessionStorage.getItem(K)===H)return;}catch(e){}
+var d=document.documentElement;d.className+=" zp-locked";
+var st=document.createElement("style");st.textContent="html.zp-locked body>*:not(#zpLockUi){display:none!important}#zpLockUi{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;max-width:380px;margin:12vh auto;padding:26px;background:#fff;border:1px solid #dbe4e1;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.06);color:#1f2d29}#zpLockUi h1{font-size:19px;margin:0 0 8px;color:#234f42}#zpLockUi p{font-size:14px;line-height:1.5;margin:0 0 14px}#zpLockUi input{width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid #dbe4e1;border-radius:8px;margin-bottom:10px;letter-spacing:2px;text-transform:uppercase}#zpLockUi button{width:100%;padding:10px;font-size:15px;background:#2f6f5e;color:#fff;border:0;border-radius:8px;cursor:pointer}#zpLockErr{color:#b3261e;font-size:13px;min-height:18px;margin-top:8px}";
+document.head.appendChild(st);
+function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
+function build(){var u=document.createElement("div");u.id="zpLockUi";u.innerHTML='<h1>Toegang tijdelijk beperkt</h1><p>Deze toepassing is tijdelijk enkel toegankelijk met een toegangscode. Geen code? Mail naar info@danyuzen.com.</p><input id="zpLockIn" type="text" autocomplete="off" placeholder="Toegangscode"><button id="zpLockBtn" type="button">Verder</button><div id="zpLockErr"></div>';document.body.appendChild(u);
+function go(){var v=document.getElementById("zpLockIn").value.trim().toUpperCase();sha(v).then(function(x){if(x===H){try{sessionStorage.setItem(K,H)}catch(e){}d.className=d.className.replace(" zp-locked","");u.remove();}else{document.getElementById("zpLockErr").textContent="Onjuiste code.";}})}
+document.getElementById("zpLockBtn").onclick=go;document.getElementById("zpLockIn").onkeydown=function(e){if(e.key==="Enter")go()};}
+if(document.body)build();else document.addEventListener("DOMContentLoaded",build);})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yushin — referentiesoftware voor TCM en Japanse acupunctuur</title>
+<style>
+  :root { --g:#2d6a57; --gd:#1f4f41; --bg:#f4f6f4; --line:#e1e6e2; --mut:#5d6a64; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:#222; font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  header { background:var(--g); color:#fff; padding:42px 20px 36px; text-align:center; }
+  header h1 { margin:0; font-size:34px; letter-spacing:.5px; }
+  header p { margin:8px auto 0; max-width:640px; font-size:17px; opacity:.95; }
+  main { max-width:900px; margin:-18px auto 40px; padding:0 16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:22px 24px; margin-bottom:16px; }
+  h2 { margin:0 0 8px; font-size:20px; color:var(--gd); }
+  p { margin:0 0 10px; }
+  ul { margin:6px 0 0; padding-left:20px; } li { margin-bottom:6px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; margin-bottom:16px; }
+  .grid .card { margin:0; }
+  .note { background:#fff8e6; border:1px solid #ecd9a0; border-radius:12px; padding:16px 20px; margin-bottom:16px; font-size:14.5px; }
+  .btn { display:inline-block; background:var(--g); color:#fff; text-decoration:none; padding:11px 18px; border-radius:8px; font-weight:600; margin:4px 8px 4px 0; }
+  .btn.ghost { background:#e6ece8; color:var(--gd); }
+  footer { text-align:center; color:var(--mut); font-size:13px; padding:0 16px 30px; }
+  footer a { color:var(--gd); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Yushin</h1>
+  <p>Gestructureerde referentie-informatie voor therapeuten in Traditionele Chinese Geneeskunde (TCM) en Japanse acupunctuur.</p>
+</header>
+<main>
+  <div class="card">
+    <h2>Wat is Yushin?</h2>
+    <p>Yushin is een educatieve en informatieve referentietoepassing voor praktijkhouders in acupunctuur, shiatsu en aanverwante disciplines. Een vaste vragenlijst van 78 vragen structureert wat de therapeut, of de patiënt zelf via een zelf-intake, invult. Op basis van vooraf vastgelegde regels toont Yushin traditionele patroonrelaties, theorie, meridiaanverbanden en een orgaanklok als referentie-informatie.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h2>Voor therapeuten</h2>
+      <ul>
+        <li>Intake stap voor stap invullen, in de klassieke TCM-structuur</li>
+        <li>Sessiedashboard met overzicht van afgeronde sessies</li>
+        <li>Teambeheer voor praktijken met meerdere therapeuten</li>
+        <li>Nederlands en Engels</li>
+      </ul>
+    </div>
+    <div class="card"><h2>Voor patiënten</h2>
+      <ul>
+        <li>Wachtkamer-QR: de anamnese zelf invullen op de eigen smartphone</li>
+        <li>Geen app en geen account nodig</li>
+        <li>Het resultaat verschijnt automatisch bij de therapeut</li>
+        <li>Duidelijke uitleg vooraf over wat Yushin wel en niet doet</li>
+      </ul>
+    </div>
+    <div class="card"><h2>Gegevens</h2>
+      <ul>
+        <li>Elke praktijk ziet uitsluitend haar eigen gegevens</li>
+        <li>Patiënt-intake via QR is anoniem tot de therapeut de sessie koppelt</li>
+        <li>Je kunt een QR-code op elk moment vernieuwen of intrekken</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Wat Yushin niet is.</strong> Yushin stelt geen medische diagnose, voert geen medische screening of spoedtriage uit, voorspelt geen ziekteverloop en bepaalt of adviseert geen behandeling. Het is een hulpmiddel voor de therapeut en vervangt noch klinisch oordeel, noch reguliere zorg of het advies van een arts.
+  </div>
+
+  <div class="card">
+    <h2>Stand van zaken</h2>
+    <p>Yushin is in ontwikkeling en nog niet commercieel vrijgegeven. Prijzen en voorwaarden zijn nog niet vastgelegd. De wettelijke beoordeling (onder meer de vraag of de toepassing als medisch hulpmiddel kan gelden, en een gegevensbeschermingseffectbeoordeling) loopt nog. Wil je Yushin vrijblijvend bekijken of op de hoogte blijven? Neem contact op.</p>
+    <a class="btn" href="mailto:info@danyuzen.com?subject=Yushin">Contact opnemen</a>
+  </div>
+</main>
+<footer>
+  Yushin is een product van DanYuZen CommV &middot; <a href="mailto:info@danyuzen.com">info@danyuzen.com</a><br>
+  Educatieve en informatieve referentiesoftware. Geen medisch hulpmiddel en geen vervanging van medisch advies.
+</footer>
+</body>
+</html>
