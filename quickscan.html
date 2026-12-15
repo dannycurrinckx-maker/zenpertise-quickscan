@@ -1753,7 +1753,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
     return o;
   }
   const PERS_QUESTION = {
-    key: "pers_afd", label: "Wil je de personeelsbehoefte per afdeling laten berekenen? Geef per afdeling het aantal bedden en het aantal bewoners per Katz-categorie (alleen aantallen, geen namen of gegevens van bewoners). Je kunt ook overslaan.",
+    key: "pers_afd", label: "Wil je laten berekenen hoeveel personeel je per afdeling nodig hebt? Dit vergelijkt je bezetting met de Vlaamse norm, op basis van hoe zorgbehoevend de bewoners zijn (Katz-score: O, A, B, C, Cd of D). Je hebt per afdeling nodig: het aantal bedden en het aantal bewoners per Katz-categorie. Alleen aantallen, geen namen. Overslaan mag.",
     ctx: "I:afdeling,directie", custom: "pers", quick: ["Overslaan"], noBackend: true, domein: "int",
     improve: "Vergelijk de berekende behoefte met je effectieve bezetting per afdeling en bespreek de verschillen met het team.",
   };
@@ -1783,7 +1783,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
       { ctx: "I:directie", domein: "fin", improve: "Ontleed het resultaat in inkomsten, personeelskosten, uitzend en overige kosten, en bepaal welke post het verschil verklaart." }),
   ];
   const Z_TEAM = [
-    zQuestion("z_uz", "Welk deel van de gewerkte zorguren {waar} wordt ingevuld door uitzend- of interimkrachten?",
+    zQuestion("z_uz", "Welk deel van de gewerkte zorguren {waar} wordt ingevuld door uitzend- of interimkrachten? Waarom vragen we dit? Veel interim wijst op kwetsbare bezetting en hogere kosten.",
       ["Minder dan 5%", "5 tot 15%", "Meer dan 15%"], ["g", "a", "r"],
       { domein: "leer", improve: "Bekijk per functie en dienst waar uitzend of interim structureel nodig is, en of vaste contracten, flexibele jobs of een eigen invalpool dat kunnen vervangen." }),
     zQuestion("z_vac", "Staan er vacatures voor verpleegkundigen of zorgkundigen langer dan drie maanden open?",
@@ -1794,10 +1794,6 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
     zQuestion("z_nacht", "Is de nachtbezetting {waar} de afgelopen maand steeds volgens afspraak ingevuld, ook bij ziekte?",
       ["Altijd", "Meestal", "Regelmatig niet"], ["g", "a", "r"],
       { domein: "int", improve: "Leg een vast invalplan voor de nacht vast (wie, in welke volgorde, binnen welke termijn) en registreer elke nacht waarin de bezetting niet gehaald werd." }),
-    zQuestion("z_vte_vpk", "Hoeveel voltijds equivalenten (VTE) verpleegkundigen werken er {waar} effectief? Twee halftijdse medewerkers zijn samen 1 VTE. Een schatting volstaat.",
-      [], null, { numeric: { min: 0, max: 500 }, skippable: true, domein: "int" }),
-    zQuestion("z_vte_zk", "En hoeveel VTE zorgkundigen werken er {waar} effectief?",
-      [], null, { numeric: { min: 0, max: 500 }, skippable: true, domein: "int" }),
   ];
   Z_PROC.forEach((q) => { if (q.numeric) q.quick = [Z_NO]; });
   const Z_VEIL = [
@@ -2140,6 +2136,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
       const box = mkHead("Werk je in een praktijk of in een instelling?");
       box.appendChild(mkBtn("\u{1FA7A}", "Praktijk", "Kinesist, logopedist, tandarts, huisarts of dierenarts", ["data-kind", "praktijk"], () => { scanCtx.kind = "praktijk"; renderSectorPicker(); }));
       box.appendChild(mkBtn("\u{1F3E0}", "Instelling", "Woonzorgcentrum of andere ouderenzorg-instelling", ["data-kind", "instelling"], () => { scanCtx.kind = "instelling"; scanCtx.type = "instelling"; renderSectorPicker(); }));
+      box.appendChild(mkBtn("\u{1F4CA}", "Direct naar het dashboard", "Overslaan van de scan: bekijk het betalende Zenpertise Dashboard en de prijzen", ["data-ctx", "dashboard"], () => { window.location.href = "prijzen.html"; }));
       sectorPicker.appendChild(box);
       return;
     }
@@ -2177,8 +2174,18 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
       const tel = " Tel het aantal personen (koppen), niet het aantal FTE (voltijdse equivalenten). Een schatting volstaat.";
       if (env.code === "I") {
         // Instelling: apart verpleegkundigen en zorgkundigen; v2_B3 (totaal) wordt hieruit afgeleid.
-        setup({ key: "v2_B3v", label: "Hoeveel verpleegkundigen werken er " + waar + "?" + tel, numeric: { min: 0 }, ctx: "I", noBackend: true });
-        setup({ key: "v2_B3z", label: "En hoeveel zorgkundigen werken er " + waar + "?" + tel, numeric: { min: 0 }, ctx: "I", noBackend: true });
+        const wie = env.niveau === "afdeling" ? "op jouw afdeling" : env.niveau === "team" ? "in jouw team" : "in de hele instelling";
+        const kopTel = " Tel personen (koppen): twee halftijdse medewerkers zijn 2 personen. Een schatting volstaat.";
+        const vteTel = " Reken om naar voltijds equivalenten (VTE): twee halftijdse medewerkers samen zijn 1 VTE. Een schatting volstaat.";
+        const waarom = " Waarom vragen we dit? Zo kunnen we je bezetting vergelijken met wat de erkenning vraagt.";
+        if (env.niveau === "directie") setup({ key: "v2_bedden", label: "Hoeveel erkende bedden heeft het woonzorgcentrum? (het aantal bedden in je erkenning)" + " Waarom vragen we dit? Alle normen (personeel, nacht, bezetting) hangen af van het aantal bedden.", numeric: { min: 1, max: 1000 }, ctx: "I", noBackend: true });
+        if (env.niveau === "afdeling") setup({ key: "v2_bedden", label: "Hoeveel bedden heeft jouw afdeling?" + " Waarom vragen we dit? De personeelsnorm wordt per afdeling berekend op basis van het aantal bewoners.", numeric: { min: 1, max: 300 }, ctx: "I", noBackend: true });
+        setup({ key: "v2_B3v", label: "Hoeveel verpleegkundigen werken er " + wie + "?" + kopTel + waarom, numeric: { min: 0 }, ctx: "I", noBackend: true });
+        setup({ key: "v2_B3z", label: "En hoeveel zorgkundigen werken er " + wie + "?" + kopTel, numeric: { min: 0 }, ctx: "I", noBackend: true });
+        if (env.niveau !== "team") {
+          setup({ key: "z_vte_vpk", label: "Hoeveel VTE verpleegkundigen is dat samen ongeveer?" + vteTel + " Je mag overslaan als je het niet weet.", numeric: { min: 0, max: 500 }, ctx: "I", noBackend: true, skippable: true, quick: [Z_NO], domein: "int" });
+          setup({ key: "z_vte_zk", label: "En hoeveel VTE zorgkundigen?", numeric: { min: 0, max: 500 }, ctx: "I", noBackend: true, skippable: true, quick: [Z_NO], domein: "int" });
+        }
       } else {
         const b3 = bankQuestion("B3");
         b3.label = "Hoeveel behandelaars of zorgverleners werken er " + waar + "?" + tel;
@@ -2419,6 +2426,10 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
       }
       if (typeof q.numeric.max === "number" && n > q.numeric.max) {
         return { ok: false, error: "Voer een getal in van maximaal " + q.numeric.max + "." };
+      }
+      if (q.key === "z_vte_vpk" || q.key === "z_vte_zk") {
+        const kop = parseFloat(answers[q.key === "z_vte_vpk" ? "v2_B3v" : "v2_B3z"]);
+        if (!isNaN(kop) && n > kop) return { ok: false, error: "Het aantal VTE kan niet hoger zijn dan het aantal personen (" + kop + "). Twee halftijdse medewerkers zijn 2 personen maar 1 VTE." };
       }
       return { ok: true, value: String(n) };
     }
