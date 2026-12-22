@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl">
-<head>
-<script id="zp-lock">(function(){var H="3ff298598ae37e11f1e993964f3f2783eb2e24c9c8b7c5fb94d35883e557dd48",K="zp_toegang_v1";try{if(sessionStorage.getItem(K)===H)return;}catch(e){}
+<head><script id="zp-lock">(function(){var H="3ff298598ae37e11f1e993964f3f2783eb2e24c9c8b7c5fb94d35883e557dd48",K="zp_toegang_v1";try{if(sessionStorage.getItem(K)===H)return;}catch(e){}
 var d=document.documentElement;d.className+=" zp-locked";
 var st=document.createElement("style");st.textContent="html.zp-locked body>*:not(#zpLockUi){display:none!important}#zpLockUi{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;max-width:380px;margin:12vh auto;padding:26px;background:#fff;border:1px solid #dbe4e1;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.06);color:#1f2d29}#zpLockUi h1{font-size:19px;margin:0 0 8px;color:#234f42}#zpLockUi p{font-size:14px;line-height:1.5;margin:0 0 14px}#zpLockUi input{width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid #dbe4e1;border-radius:8px;margin-bottom:10px;letter-spacing:2px;text-transform:uppercase}#zpLockUi button{width:100%;padding:10px;font-size:15px;background:#2f6f5e;color:#fff;border:0;border-radius:8px;cursor:pointer}#zpLockErr{color:#b3261e;font-size:13px;min-height:18px;margin-top:8px}";
 document.head.appendChild(st);
@@ -10,7 +9,6 @@ function build(){var u=document.createElement("div");u.id="zpLockUi";u.innerHTML
 function go(){var v=document.getElementById("zpLockIn").value.trim().toUpperCase();sha(v).then(function(x){if(x===H){try{sessionStorage.setItem(K,H)}catch(e){}d.className=d.className.replace(" zp-locked","");u.remove();}else{document.getElementById("zpLockErr").textContent="Onjuiste code.";}})}
 document.getElementById("zpLockBtn").onclick=go;document.getElementById("zpLockIn").onkeydown=function(e){if(e.key==="Enter")go()};}
 if(document.body)build();else document.addEventListener("DOMContentLoaded",build);})();</script>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zenpertise Quick Scan</title>
@@ -613,7 +611,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
           key: "teamTevredenheid", label: "Hoe tevreden is het team gemiddeld? (schaal 1-5)",
           quick: ["5", "4", "3", "2", "1"],
           numeric: { min: 1, max: 5 },
-          status: (v) => { const n = parseFloat(v); if (isNaN(n)) return "amber"; if (n >= 4) return "green"; if (n === 3) return "amber"; return "red"; },
+          status: (v) => { const n = parseFloat(v); if (isNaN(n)) return "amber"; if (n >= 4) return "green"; if (n >= 3) return "amber"; return "red"; },
           improve: "Zet een korte, terugkerende teampuls-survey op om vroeg signalen van dalende tevredenheid op te vangen.",
         },
         {
@@ -1336,19 +1334,21 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "context": [
    "I"
   ],
-  "vraag": "Hoe vaak is de minimumbezetting op je afdeling niet gehaald?",
+  "vraag": "Hoe vaak is de minimumbezetting {waar} de afgelopen maand niet gehaald?",
   "type": "keuze",
   "opties": [
    "Nooit",
-   "Een paar keer per maand",
+   "Af en toe, minder dan wekelijks",
    "Wekelijks",
-   "Bijna dagelijks"
+   "Bijna dagelijks",
+   "Weet ik niet"
   ],
   "status": [
    "groen",
    "amber",
    "rood",
-   "rood"
+   "rood",
+   null
   ],
   "verbeteractie": {
    "domein": "int",
@@ -1362,13 +1362,13 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "context": [
    "I"
   ],
-  "vraag": "Hoeveel procent van de uren valt weg door verzuim, ongeveer?",
+  "vraag": "Welk deel van de gewerkte uren valt ongeveer weg door ziekteverzuim {waar}? Een schatting volstaat.",
   "type": "keuze",
   "opties": [
-   "Minder dan 5",
-   "5 tot 10",
-   "10 tot 15",
-   "Meer dan 15",
+   "Minder dan 5%",
+   "Van 5% tot minder dan 10%",
+   "Van 10% tot minder dan 15%",
+   "15% of meer",
    "Weet ik niet"
   ],
   "status": [
@@ -1390,17 +1390,19 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "context": [
    "I"
   ],
-  "vraag": "Hoe verloopt de overdracht tussen diensten?",
+  "vraag": "Hoe verloopt de overdracht tussen diensten {waar}?",
   "type": "keuze",
   "opties": [
-   "Vast formulier",
-   "Mondeling",
-   "Wisselend"
+   "Vast formulier of vaste structuur",
+   "Mondeling, zonder vaste structuur",
+   "Wisselend, afhankelijk van wie de dienst doet",
+   "Weet ik niet"
   ],
   "status": [
    "groen",
    "amber",
-   "rood"
+   "rood",
+   null
   ],
   "verbeteractie": {
    "domein": "int",
@@ -1414,17 +1416,19 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "context": [
    "I"
   ],
-  "vraag": "Hoe vaak lopen medicatierondes uit door onderbrekingen?",
+  "vraag": "Hoe vaak lopen medicatierondes {waar} uit door onderbrekingen?",
   "type": "keuze",
   "opties": [
-   "Zelden",
-   "Soms",
-   "Vaak"
+   "Zelden (minder dan één keer per week)",
+   "Soms (één tot enkele keren per week)",
+   "Vaak (bijna elke dag)",
+   "Weet ik niet"
   ],
   "status": [
    "groen",
    "amber",
-   "rood"
+   "rood",
+   null
   ],
   "verbeteractie": {
    "domein": "int",
@@ -1438,17 +1442,19 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "context": [
    "I"
   ],
-  "vraag": "Hoe vaak is er een vast contactmoment met familie?",
+  "vraag": "Hoe vaak is er {waar} een vast contactmoment met de familie van bewoners?",
   "type": "keuze",
   "opties": [
-   "Structureel",
-   "Op vraag",
-   "Zelden"
+   "Structureel, vast ingepland (bv. bij opname en daarna jaarlijks)",
+   "Alleen op vraag van de familie",
+   "Zelden of nooit",
+   "Weet ik niet"
   ],
   "status": [
    "groen",
    "amber",
-   "rood"
+   "rood",
+   null
   ],
   "verbeteractie": {
    "domein": "pat",
@@ -1465,10 +1471,11 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "vraag": "Hoe lang is de wachtlijst voor opname ongeveer?",
   "type": "keuze",
   "opties": [
-   "Geen",
+   "Geen wachtlijst",
    "Korter dan 3 maanden",
    "3 tot 12 maanden",
-   "Langer"
+   "Langer dan 12 maanden",
+   "Weet ik niet"
   ]
  },
  "I7": {
@@ -1477,17 +1484,19 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "context": [
    "I"
   ],
-  "vraag": "Hoe vaak worden kwaliteitsindicatoren (valincidenten, decubitus, medicatiefouten) besproken met het team?",
+  "vraag": "Hoe vaak worden kwaliteitsindicatoren (bv. valincidenten, decubitus, medicatiefouten) {waar} besproken?",
   "type": "keuze",
   "opties": [
    "Maandelijks",
    "Per kwartaal",
-   "Zelden"
+   "Minder dan per kwartaal",
+   "Weet ik niet"
   ],
   "status": [
    "groen",
    "amber",
-   "rood"
+   "rood",
+   null
   ],
   "verbeteractie": {
    "domein": "int",
@@ -1501,17 +1510,19 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "context": [
    "I"
   ],
-  "vraag": "Weet je team welke normen voor personeel en kwaliteit van toepassing zijn voor jullie voorziening?",
+  "vraag": "Kennen de medewerkers {waar} de normen voor personeel en kwaliteit die voor jullie voorziening gelden?",
   "type": "keuze",
   "opties": [
-   "Ja, actief gebruikt",
+   "Ja, en ze worden actief gebruikt",
    "Deels",
-   "Nee"
+   "Nee",
+   "Weet ik niet"
   ],
   "status": [
    "groen",
    "amber",
-   "rood"
+   "rood",
+   null
   ],
   "verbeteractie": {
    "domein": "int",
@@ -1583,7 +1594,9 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
     };
     if (id === "Q4") q.ctx = "GI"; // bank: "Bij solo: wegvallen."
     // Teamlead en afdelingshoofd hebben geen financieel inzicht: financiele vragen enkel voor directie.
-    if (id === "F4" || id === "F5" || id === "F7") q.ctx = "SGI:directie";
+    if (id === "F5" || id === "F7") q.ctx = "SGI:directie";
+    if (id === "F4") q.ctx = "SG"; // instelling: vervangen door personeelskost, bezetting en resultaat (z_pk, z_bez, z_res)
+    if (id === "I6") q.ctx = "I:directie"; // wachtlijst is een directiebeslissing, geen afdelingsvraag
     if (b.type === "getal") q.numeric = { min: id === "B3" || id === "B5" ? 1 : 0 };
     else if (b.type === "tekst") { q.freeText = true; q.maxLen = 80; q.quick = ["Overslaan"]; q.noBackend = true; }
     else if (b.type === "meerkeuze") { q.multi = true; q.quick = b.opties.slice(); }
@@ -1655,7 +1668,8 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   function vipQuestion(ind) {
     return { key: "vip_" + ind.id, label: ind.label, ctx: "I:afdeling,directie", numeric: { min: 0, max: 100 }, skippable: true, noBackend: true,
       quick: ["Weet ik niet"], improve: ind.improve, domein: "kw",
-      status: (v) => vipStatus(ind, v) };
+      // Boven de sectormediaan maar buiten de slechtste 20% is een observatie, geen verbeterpunt: telt als groen.
+      status: (v) => { const st = vipStatus(ind, v); return st === "amber" ? "green" : st; } };
   }
   EXTRA_GROUPS.push({ key: "vip", label: "Vlaamse kwaliteitsindicatoren", domein: "kw", isExtra: true, questions: VIP.map(vipQuestion) });
   VIP.forEach((ind) => { TOPIC_VIP["vip_" + ind.id] = ind.short; });
@@ -1671,7 +1685,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
     { id: "bel", art: "26", short: "Beleid per aandachtsgebied",
       label: "Is er een beleid rond valpreventie, doorligwonden, ondervoeding, infectiepreventie, vrijheidsbeperkende maatregelen, dementiezorg en levenseinde, in overeenstemming met de praktijk?" },
     { id: "bil", art: "27 en 28", short: "BelRAI-inschaling",
-      label: "Wordt de zorgzwaarte van elke nieuwe bewoner binnen één maand na opname vastgesteld met het BelRAI-instrument?" },
+      label: "Wordt de zorgzwaarte van elke nieuwe bewoner binnen acht weken na opname vastgesteld met het BelRAI-instrument, en wordt vóór de opname nagegaan of er een actuele BelRAI bestaat?" },
     { id: "wzl", art: "30", short: "Digitaal woonzorgleefplan",
       label: "Heeft elke bewoner een digitaal woonzorgleefplan met onder meer het medicatieschema, afspraken over fixatie en een liaisonfiche?" },
     { id: "ov", art: "31", short: "Overleg over het leefplan",
@@ -1694,9 +1708,14 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
       label: "Voldoet het woonzorgcentrum aan de brandveiligheidsreglementering (brandweerverslag in orde)?" },
   ];
   const ERK_OPTS = ["Ja, aantoonbaar", "Gedeeltelijk", "Nee", "Weet ik niet"];
+  // Instellingsbrede normen die een afdelingshoofd meestal niet kan beoordelen: enkel voor directie.
+  const ERK_DIRECTIE = ["pal", "med", "sam", "kc", "bv"];
+  // Een "Nee" op deze normen maakt het hele blok rood (knock-out); alle andere wegen mee in een gemiddelde.
+  // AANNAME van Zenpertise, geen wettelijke indeling: pas aan na overleg met een jurist of inspectie-expert.
+  const ERK_KNOCKOUT = ["bv", "kh", "kl"];
   function erkStatus(v) { return v === ERK_OPTS[0] ? "green" : v === ERK_OPTS[1] ? "amber" : v === ERK_OPTS[2] ? "red" : null; }
   function erkQuestion(e) {
-    return { key: "erk_" + e.id, label: e.label + " (art. " + e.art + ")", ctx: "I:afdeling,directie", quick: ERK_OPTS.slice(), noBackend: true, domein: "kw",
+    return { key: "erk_" + e.id, label: e.label + " (art. " + e.art + ")", ctx: ERK_DIRECTIE.indexOf(e.id) !== -1 ? "I:directie" : "I:afdeling,directie", knockout: ERK_KNOCKOUT.indexOf(e.id) !== -1, quick: ERK_OPTS.slice(), noBackend: true, domein: "kw",
       improve: "Controleer art. " + e.art + " van bijlage 11 bij het besluit van 28 juni 2019 en leg schriftelijk vast hoe jullie hieraan voldoen, zodat het bij een inspectie aantoonbaar is.",
       status: erkStatus };
   }
@@ -1746,7 +1765,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
     return o;
   }
   const PERS_QUESTION = {
-    key: "pers_afd", label: "Wil je de personeelsbehoefte per afdeling laten berekenen? Geef per afdeling het aantal bedden en het aantal bewoners per Katz-categorie (alleen aantallen, geen namen of gegevens van bewoners). Je kunt ook overslaan.",
+    key: "pers_afd", label: "Wil je laten berekenen hoeveel personeel je per afdeling nodig hebt? Dit vergelijkt je bezetting met de Vlaamse norm, op basis van hoe zorgbehoevend de bewoners zijn (Katz-score: O, A, B, C, Cd of D). Je hebt per afdeling nodig: het aantal bedden en het aantal bewoners per Katz-categorie. Alleen aantallen, geen namen. Overslaan mag.",
     ctx: "I:afdeling,directie", custom: "pers", quick: ["Overslaan"], noBackend: true, domein: "int",
     improve: "Vergelijk de berekende behoefte met je effectieve bezetting per afdeling en bespreek de verschillen met het team.",
   };
@@ -1754,22 +1773,98 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   GROUP_DOMEIN.pers = "int";
 
 
+
+  // ===== Ouderenzorgbord (instelling) =====
+  // Vragen die rechtstreeks een stuurblok van een woonzorgcentrum voeden. Alle klassen en drempels zijn
+  // INDICATIEF (eigen aannames van Zenpertise, geen sectornorm); ze zijn bedoeld om te valideren met
+  // mensen uit de sector. "Weet ik niet" wordt nooit gescoord.
+  const Z_NO = "Weet ik niet";
+  function zQuestion(key, label, opts, sts, extra) {
+    const q = Object.assign({ key: key, label: label, ctx: "I:afdeling,directie", quick: opts.concat([Z_NO]), noBackend: true }, extra || {});
+    if (sts) q.status = (v) => { const i = opts.indexOf(v); return i === -1 ? null : (sts[i] === "g" ? "green" : sts[i] === "a" ? "amber" : "red"); };
+    return q;
+  }
+  const Z_FIN = [
+    zQuestion("z_pk", "Welk deel van de inkomsten gaat ongeveer naar personeelskosten, inclusief uitzend- en interimkrachten?",
+      ["Minder dan 60%", "60 tot 70%", "70 tot 80%", "Meer dan 80%"], null, { ctx: "I:directie", domein: "fin" }),
+    zQuestion("z_bez", "Wat was de gemiddelde bezettingsgraad (bezette bedden ten opzichte van erkende bedden) het afgelopen jaar?",
+      ["95% of meer", "90 tot 95%", "Onder 90%"], ["g", "a", "r"],
+      { ctx: "I:directie", domein: "fin", improve: "Zoek uit waarom bedden leeg blijven (wachtlijst, opnametempo, renovatie, personeelstekort) en wat een daling van één procentpunt aan inkomsten kost." }),
+    zQuestion("z_res", "Hoe verhoudt het financiële resultaat van het afgelopen jaar zich tot het jaar daarvoor?",
+      ["Positief en beter dan het jaar ervoor", "Positief en ongeveer gelijk", "Positief, maar slechter dan het jaar ervoor", "Negatief resultaat (ook als beter dan vorig jaar)"], ["g", "a", "a", "r"],
+      { ctx: "I:directie", domein: "fin", improve: "Ontleed het resultaat in inkomsten, personeelskosten, uitzend en overige kosten, en bepaal welke post het verschil verklaart." }),
+  ];
+  const Z_TEAM = [
+    zQuestion("z_uz", "Welk deel van de gewerkte zorguren {waar} wordt ingevuld door uitzend- of interimkrachten? Waarom vragen we dit? Veel interim wijst op kwetsbare bezetting en hogere kosten.",
+      ["Minder dan 5%", "5 tot 15%", "Meer dan 15%"], ["g", "a", "r"],
+      { domein: "leer", improve: "Bekijk per functie en dienst waar uitzend of interim structureel nodig is, en of vaste contracten, flexibele jobs of een eigen invalpool dat kunnen vervangen." }),
+    zQuestion("z_vac", "Staan er vacatures voor verpleegkundigen of zorgkundigen langer dan drie maanden open?",
+      ["Nee", "Ja, enkele", "Ja, structureel"], ["g", "a", "r"],
+      { domein: "leer", improve: "Analyseer waarom vacatures openblijven (loon, uurrooster, zichtbaarheid, werkdruk) en zet de drie knelpuntfuncties bovenaan het wervingsplan." }),
+  ];
+  const Z_PROC = [
+    zQuestion("z_nacht", "Is de nachtbezetting {waar} de afgelopen maand steeds volgens afspraak ingevuld, ook bij ziekte?",
+      ["Altijd", "Meestal", "Regelmatig niet"], ["g", "a", "r"],
+      { domein: "int", improve: "Leg een vast invalplan voor de nacht vast (wie, in welke volgorde, binnen welke termijn) en registreer elke nacht waarin de bezetting niet gehaald werd." }),
+  ];
+  Z_PROC.forEach((q) => { if (q.numeric) q.quick = [Z_NO]; });
+  const Z_VEIL = [
+    zQuestion("z_ag", "Worden agressie-incidenten tegen medewerkers geregistreerd en met het team besproken?",
+      ["Ja, systematisch", "Soms", "Nee"], ["g", "a", "r"],
+      { domein: "kw", improve: "Voer één eenvoudig registratieformulier in voor agressie, bespreek de cijfers elk kwartaal in het team en spreek af wie na een incident opvang biedt." }),
+    zQuestion("z_med", "Worden medicatiefouten en bijna-fouten geregistreerd en geanalyseerd?",
+      ["Ja, systematisch", "Soms", "Nee"], ["g", "a", "r"],
+      { domein: "kw", improve: "Registreer elke medicatiefout en bijna-fout zonder schuldvraag en bespreek per kwartaal de top-3 oorzaken met verpleegkundigen en zorgkundigen." }),
+    zQuestion("z_vb", "Worden vrijheidsbeperkende maatregelen minstens elk kwartaal per bewoner geëvalueerd?",
+      ["Ja, voor elke bewoner", "Gedeeltelijk", "Nee"], ["g", "a", "r"],
+      { domein: "kw", improve: "Plan een vaste evaluatie per bewoner (nodig of niet, welk alternatief) en leg de afweging vast in het leefplan." }),
+  ];
+  Z_FIN.forEach((q) => BSC.find((p) => p.key === "financieel").questions.push(q));
+  Z_TEAM.forEach((q) => BSC.find((p) => p.key === "team").questions.push(q));
+  Z_PROC.forEach((q) => BSC.find((p) => p.key === "processen").questions.push(q));
+  EXTRA_GROUPS.find((g) => g.key === "kwaliteit").questions.push(...Z_VEIL);
+  // Onderwerpnamen voor het overzicht.
+  const Z_TOPICS = { z_pk: "Personeelskosten", z_bez: "Bezettingsgraad", z_res: "Financieel resultaat", z_uz: "Uitzend- en interimkrachten", z_vac: "Openstaande vacatures", z_nacht: "Nachtbezetting", z_ag: "Agressie tegen medewerkers", z_med: "Medicatiefouten", z_vb: "Vrijheidsbeperkende maatregelen", z_vte_vpk: "VTE verpleegkundigen", z_vte_zk: "VTE zorgkundigen" };
+
+  // Optionele verdieping (instelling, niveau afdeling en directie): blokken die pas na de kernvragen aan bod komen.
+  const VERD_WERKING = ["digitalisering", "adminUren", "v2_P5", "v2_I7", "v2_I8", "onafhankelijkheid", "prioriteitsscherpte", "v2_L1n", "v2_L2n", "v2_L3n", "v2_L4n", "v2_L5", "v2_F5", "v2_F7", "v2_Q2", "v2_Q3", "v2_Q4", "v2_D2", "v2_D3"];
+  const VERD_OPTIES = [["Vlaamse kwaliteitsindicatoren", "vip"], ["Erkenningsnormen (inspectie)", "erk"], ["Personeelsnorm per afdeling (Katz)", "pers"], ["Werking en leiderschap", "werking"]];
+  let verdiep = { vip: [], erk: [], pers: [], werking: [] };
+  function verdiepBlok(q) {
+    if (q.perspKey === "vip" || q.perspKey === "erk" || q.perspKey === "pers") return q.perspKey;
+    return VERD_WERKING.indexOf(q.key) !== -1 ? "werking" : null;
+  }
+  function syncVerdieping() {
+    const raw = answers.z_verdieping;
+    if (!raw || flatQuestions.some((fq) => fq.isVerdieping)) return false;
+    const picks = raw.split("; ");
+    const add = [];
+    VERD_OPTIES.forEach((o) => { if (picks.indexOf(o[0]) !== -1) (verdiep[o[1]] || []).forEach((q) => add.push(q)); });
+    flatQuestions.push(...add);
+    return add.length > 0;
+  }
+
   function qsOf(group, env) { return group.questions.filter((q) => qVisible(q, env)); }
   // Alleen vragen met een status (en een niet-null uitkomst) tellen mee.
   function scoredStatuses(group) {
-    return qsOf(group).filter((q) => typeof q.status === "function")
+    // Onbeantwoorde vragen (bv. een niet gekozen verdiepingsblok) tellen niet mee en worden niet geëvalueerd.
+    return qsOf(group).filter((q) => typeof q.status === "function" && answers[q.key] !== undefined && answers[q.key] !== null)
       .map((q) => ({ q: q, st: q.status(answers[q.key], answers) })).filter((x) => x.st);
   }
   function groupWorst(group) {
-    const sts = scoredStatuses(group).map((x) => x.st);
-    if (!sts.length) return null;
-    return sts.includes("red") ? "red" : sts.includes("amber") ? "amber" : "green";
+    // Eén bron van waarheid met de ring: status = score (gemiddelde) via scoreColor(), met knock-out
+    // (een "Nee" op een knock-outnorm maakt het blok rood). Vroeger gold het slechtste antwoord, waardoor
+    // een kaart "Kritiek" kon tonen bij een score van 78.
+    const xs = scoredStatuses(group);
+    if (!xs.length) return null;
+    if (xs.some((x) => x.q.knockout && x.st === "red")) return "red";
+    return scoreColor(Math.round(xs.reduce((a, x) => a + SCORE_VALUE[x.st], 0) / xs.length));
   }
 
   // Kort, neutraal onderwerp per nieuwe vraag (geen oplossingstekst), voor het gratis overzicht.
   const TOPIC_V2 = {
     v2_F4: "Vaste kosten", v2_F5: "Ritme voor kas en openstaande bedragen", v2_F7: "Bedenktijd bij grote uitgaven",
-    v2_K5: "Tevredenheid als cijfer", v2_K7: "Klachten en opvolging", v2_P5: "Afhankelijkheid van sleutelpersonen",
+    v2_K5: "Tevredenheid als cijfer", v2_K7: "Aantal klachten", v2_K7b: "Opvolging van klachten", v2_P5: "Afhankelijkheid van sleutelpersonen",
     v2_Q1: "Incidenten noteren", v2_Q3: "Leren uit incidenten", v2_Q4: "Veilig melden",
     v2_D1: "Toegang tot gegevens", v2_D2: "Back-up", v2_D3: "Verwerkersafspraken",
     v2_L1n: "Nabespreking na een tegenslag", v2_L2n: "Doorwerken na werktijd",
@@ -1778,7 +1873,11 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
     onderscheid: "Onderscheidend vermogen", schaalbaarheid: "Schaalbaarheid", onafhankelijkheid: "Afhankelijkheid van jou",
     prioriteitsscherpte: "Prioriteiten stellen", terugkerendeOmzet: "Terugkerende omzet",
   };
-  function topicOf(q, fallbackLabel) { return TOPIC_VIP[q.key] || TOPIC_V2[q.key] || TOPIC_LABELS[q.key] || fallbackLabel || "Aandachtspunt"; }
+  const INST_TOPIC = { omzetTrend: "Inkomstentrend", onafhankelijkheid: "Continuïteit bij je afwezigheid" };
+  function topicOf(q, fallbackLabel) {
+    if (typeof scanCtx !== "undefined" && scanCtx.type === "instelling" && INST_TOPIC[q.key]) return INST_TOPIC[q.key];
+    return TOPIC_VIP[q.key] || TOPIC_V2[q.key] || Z_TOPICS[q.key] || TOPIC_LABELS[q.key] || fallbackLabel || "Aandachtspunt";
+  }
 
   // Afgeleid totaal: per behandelaar x aantal behandelaars (solo = 1). De bestaande statusfuncties
   // (bezetting, no-show, niet-betaald) rekenen met answers.maxCapaciteit als 100%-basis.
@@ -2049,6 +2148,8 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
       const box = mkHead("Werk je in een praktijk of in een instelling?");
       box.appendChild(mkBtn("\u{1FA7A}", "Praktijk", "Kinesist, logopedist, tandarts, huisarts of dierenarts", ["data-kind", "praktijk"], () => { scanCtx.kind = "praktijk"; renderSectorPicker(); }));
       box.appendChild(mkBtn("\u{1F3E0}", "Instelling", "Woonzorgcentrum of andere ouderenzorg-instelling", ["data-kind", "instelling"], () => { scanCtx.kind = "instelling"; scanCtx.type = "instelling"; renderSectorPicker(); }));
+      box.appendChild(mkBtn("\u{1F441}", "Dashboard-demo bekijken", "Gratis voorbeeld met fictieve gegevens, niets wordt bewaard", ["data-ctx", "demo"], () => { window.location.href = "dashboard.html?demo=1"; }));
+      box.appendChild(mkBtn("\u{1F4CA}", "Direct naar het dashboard", "Overslaan van de scan: bekijk het betalende Zenpertise Dashboard en de prijzen", ["data-ctx", "dashboard"], () => { window.location.href = "prijzen.html"; }));
       sectorPicker.appendChild(box);
       return;
     }
@@ -2063,7 +2164,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
     sectorPicker.appendChild(mkHead(isInst ? "Welk type instelling?" : "In welke sector werk je?", "\u2190 Andere keuze (praktijk of instelling)", () => { scanCtx.kind = null; scanCtx.type = null; scanCtx.sectorKey = null; renderSectorPicker(); }));
     Object.keys(SECTORS).filter((k) => isInstellingSector(k) === isInst).forEach((key) => {
       const s = SECTORS[key];
-      sectorPicker.appendChild(mkBtn(s.icon, s.name, isInst ? "Voor teamleiders, afdelingshoofden en directie" : "Quick scan starten", null,
+      sectorPicker.appendChild(mkBtn(s.icon, s.name, isInst ? "Voor zorgverleners en teams, afdelingshoofden en directie" : "Quick scan starten", null,
         () => { if (isInst) { startScan(key); } else { scanCtx.sectorKey = key; renderSectorPicker(); } }));
     });
   }
@@ -2086,8 +2187,18 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
       const tel = " Tel het aantal personen (koppen), niet het aantal FTE (voltijdse equivalenten). Een schatting volstaat.";
       if (env.code === "I") {
         // Instelling: apart verpleegkundigen en zorgkundigen; v2_B3 (totaal) wordt hieruit afgeleid.
-        setup({ key: "v2_B3v", label: "Hoeveel verpleegkundigen werken er " + waar + "?" + tel, numeric: { min: 0 }, ctx: "I", noBackend: true });
-        setup({ key: "v2_B3z", label: "En hoeveel zorgkundigen werken er " + waar + "?" + tel, numeric: { min: 0 }, ctx: "I", noBackend: true });
+        const wie = env.niveau === "afdeling" ? "op jouw afdeling" : env.niveau === "team" ? "in jouw team" : "in de hele instelling";
+        const kopTel = " Tel personen (koppen): twee halftijdse medewerkers zijn 2 personen. Een schatting volstaat.";
+        const vteTel = " Reken om naar voltijds equivalenten (VTE): twee halftijdse medewerkers samen zijn 1 VTE. Een schatting volstaat.";
+        const waarom = " Waarom vragen we dit? Zo kunnen we je bezetting vergelijken met wat de erkenning vraagt.";
+        if (env.niveau === "directie") setup({ key: "v2_bedden", label: "Hoeveel erkende bedden heeft het woonzorgcentrum? (het aantal bedden in je erkenning)" + " Waarom vragen we dit? Alle normen (personeel, nacht, bezetting) hangen af van het aantal bedden.", numeric: { min: 1, max: 1000 }, ctx: "I", noBackend: true });
+        if (env.niveau === "afdeling") setup({ key: "v2_bedden", label: "Hoeveel bedden heeft jouw afdeling?" + " Waarom vragen we dit? De personeelsnorm wordt per afdeling berekend op basis van het aantal bewoners.", numeric: { min: 1, max: 300 }, ctx: "I", noBackend: true });
+        setup({ key: "v2_B3v", label: "Hoeveel verpleegkundigen werken er " + wie + "?" + kopTel + waarom, numeric: { min: 0 }, ctx: "I", noBackend: true });
+        setup({ key: "v2_B3z", label: "En hoeveel zorgkundigen werken er " + wie + "?" + kopTel, numeric: { min: 0 }, ctx: "I", noBackend: true });
+        if (env.niveau !== "team") {
+          setup({ key: "z_vte_vpk", label: "Hoeveel VTE verpleegkundigen is dat samen ongeveer?" + vteTel + " Je mag overslaan als je het niet weet.", numeric: { min: 0, max: 500 }, ctx: "I", noBackend: true, skippable: true, quick: [Z_NO], domein: "int" });
+          setup({ key: "z_vte_zk", label: "En hoeveel VTE zorgkundigen?", numeric: { min: 0, max: 500 }, ctx: "I", noBackend: true, skippable: true, quick: [Z_NO], domein: "int" });
+        }
       } else {
         const b3 = bankQuestion("B3");
         b3.label = "Hoeveel behandelaars of zorgverleners werken er " + waar + "?" + tel;
@@ -2119,8 +2230,58 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
         onafhankelijkheid: { label: "Kan " + wie + " minstens één week goed blijven draaien als jij er zelf niet bent (ziekte, vakantie), zonder dat bewoners dat sterk merken?",
           improve: "Breng in kaart welke beslissingen of taken enkel bij jou liggen, en draag er bewust één per maand over aan een collega, zodat je minder afhankelijk wordt van je eigen aanwezigheid." },
         v2_L4n: { label: "Welke taak stel je het vaakst uit? (korte tekst, geen namen van personen of bewoners)" },
+        v2_K7: { label: "Hoeveel klachten of opmerkingen van bewoners of familie kreeg je {waar} de afgelopen 3 maanden? Een schatting volstaat.",
+          quick: ["Geen", "Een paar", "Veel", "Weet ik niet"],
+          status: (v) => v === "Geen" || v === "Een paar" ? "green" : v === "Veel" ? "amber" : null,
+          improve: "Bekijk waarover de klachten gaan (zorg, communicatie, maaltijden, comfort) en bespreek de top-3 maandelijks met het team." },
+        v2_Q1: { label: "Worden incidenten en bijna-fouten (zoals valincidenten of medicatiefouten) {waar} genoteerd?",
+          quick: ["Altijd", "Soms", "Nee", "Weet ik niet"],
+          status: (v) => v === "Altijd" ? "green" : v === "Soms" ? "amber" : v === "Nee" ? "red" : null },
+        v2_D1: { label: "Is er een actuele lijst van wie toegang heeft tot de dossiers en gegevens van bewoners?",
+          quick: ["Ja, actueel en regelmatig nagekeken", "Ja, maar niet recent nagekeken", "Nee", "Weet ik niet"],
+          status: (v) => v.startsWith("Ja, actueel") ? "green" : v === "Ja, maar niet recent nagekeken" ? "amber" : v === "Nee" ? "red" : null,
+          improve: "Maak een lijst van wie toegang heeft tot welke bewonersdossiers, schrap wat niet nodig is en laat de lijst jaarlijks nakijken." },
+        bijscholing: { label: "Hoe vaak krijgen de medewerkers {waar} bijscholing of training (bv. rond valpreventie, dementiezorg of medicatie)?" },
+        teamTevredenheid: { label: "Hoe tevreden zijn de medewerkers {waar} gemiddeld? Geef een score van 1 (zeer ontevreden) tot 5 (zeer tevreden)." },
+        prioriteitsscherpte: { label: "Hoe goed lukt het je om je te richten op de 2 à 3 taken met de meeste impact deze week?",
+          quick: ["Goed: ik weet welke dat zijn en ik doe die eerst", "Gedeeltelijk: ik weet het, maar kom er vaak niet aan toe", "Slecht: ik werk vooral reactief, van taak naar taak"],
+          status: (v) => { const s = v.toLowerCase(); return s.startsWith("goed") ? "green" : s.startsWith("gedeeltelijk") ? "amber" : "red"; } },
+        z_ag: { label: "Worden agressie-incidenten tegen medewerkers {waar} geregistreerd en besproken?",
+          quick: ["Ja, geregistreerd en besproken met het team", "Geregistreerd, maar niet besproken", "Niet systematisch geregistreerd", "Weet ik niet"],
+          status: (v) => v.indexOf("en besproken") !== -1 ? "green" : v.startsWith("Geregistreerd, maar") ? "amber" : v.startsWith("Niet systematisch") ? "red" : null },
+        z_med: { label: "Worden medicatiefouten en bijna-fouten {waar} geregistreerd en geanalyseerd?",
+          quick: ["Ja, geregistreerd en geanalyseerd", "Geregistreerd, maar niet geanalyseerd", "Niet systematisch geregistreerd", "Weet ik niet"],
+          status: (v) => v.indexOf("en geanalyseerd") !== -1 ? "green" : v.startsWith("Geregistreerd, maar") ? "amber" : v.startsWith("Niet systematisch") ? "red" : null },
+        z_uz: { quick: ["Minder dan 5%", "5% tot minder dan 15%", "15% of meer", "Weet ik niet"],
+          status: (v) => v === "Minder dan 5%" ? "green" : v === "5% tot minder dan 15%" ? "amber" : v === "15% of meer" ? "red" : null },
+        z_bez: { quick: ["95% of meer", "90% tot minder dan 95%", "Tussen 80% en 90%", "Minder dan 80%", "Weet ik niet"],
+          status: (v) => v === "95% of meer" ? "green" : v === "90% tot minder dan 95%" ? "amber" : v === "Tussen 80% en 90%" || v === "Minder dan 80%" ? "red" : null },
       };
       list.forEach((q) => { const o = INST[q.key]; if (o) Object.assign(q, o); });
+      const k7 = list.findIndex((q) => q.key === "v2_K7");
+      if (k7 !== -1) list.splice(k7 + 1, 0, Object.assign({}, list[k7], {
+        key: "v2_K7b", v2id: "K7b", noBackend: true,
+        label: "Hoe worden klachten en opmerkingen van bewoners of familie {waar} opgevolgd?",
+        quick: ["Altijd genoteerd, opgevolgd en teruggekoppeld", "Meestal afgehandeld, maar niet altijd genoteerd", "Niet systematisch", "Er waren geen klachten", "Weet ik niet"],
+        status: (v) => v.startsWith("Altijd") ? "green" : v.startsWith("Meestal") ? "amber" : v === "Niet systematisch" ? "red" : null,
+        improve: "Noteer elke klacht op één plek, spreek af wie ze opvolgt en koppel altijd terug naar de bewoner of familie.",
+      }));
+      // Plaatsaanduiders in de nieuwe ouderenzorgvragen.
+      const waarTxt = env.niveau === "team" ? "in jouw team" : env.niveau === "afdeling" ? "op jouw afdeling" : "in de hele instelling";
+      list.forEach((q) => { if (typeof q.label === "string" && q.label.indexOf("{waar}") !== -1) q.label = q.label.replace(/\{waar\}/g, waarTxt); });
+    }
+    // Instelling, niveau afdeling of directie: kernvragen eerst, de rest als optionele verdieping.
+    verdiep = { vip: [], erk: [], pers: [], werking: [] };
+    if (env.code === "I" && env.niveau && env.niveau !== "team") {
+      const kern = [];
+      list.forEach((q) => { const b = verdiepBlok(q); if (b) { q.isVerdieping = true; verdiep[b].push(q); } else kern.push(q); });
+      list.length = 0;
+      kern.forEach((q) => list.push(q));
+      list.push({
+        key: "z_verdieping", perspKey: "verdieping", perspLabel: "Verdieping (optioneel)", multi: true, noBackend: true,
+        label: "De kernvragen zijn klaar. Wil je nog verdiepen? Elk blok duurt enkele minuten en je kan het ook later in het dashboard doen. Kies wat je wil (meerdere mogelijk), of Geen om je rapport te zien.",
+        quick: VERD_OPTIES.map((o) => o[0]).concat(["Geen"]),
+      });
     }
     return list;
   }
@@ -2193,7 +2354,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
     const restN = flatQuestions.filter((fq) => !fq.isSetup && !fq.isPC && !fq.isExtra).length + flatQuestions.filter((fq) => fq.isExtra).length;
     let intro = "We starten de quick scan voor " + wie + ". ";
     if (scanCtx.type === "instelling") {
-      intro += "Eerst een paar basisvragen (o.a. voor welk niveau je invult). Daarna vragen over bezetting en rooster, bewoner en familie, kwaliteit en veiligheid, privacy en je eigen werkpatroon. ";
+      intro += "Eerst een paar basisvragen (o.a. voor welk niveau je invult). Daarna een kernreeks over bezetting en personeel, bewoners en familie, kwaliteit en veiligheid. Op het einde kan je optioneel verdiepen: Vlaamse kwaliteitsindicatoren, erkenningsnormen, personeelsnorm per afdeling, werking en leiderschap. ";
     } else {
       intro += "Eerst " + (basisN === 1 ? "één basisvraag" : basisN + " basisvragen") + " (capaciteit" + (scanCtx.type === "groep" ? ", aantal behandelaars" : "") + (key === "dierenarts" ? "" : " en conventiestatus, die bepaalt met welk tarief we in de forecast rekenen") + "). Dan een kort blok over hoe je praktijk vandaag écht draait: telefonie, IT, bezetting, betalingen. Daarna nog " + restN + " vragen over financiën, klant, interne processen, team, leiderschap, kwaliteit en privacy. ";
     }
@@ -2214,6 +2375,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
     flatQuestions = buildFlatQuestions(saved.sector, currentEnv());
     syncConventiestatusQuestion(); // Taak #386 — herstel de eventueel al ingevoegde eigen-tarief-vraag
     syncPijnpuntQuestions(); // Taak #373 — herstel de eventueel al ingevoegde 2 verdiepingsvragen
+    syncVerdieping(); // herstel de gekozen verdiepingsblokken (instelling)
     qIndex = Math.min(saved.qIndex || 0, flatQuestions.length);
 
     sectorPicker.style.display = "none";
@@ -2254,6 +2416,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
     const q = flatQuestions[qIndex];
     if (q && q.isSetup) { progressEl.textContent = "Basisvraag"; return; }
     if (q && q.isPijnpuntVerdieping) { progressEl.textContent = "Verdiepingsvraag"; return; }
+    if (q && q.isVerdieping) { progressEl.textContent = "Verdieping (optioneel)"; return; }
     const setupCount = flatQuestions.filter((fq) => fq.isSetup).length;
     const total = flatQuestions.length - setupCount;
     progressEl.textContent = "Vraag " + Math.min(qIndex - setupCount + 1, total) + " van " + total;
@@ -2310,6 +2473,10 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
       }
       if (typeof q.numeric.max === "number" && n > q.numeric.max) {
         return { ok: false, error: "Voer een getal in van maximaal " + q.numeric.max + "." };
+      }
+      if (q.key === "z_vte_vpk" || q.key === "z_vte_zk") {
+        const kop = parseFloat(answers[q.key === "z_vte_vpk" ? "v2_B3v" : "v2_B3z"]);
+        if (!isNaN(kop) && n > kop) return { ok: false, error: "Het aantal VTE kan niet hoger zijn dan het aantal personen (" + kop + "). Twee halftijdse medewerkers zijn 2 personen maar 1 VTE." };
       }
       return { ok: true, value: String(n) };
     }
@@ -2406,6 +2573,9 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
     }
     if (q.key === "v2_B5" || q.key === "v2_B3") updateDerivedCapacity();
     if (q.key === "v2_B4") flatQuestions = buildFlatQuestions(currentSector, currentEnv());
+    if (q.key === "z_verdieping" && syncVerdieping()) {
+      await botSay("Goed, ik stel nog de vragen van je gekozen blokken.", 200);
+    }
 
     // Taak #385/#386 — net na het conventiestatus-antwoord, zodat de eventuele eigen-tarief-vraag
     // al in flatQuestions zit tegen de tijd dat askNext() de volgende vraag opvraagt.
@@ -2721,7 +2891,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
         '</div>' +
         '<div class="zos-col">' +
           '<div class="zos-headline">De gezondheid van je ' + (scanCtx.type === "instelling" ? "instelling" : "praktijk") + '.<br>In <em>&eacute;&eacute;n oogopslag</em>.</div>' +
-          '<div class="zos-sub">Vijf domeinen bepalen je ' + (scanCtx.type === "instelling" ? "resultaat" : "praktijkresultaat") + '. Zie waar je <strong>sterk staat</strong>, waar de kansen liggen en waar je nu het grootste verschil kan maken.</div>' +
+          '<div class="zos-sub">' + (["Geen", "Eén", "Twee", "Drie", "Vier", "Vijf"][Math.min(5, (perspScores || []).length)] || "Vijf") + ' ' + ((perspScores || []).length === 1 ? "domein bepaalt" : "domeinen bepalen") + ' je ' + (scanCtx.type === "instelling" ? "resultaat" : "praktijkresultaat") + '. Zie waar je <strong>sterk staat</strong>, waar de kansen liggen en waar je nu het grootste verschil kan maken.</div>' +
           '<div class="health-card">' +
             '<div class="eyebrow">' + (scanCtx.type === "instelling" ? "Health Score" : "Practice Health Score") + '</div>' +
             '<div class="row"><div class="score">' + overall + '<small>/100</small></div>' +
@@ -2802,22 +2972,48 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
         '<span style="color:#22302b;">' + escapeHtml(v) + '</span></div>');
     });
     if (!rows.length) return "";
+    const nietBeoordeeld = ERK.filter((e) => answers["erk_" + e.id] === "Weet ik niet").map((e) => e.short);
+    const actieNote = nietBeoordeeld.length
+      ? '<div style="font-size:12px;color:#22302b;margin-top:10px;padding:8px 10px;background:#f6f1e7;border-radius:8px;"><strong>Nog na te vragen (' + nietBeoordeeld.length + '):</strong> ' + escapeHtml(nietBeoordeeld.join(", ")) + '. Vraag dit na bij de directie of de kwaliteitsverantwoordelijke; deze normen zijn niet in de score meegeteld.</div>'
+      : "";
     return '<div class="erk-chart" style="margin:16px 20px;padding:16px 18px;border:1px solid #e4dcc9;border-radius:12px;background:#fffdf8;">' +
       '<h3 style="margin:0 0 4px;font-size:16px;color:#17382f;">Erkenningsnormen woonzorgcentra: jouw zelfevaluatie</h3>' +
       '<div style="font-size:12px;color:#6b7a74;margin-bottom:10px;">Dit zijn verplichtingen uit de erkenningsvoorwaarden waarop Zorginspectie toetst. Groen: aantoonbaar in orde. Oranje: gedeeltelijk. Rood: niet in orde. Dit is je eigen inschatting, geen inspectieresultaat.</div>' +
-      rows.join("") +
+      rows.join("") + actieNote +
       '<div style="font-size:11px;color:#6b7a74;margin-top:10px;">Bron: ' + escapeHtml(ERK_BRON) + '. Artikelnummers volgens die tekst; controleer de laatst geldende versie.</div>' +
       '</div>';
   }
   // Personeelsbehoefte per afdeling: norm in VTE op basis van de Katz-verdeling en de behoefte per dienst.
   function buildPersHtml() {
+    if (scanCtx.type !== "instelling") return "";
     const rows = persParse(answers.pers_afd);
-    if (!rows.length || scanCtx.type !== "instelling") return "";
+    const vteV = parseFloat(answers.z_vte_vpk), vteZ = parseFloat(answers.z_vte_zk);
+    const heeftVte = !isNaN(vteV) || !isNaN(vteZ);
+    const fm = (x) => (Math.round(x * 100) / 100).toFixed(2).replace(".", ",");
+    const wieVte = niveauCodeOf(answers) === "afdeling" ? "je afdeling" : "de instelling";
+    let vteHtml = "";
+    if (heeftVte) {
+      let inner = "<strong>Aanwezig personeel (" + escapeHtml(wieVte) + "):</strong> " + (isNaN(vteV) ? "verpleegkundigen onbekend" : fm(vteV) + " VTE verpleegkundigen") + ", " + (isNaN(vteZ) ? "zorgkundigen onbekend" : fm(vteZ) + " VTE zorgkundigen") + ".";
+      if (rows.length) {
+        const pc = rows.map(persCalc);
+        const nv = pc.reduce((a, o) => a + o.norm[0], 0), nz = pc.reduce((a, o) => a + o.norm[1], 0);
+        const cmp = (naam, aanw, norm) => isNaN(aanw) ? "" : " " + naam + ": " + fm(aanw) + " aanwezig tegenover norm " + fm(norm) + " (" + (aanw - norm >= 0 ? "+" : "") + fm(aanw - norm) + ").";
+        inner += cmp("Verpleegkundigen", vteV, nv) + cmp("Zorgkundigen", vteZ, nz);
+        if (niveauCodeOf(answers) === "directie") inner += " Dit vergelijkt enkel met de afdelingen die je invulde.";
+      } else {
+        inner += " Vul in de verdieping de Katz-verdeling per afdeling in om dit met de norm te vergelijken.";
+      }
+      vteHtml = '<div style="font-size:12px;color:#22302b;margin:0 0 10px;padding:8px 10px;background:#f6f1e7;border-radius:8px;">' + inner + '</div>';
+    }
+    if (!rows.length) {
+      if (!heeftVte) return "";
+      return '<div class="pers-chart" style="margin:16px 20px;padding:16px 18px;border:1px solid #e4dcc9;border-radius:12px;background:#fffdf8;"><h3 style="margin:0 0 8px;font-size:16px;color:#17382f;">Personeel</h3>' + vteHtml + '<div style="font-size:11px;color:#6b7a74;">VTE zijn een schatting op basis van je antwoord; de norm per afdeling is een financieringsnorm (TFO/2021/07) en geen resultaat van deze scan.</div></div>';
+    }
     const f2 = (x) => (Math.round(x * 100) / 100).toFixed(2).replace(".", ",");
-    const td = 'style="padding:5px 7px;border-top:1px solid #eee;text-align:right;white-space:nowrap;"';
-    const th = 'style="padding:5px 7px;background:#ece6d6;text-align:right;white-space:nowrap;font-weight:600;"';
-    let t = '<div style="overflow-x:auto;"><table style="border-collapse:collapse;width:100%;font-size:12px;">' +
-      '<tr><th style="padding:5px 7px;background:#ece6d6;text-align:left;font-weight:600;">Afdeling</th><th ' + th + '>Bewoners</th><th ' + th + '>Zware zorg</th><th ' + th + '>Norm VPK</th><th ' + th + '>Norm ZK</th><th ' + th + '>Reactivering + pall.</th><th ' + th + '>Norm totaal</th><th ' + th + '>Norm bij volzet</th><th ' + th + '>Vroege posten</th><th ' + th + '>Late posten</th></tr>';
+    const td = 'style="padding:4px 5px;border-top:1px solid #eee;text-align:right;white-space:nowrap;"';
+    const th = 'style="padding:4px 5px;background:#ece6d6;text-align:right;white-space:nowrap;font-weight:600;"';
+    let t = '<div style="overflow-x:auto;"><table style="border-collapse:collapse;width:100%;font-size:11px;">' +
+      '<tr><th style="padding:4px 5px;background:#ece6d6;text-align:left;font-weight:600;">Afdeling</th><th ' + th + '>Bew.</th><th ' + th + '>Zware zorg</th><th ' + th + '>Norm VPK</th><th ' + th + '>Norm ZK</th><th ' + th + '>React. + pall.</th><th ' + th + '>Norm totaal</th><th ' + th + '>Bij volzet</th><th ' + th + '>Vroeg</th><th ' + th + '>Laat</th></tr>';
     const T = { bew: 0, n: [0, 0, 0, 0], v: 0, ve: 0, la: 0 };
     rows.forEach((r) => {
       const o = persCalc(r), tot = o.norm.reduce((a, b) => a + b, 0), tv = o.volzet.reduce((a, b) => a + b, 0);
@@ -2830,7 +3026,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
     t += '<tr style="background:#f6f1e7;font-weight:700;"><td style="padding:5px 7px;">Totaal</td><td ' + td + '>' + T.bew + '</td><td ' + td + '></td><td ' + td + '>' + f2(T.n[0]) + '</td><td ' + td + '>' + f2(T.n[1]) + '</td><td ' + td + '>' + f2(T.n[2] + T.n[3]) + '</td><td ' + td + '>' + f2(ttot) + '</td><td ' + td + '>' + f2(T.v) + '</td><td ' + td + '>' + T.ve + '</td><td ' + td + '>' + T.la + '</td></tr></table></div>';
     return '<div class="pers-chart" style="margin:16px 20px;padding:16px 18px;border:1px solid #e4dcc9;border-radius:12px;background:#fffdf8;">' +
       '<h3 style="margin:0 0 4px;font-size:16px;color:#17382f;">Personeelsbehoefte per afdeling</h3>' +
-      '<div style="font-size:12px;color:#6b7a74;margin-bottom:10px;">Norm in voltijds equivalenten (VTE) op basis van het aantal bewoners per Katz-categorie. Posten = aantal medewerkers per vroege en late dienst (verpleegkundigen + zorgkundigen).</div>' + t +
+      '<div style="font-size:12px;color:#6b7a74;margin-bottom:10px;">Norm in voltijds equivalenten (VTE) op basis van het aantal bewoners per Katz-categorie. Vroeg en Laat = aantal medewerkers per vroege en late dienst (verpleegkundigen + zorgkundigen). Zware zorg = categorieën B, C, Cd en D.</div>' + vteHtml + t +
       '<div style="font-size:11px;color:#6b7a74;margin-top:10px;">Bron norm per 30 bewoners: ' + escapeHtml(PERS_BRON) + '. Dit is een financieringsnorm voor het hele woonzorgcentrum; de verdeling per afdeling is indicatief en geen juridische toets. De posten gebruiken lokale richtwaarden (bewoners per medewerker per dienst), geen wettelijke norm, en houden geen rekening met compensatieregels of verplichte nachtaanwezigheid. De Katz-schaal beschrijft zorgafhankelijkheid, niet alle zorgzwaarte. <a href="personeelsbehoefte.html" target="_blank" rel="noopener" style="color:#2f6f5e;font-weight:600;">Pas parameters aan en vergelijk met je aanwezig personeel</a>.</div>' +
       '</div>';
   }
@@ -2948,9 +3144,9 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
           '<div id="financeUploadConfirm"></div>' +
           '<div class="disclaimer">We tonen enkel de cijfers zoals aangeleverd, plus eenvoudige ratio\'s (EBITDA-marge, kosten/omzet) — ' +
           'geen fiscaal of boekhoudkundig advies. Zenpertise is geen erkend boekhoudkantoor; voor interpretatie of ' +
-          'optimalisatie verwijzen we door naar de boekhouder van je praktijk. ' +
-          '<strong>Lever enkel de jaarrekening of boekhoud-Excel van de praktijk zelf aan — nooit patiëntendossiers, ' +
-          'medische gegevens of andere persoonsgegevens van patiënten/cliënten.</strong> Het bestand wordt automatisch ' +
+          'optimalisatie verwijzen we door naar de boekhouder van ' + (scanCtx.type === "instelling" ? "de instelling" : "je praktijk") + '. ' +
+          '<strong>Lever enkel de jaarrekening of boekhoud-Excel van ' + (scanCtx.type === "instelling" ? "de instelling" : "de praktijk") + ' zelf aan — nooit patiënten- of bewonersdossiers, ' +
+          'medische gegevens of andere persoonsgegevens van patiënten, cliënten of bewoners.</strong> Het bestand wordt automatisch ' +
           'ingelezen door een AI-systeem en niet permanent bewaard na verwerking.</div>' +
         '</div>'
       : "";
@@ -2966,8 +3162,8 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
         'vragenlijst of scoringsformules, wel duiding en concrete vervolgstappen.</p>' +
         '<div class="ai-disclosure">⚠️ Je chat hier met een AI-systeem (aangedreven door Claude van Anthropic), ' +
         'niet met een medewerker van Zenpertise. Antwoorden worden automatisch gegenereerd, kunnen fouten bevatten ' +
-        'en vormen geen fiscaal, medisch of juridisch advies. Voer hier geen patiëntgegevens, medische dossiers of ' +
-        'andere gevoelige persoonsgegevens in — enkel vragen over je eigen praktijkvoering en scanresultaten.</div>' +
+        'en vormen geen fiscaal, medisch of juridisch advies. Voer hier geen patiënt- of bewonersgegevens, medische dossiers of ' +
+        'andere gevoelige persoonsgegevens in — enkel vragen over je eigen werking en scanresultaten.</div>' +
         '<div class="ai-msgs" id="aiQaMsgs"></div>' +
         '<div class="row">' +
           '<input type="text" id="aiQaInput" placeholder="Bv. Waarom scoort Financieel amber?">' +
@@ -2980,7 +3176,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
       '<div class="report">' +
         '<h2>Quick Scan-rapport — ' + escapeHtml(praktijkWoord(SECTORS[currentSector].name)) + '</h2>' +
         '<div class="sub">Score per Balanced Scorecard-perspectief. De concrete verbeterpunten en oplossingen zitten in het volledige rapport.</div>' +
-        '<div class="extra-note" style="margin:0 20px 8px;">Scores en kleuren zijn indicaties op basis van je eigen antwoorden, geen wetenschappelijke of wettelijke norm. Kwaliteit & veiligheid en Privacy & digitale basis staan apart en tellen niet mee in de totaalscore.</div>' +
+        '<div class="extra-note" style="margin:0 20px 8px;">Scores en kleuren zijn indicaties op basis van je eigen antwoorden, geen wetenschappelijke of wettelijke norm. Kwaliteit & veiligheid en Privacy & digitale basis staan apart en tellen niet mee in de totaalscore.' + (scanCtx.type === "instelling" ? ' Welke domeinen meetellen hangt af van het niveau waarop je invulde (financiële vragen enkel bij directie) en van de verdiepingsblokken die je koos; scores van verschillende niveaus zijn dus niet rechtstreeks vergelijkbaar.' : '') + '</div>' +
         buildBscDashboardHtml(perspScores, chartSvg, quickWins) +
         keyInsightHtml +
         '<div class="score-grid">' + scoreCardsHtml + '</div>' +
@@ -2996,13 +3192,20 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
           '<h3>Hoe wil je hiermee verder?</h3>' +
           '<div class="sub">Kies wat het best past — je kan later altijd wisselen.</div>' +
           '<div class="path-grid">' +
-            '<div class="path-card recommended">' +
-              '<div class="path-tag">Volledig digitaal</div>' +
-              '<h4>Zelfstandig, met herscan</h4>' +
-              '<p>Je gaat zelf aan de slag met de verbeterpunten. Na 8 weken sturen we automatisch een nieuwe scan zodat je vooruitgang zichtbaar wordt.</p>' +
-              '<div class="price">€25 (herscan inbegrepen)</div>' +
-              '<button data-path="digital">Ontgrendel het volledige rapport</button>' +
-            '</div>' +
+            (scanCtx.type === "instelling"
+              ? '<div class="path-card recommended">' +
+                  '<div class="path-tag">Voor instellingen</div>' +
+                  '<h4>Rapport en dashboard op maat</h4>' +
+                  '<p>Voor een woonzorgcentrum werken we het volledige rapport en het dashboard uit op de schaal van je instelling (afdelingen, niveaus, opvolging). Prijs op offerte.</p>' +
+                  '<a class="path-mail" href="mailto:info@danyuzen.com?subject=Offerte%20Zenpertise%20voor%20instellingen" style="display:inline-block;margin-top:8px;font-weight:700;">Vraag een offerte aan</a>' +
+                '</div>'
+              : '<div class="path-card recommended">' +
+                  '<div class="path-tag">Volledig digitaal</div>' +
+                  '<h4>Zelfstandig, met herscan</h4>' +
+                  '<p>Je gaat zelf aan de slag met de verbeterpunten. Na 8 weken sturen we automatisch een nieuwe scan zodat je vooruitgang zichtbaar wordt.</p>' +
+                  '<div class="price">€25 (herscan inbegrepen)</div>' +
+                  '<button data-path="digital">Ontgrendel het volledige rapport</button>' +
+                '</div>') +
           '</div>' +
           '<div class="price-note" style="margin-top:12px;">Loop je ergens vast of wil je hulp bij de uitvoering? Neem dan contact op via <a href="mailto:info@danyuzen.com">info@danyuzen.com</a> voor consulting.</div>' +
           '<div id="pathConfirm"></div>' +
@@ -4148,7 +4351,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
         '</div>' +
         '<div class="qa-popup-disclosure">⚠️ Je chat hier met een AI-systeem (aangedreven door Claude van Anthropic), ' +
         'niet met een medewerker van Zenpertise. Antwoorden worden automatisch gegenereerd, kunnen fouten bevatten ' +
-        'en vormen geen fiscaal, medisch of juridisch advies. Voer hier geen patiëntgegevens, medische dossiers of ' +
+        'en vormen geen fiscaal, medisch of juridisch advies. Voer hier geen patiënt- of bewonersgegevens, medische dossiers of ' +
         'andere gevoelige persoonsgegevens in.</div>' +
         '<div class="qa-popup-canvas" id="qaPopupCanvas"></div>' +
         '<div class="qa-popup-input-row">' +

@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl">
-<head>
-<script id="zp-lock">(function(){var H="3ff298598ae37e11f1e993964f3f2783eb2e24c9c8b7c5fb94d35883e557dd48",K="zp_toegang_v1";try{if(sessionStorage.getItem(K)===H)return;}catch(e){}
+<head><script id="zp-lock">(function(){var H="3ff298598ae37e11f1e993964f3f2783eb2e24c9c8b7c5fb94d35883e557dd48",K="zp_toegang_v1";try{if(sessionStorage.getItem(K)===H)return;}catch(e){}
 var d=document.documentElement;d.className+=" zp-locked";
 var st=document.createElement("style");st.textContent="html.zp-locked body>*:not(#zpLockUi){display:none!important}#zpLockUi{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;max-width:380px;margin:12vh auto;padding:26px;background:#fff;border:1px solid #dbe4e1;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.06);color:#1f2d29}#zpLockUi h1{font-size:19px;margin:0 0 8px;color:#234f42}#zpLockUi p{font-size:14px;line-height:1.5;margin:0 0 14px}#zpLockUi input{width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid #dbe4e1;border-radius:8px;margin-bottom:10px;letter-spacing:2px;text-transform:uppercase}#zpLockUi button{width:100%;padding:10px;font-size:15px;background:#2f6f5e;color:#fff;border:0;border-radius:8px;cursor:pointer}#zpLockErr{color:#b3261e;font-size:13px;min-height:18px;margin-top:8px}";
 document.head.appendChild(st);
@@ -1335,19 +1334,21 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "context": [
    "I"
   ],
-  "vraag": "Hoe vaak is de minimumbezetting op je afdeling niet gehaald?",
+  "vraag": "Hoe vaak is de minimumbezetting {waar} de afgelopen maand niet gehaald?",
   "type": "keuze",
   "opties": [
    "Nooit",
-   "Een paar keer per maand",
+   "Af en toe, minder dan wekelijks",
    "Wekelijks",
-   "Bijna dagelijks"
+   "Bijna dagelijks",
+   "Weet ik niet"
   ],
   "status": [
    "groen",
    "amber",
    "rood",
-   "rood"
+   "rood",
+   null
   ],
   "verbeteractie": {
    "domein": "int",
@@ -1361,13 +1362,13 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "context": [
    "I"
   ],
-  "vraag": "Hoeveel procent van de uren valt weg door verzuim, ongeveer?",
+  "vraag": "Welk deel van de gewerkte uren valt ongeveer weg door ziekteverzuim {waar}? Een schatting volstaat.",
   "type": "keuze",
   "opties": [
-   "Minder dan 5",
-   "5 tot 10",
-   "10 tot 15",
-   "Meer dan 15",
+   "Minder dan 5%",
+   "Van 5% tot minder dan 10%",
+   "Van 10% tot minder dan 15%",
+   "15% of meer",
    "Weet ik niet"
   ],
   "status": [
@@ -1389,17 +1390,19 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "context": [
    "I"
   ],
-  "vraag": "Hoe verloopt de overdracht tussen diensten?",
+  "vraag": "Hoe verloopt de overdracht tussen diensten {waar}?",
   "type": "keuze",
   "opties": [
-   "Vast formulier",
-   "Mondeling",
-   "Wisselend"
+   "Vast formulier of vaste structuur",
+   "Mondeling, zonder vaste structuur",
+   "Wisselend, afhankelijk van wie de dienst doet",
+   "Weet ik niet"
   ],
   "status": [
    "groen",
    "amber",
-   "rood"
+   "rood",
+   null
   ],
   "verbeteractie": {
    "domein": "int",
@@ -1413,17 +1416,19 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "context": [
    "I"
   ],
-  "vraag": "Hoe vaak lopen medicatierondes uit door onderbrekingen?",
+  "vraag": "Hoe vaak lopen medicatierondes {waar} uit door onderbrekingen?",
   "type": "keuze",
   "opties": [
-   "Zelden",
-   "Soms",
-   "Vaak"
+   "Zelden (minder dan één keer per week)",
+   "Soms (één tot enkele keren per week)",
+   "Vaak (bijna elke dag)",
+   "Weet ik niet"
   ],
   "status": [
    "groen",
    "amber",
-   "rood"
+   "rood",
+   null
   ],
   "verbeteractie": {
    "domein": "int",
@@ -1437,17 +1442,19 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "context": [
    "I"
   ],
-  "vraag": "Hoe vaak is er een vast contactmoment met familie?",
+  "vraag": "Hoe vaak is er {waar} een vast contactmoment met de familie van bewoners?",
   "type": "keuze",
   "opties": [
-   "Structureel",
-   "Op vraag",
-   "Zelden"
+   "Structureel, vast ingepland (bv. bij opname en daarna jaarlijks)",
+   "Alleen op vraag van de familie",
+   "Zelden of nooit",
+   "Weet ik niet"
   ],
   "status": [
    "groen",
    "amber",
-   "rood"
+   "rood",
+   null
   ],
   "verbeteractie": {
    "domein": "pat",
@@ -1464,10 +1471,11 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "vraag": "Hoe lang is de wachtlijst voor opname ongeveer?",
   "type": "keuze",
   "opties": [
-   "Geen",
+   "Geen wachtlijst",
    "Korter dan 3 maanden",
    "3 tot 12 maanden",
-   "Langer"
+   "Langer dan 12 maanden",
+   "Weet ik niet"
   ]
  },
  "I7": {
@@ -1476,17 +1484,19 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "context": [
    "I"
   ],
-  "vraag": "Hoe vaak worden kwaliteitsindicatoren (valincidenten, decubitus, medicatiefouten) besproken met het team?",
+  "vraag": "Hoe vaak worden kwaliteitsindicatoren (bv. valincidenten, decubitus, medicatiefouten) {waar} besproken?",
   "type": "keuze",
   "opties": [
    "Maandelijks",
    "Per kwartaal",
-   "Zelden"
+   "Minder dan per kwartaal",
+   "Weet ik niet"
   ],
   "status": [
    "groen",
    "amber",
-   "rood"
+   "rood",
+   null
   ],
   "verbeteractie": {
    "domein": "int",
@@ -1500,17 +1510,19 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "context": [
    "I"
   ],
-  "vraag": "Weet je team welke normen voor personeel en kwaliteit van toepassing zijn voor jullie voorziening?",
+  "vraag": "Kennen de medewerkers {waar} de normen voor personeel en kwaliteit die voor jullie voorziening gelden?",
   "type": "keuze",
   "opties": [
-   "Ja, actief gebruikt",
+   "Ja, en ze worden actief gebruikt",
    "Deels",
-   "Nee"
+   "Nee",
+   "Weet ik niet"
   ],
   "status": [
    "groen",
    "amber",
-   "rood"
+   "rood",
+   null
   ],
   "verbeteractie": {
    "domein": "int",
@@ -1815,7 +1827,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   const Z_TOPICS = { z_pk: "Personeelskosten", z_bez: "Bezettingsgraad", z_res: "Financieel resultaat", z_uz: "Uitzend- en interimkrachten", z_vac: "Openstaande vacatures", z_nacht: "Nachtbezetting", z_ag: "Agressie tegen medewerkers", z_med: "Medicatiefouten", z_vb: "Vrijheidsbeperkende maatregelen", z_vte_vpk: "VTE verpleegkundigen", z_vte_zk: "VTE zorgkundigen" };
 
   // Optionele verdieping (instelling, niveau afdeling en directie): blokken die pas na de kernvragen aan bod komen.
-  const VERD_WERKING = ["digitalisering", "adminUren", "v2_P5", "v2_I3", "v2_I7", "v2_I8", "bijscholing", "teamTevredenheid", "onafhankelijkheid", "prioriteitsscherpte", "v2_L1n", "v2_L2n", "v2_L3n", "v2_L4n", "v2_L5", "v2_F5", "v2_F7", "v2_Q2", "v2_Q3", "v2_Q4", "v2_D2", "v2_D3"];
+  const VERD_WERKING = ["digitalisering", "adminUren", "v2_P5", "v2_I7", "v2_I8", "onafhankelijkheid", "prioriteitsscherpte", "v2_L1n", "v2_L2n", "v2_L3n", "v2_L4n", "v2_L5", "v2_F5", "v2_F7", "v2_Q2", "v2_Q3", "v2_Q4", "v2_D2", "v2_D3"];
   const VERD_OPTIES = [["Vlaamse kwaliteitsindicatoren", "vip"], ["Erkenningsnormen (inspectie)", "erk"], ["Personeelsnorm per afdeling (Katz)", "pers"], ["Werking en leiderschap", "werking"]];
   let verdiep = { vip: [], erk: [], pers: [], werking: [] };
   function verdiepBlok(q) {
@@ -1852,7 +1864,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   // Kort, neutraal onderwerp per nieuwe vraag (geen oplossingstekst), voor het gratis overzicht.
   const TOPIC_V2 = {
     v2_F4: "Vaste kosten", v2_F5: "Ritme voor kas en openstaande bedragen", v2_F7: "Bedenktijd bij grote uitgaven",
-    v2_K5: "Tevredenheid als cijfer", v2_K7: "Klachten en opvolging", v2_P5: "Afhankelijkheid van sleutelpersonen",
+    v2_K5: "Tevredenheid als cijfer", v2_K7: "Aantal klachten", v2_K7b: "Opvolging van klachten", v2_P5: "Afhankelijkheid van sleutelpersonen",
     v2_Q1: "Incidenten noteren", v2_Q3: "Leren uit incidenten", v2_Q4: "Veilig melden",
     v2_D1: "Toegang tot gegevens", v2_D2: "Back-up", v2_D3: "Verwerkersafspraken",
     v2_L1n: "Nabespreking na een tegenslag", v2_L2n: "Doorwerken na werktijd",
@@ -2218,8 +2230,42 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
         onafhankelijkheid: { label: "Kan " + wie + " minstens één week goed blijven draaien als jij er zelf niet bent (ziekte, vakantie), zonder dat bewoners dat sterk merken?",
           improve: "Breng in kaart welke beslissingen of taken enkel bij jou liggen, en draag er bewust één per maand over aan een collega, zodat je minder afhankelijk wordt van je eigen aanwezigheid." },
         v2_L4n: { label: "Welke taak stel je het vaakst uit? (korte tekst, geen namen van personen of bewoners)" },
+        v2_K7: { label: "Hoeveel klachten of opmerkingen van bewoners of familie kreeg je {waar} de afgelopen 3 maanden? Een schatting volstaat.",
+          quick: ["Geen", "Een paar", "Veel", "Weet ik niet"],
+          status: (v) => v === "Geen" || v === "Een paar" ? "green" : v === "Veel" ? "amber" : null,
+          improve: "Bekijk waarover de klachten gaan (zorg, communicatie, maaltijden, comfort) en bespreek de top-3 maandelijks met het team." },
+        v2_Q1: { label: "Worden incidenten en bijna-fouten (zoals valincidenten of medicatiefouten) {waar} genoteerd?",
+          quick: ["Altijd", "Soms", "Nee", "Weet ik niet"],
+          status: (v) => v === "Altijd" ? "green" : v === "Soms" ? "amber" : v === "Nee" ? "red" : null },
+        v2_D1: { label: "Is er een actuele lijst van wie toegang heeft tot de dossiers en gegevens van bewoners?",
+          quick: ["Ja, actueel en regelmatig nagekeken", "Ja, maar niet recent nagekeken", "Nee", "Weet ik niet"],
+          status: (v) => v.startsWith("Ja, actueel") ? "green" : v === "Ja, maar niet recent nagekeken" ? "amber" : v === "Nee" ? "red" : null,
+          improve: "Maak een lijst van wie toegang heeft tot welke bewonersdossiers, schrap wat niet nodig is en laat de lijst jaarlijks nakijken." },
+        bijscholing: { label: "Hoe vaak krijgen de medewerkers {waar} bijscholing of training (bv. rond valpreventie, dementiezorg of medicatie)?" },
+        teamTevredenheid: { label: "Hoe tevreden zijn de medewerkers {waar} gemiddeld? Geef een score van 1 (zeer ontevreden) tot 5 (zeer tevreden)." },
+        prioriteitsscherpte: { label: "Hoe goed lukt het je om je te richten op de 2 à 3 taken met de meeste impact deze week?",
+          quick: ["Goed: ik weet welke dat zijn en ik doe die eerst", "Gedeeltelijk: ik weet het, maar kom er vaak niet aan toe", "Slecht: ik werk vooral reactief, van taak naar taak"],
+          status: (v) => { const s = v.toLowerCase(); return s.startsWith("goed") ? "green" : s.startsWith("gedeeltelijk") ? "amber" : "red"; } },
+        z_ag: { label: "Worden agressie-incidenten tegen medewerkers {waar} geregistreerd en besproken?",
+          quick: ["Ja, geregistreerd en besproken met het team", "Geregistreerd, maar niet besproken", "Niet systematisch geregistreerd", "Weet ik niet"],
+          status: (v) => v.indexOf("en besproken") !== -1 ? "green" : v.startsWith("Geregistreerd, maar") ? "amber" : v.startsWith("Niet systematisch") ? "red" : null },
+        z_med: { label: "Worden medicatiefouten en bijna-fouten {waar} geregistreerd en geanalyseerd?",
+          quick: ["Ja, geregistreerd en geanalyseerd", "Geregistreerd, maar niet geanalyseerd", "Niet systematisch geregistreerd", "Weet ik niet"],
+          status: (v) => v.indexOf("en geanalyseerd") !== -1 ? "green" : v.startsWith("Geregistreerd, maar") ? "amber" : v.startsWith("Niet systematisch") ? "red" : null },
+        z_uz: { quick: ["Minder dan 5%", "5% tot minder dan 15%", "15% of meer", "Weet ik niet"],
+          status: (v) => v === "Minder dan 5%" ? "green" : v === "5% tot minder dan 15%" ? "amber" : v === "15% of meer" ? "red" : null },
+        z_bez: { quick: ["95% of meer", "90% tot minder dan 95%", "Tussen 80% en 90%", "Minder dan 80%", "Weet ik niet"],
+          status: (v) => v === "95% of meer" ? "green" : v === "90% tot minder dan 95%" ? "amber" : v === "Tussen 80% en 90%" || v === "Minder dan 80%" ? "red" : null },
       };
       list.forEach((q) => { const o = INST[q.key]; if (o) Object.assign(q, o); });
+      const k7 = list.findIndex((q) => q.key === "v2_K7");
+      if (k7 !== -1) list.splice(k7 + 1, 0, Object.assign({}, list[k7], {
+        key: "v2_K7b", v2id: "K7b", noBackend: true,
+        label: "Hoe worden klachten en opmerkingen van bewoners of familie {waar} opgevolgd?",
+        quick: ["Altijd genoteerd, opgevolgd en teruggekoppeld", "Meestal afgehandeld, maar niet altijd genoteerd", "Niet systematisch", "Er waren geen klachten", "Weet ik niet"],
+        status: (v) => v.startsWith("Altijd") ? "green" : v.startsWith("Meestal") ? "amber" : v === "Niet systematisch" ? "red" : null,
+        improve: "Noteer elke klacht op één plek, spreek af wie ze opvolgt en koppel altijd terug naar de bewoner of familie.",
+      }));
       // Plaatsaanduiders in de nieuwe ouderenzorgvragen.
       const waarTxt = env.niveau === "team" ? "in jouw team" : env.niveau === "afdeling" ? "op jouw afdeling" : "in de hele instelling";
       list.forEach((q) => { if (typeof q.label === "string" && q.label.indexOf("{waar}") !== -1) q.label = q.label.replace(/\{waar\}/g, waarTxt); });
