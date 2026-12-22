@@ -68,6 +68,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   .col h4 { margin:0 0 6px; font-size:12.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--gd); }
   .kc { background:#fff; border:1px solid var(--line); border-radius:8px; padding:7px 9px; margin:6px 0; font-size:13px; }
   .tag { font-size:11px; color:var(--mut); }
+  @media print { header, #nav, #zp-bars, .noprint, button { display:none !important; } main { border:0; margin:0; } }
   .chk { display:flex; gap:8px; margin:6px 0; cursor:pointer; align-items:flex-start; }
   svg text { font-family:inherit; }
   @media (max-width:640px){ main{padding:12px;} .timer{font-size:48px;} .grp > span{width:100%;} }
@@ -316,7 +317,7 @@ function guard(ev){
     const e = t.closest("[data-change]");
     if (e) {
       if (m === "readonly") { blocked = true; msg = "Alleen-lezen: verleng je licentie om te wijzigen."; }
-      else if (e.dataset.change === "import") { blocked = true; msg = "Importeren is niet beschikbaar in de demo."; }
+      else if (e.dataset.change === "import" || /^imp/.test(e.dataset.change)) { blocked = true; msg = "Importeren is niet beschikbaar in de demo."; }
     }
   }
   if (blocked) { ev.stopPropagation(); ev.preventDefault(); if (ev.type !== "input") toast(msg); if (t.value !== undefined && ev.type === "change" && t.type === "file") { try { t.value = ""; } catch(e){} } }
@@ -367,6 +368,7 @@ const GROUPS = [
  ["Focus",[["pareto","Pareto 80/20"],["eisen","Eisenhower"],["pomo","Pomodoro"],["energie","Energie"],["tijd","Tijdaudit"],["tm","Time management"],["tz","Zorgvloer-methodes"]]],
  ["Verbeteren",[["kaizen","Kaizen / PDCA"],["okr","OKR's"],["swot","SWOT"],["kpi","Meetcijfers"],["fin","Financieel"],["kw","Kwaliteit & veiligheid"],["pv","Privacy & digitaal"]]],
  ["Team",[["team","Team & feedback"],["druk","Druk & gesprekken"],["inst","Bezetting & rooster"]]],
+ ["Data",[["data","Data-import"],["rapport","Rapporten"]]],
  ["Meer",[["scans","Scans"],["methodes","Methodes"],["profiel","Profiel"]]]
 ];
 const CONCEPTS = [
@@ -386,7 +388,7 @@ function blank(){ return {v:2,scans:[],actions:[],paretos:[],kpis:[],reviews:{},
   settings:{rescanDays:56,paretoUnit:"€/maand",oneOnOneDays:28,adminTarget:""},
   today:{},energy:{},rituals:{fys:"",emo:"",men:"",bet:""},audit:{},kaizen:[],okrs:[],
   swot:{s:[],w:[],o:[],t:[]},team:[],feedback:[],
-  fin:{tarief:"",sessies:"",weken:"46",omzet:"",vast:"",variabel:"",kas:"",open:""},frog:{},postponed:[],emap:{},slots:[],delay:[],interr:{},pressure:{type:"",trigger:"",counter:""},prep:[],abcde:[],f25:[],qw:{},ctx:{type:"",sector:"",level:"",aantal:""},kw:{log:[],chk:{}},priv:{chk:{},note:{}},inst:{log:[]}}; }
+  fin:{tarief:"",sessies:"",weken:"46",omzet:"",vast:"",variabel:"",kas:"",open:""},frog:{},postponed:[],emap:{},slots:[],delay:[],interr:{},pressure:{type:"",trigger:"",counter:""},prep:[],abcde:[],f25:[],qw:{},ctx:{type:"",sector:"",level:"",aantal:""},kw:{log:[],chk:{}},priv:{chk:{},note:{}},inst:{log:[]},imp:{days:{},maps:{},log:[]}}; }
 function load(){ try { let r = localStorage.getItem(KEY) || localStorage.getItem(OLDKEY); if (r) return Object.assign(blank(), JSON.parse(r)); } catch(e){} return mem || blank(); }
 let S = (ZPL.mode()==="full"||ZPL.mode()==="readonly") ? load() : blank();
 let savedTimer;
@@ -471,13 +473,150 @@ function energyChart(w=640,h=200){
   return s;
 }
 
+// ---------- data-import (CSV, enkel totalen per dag bewaard) ----------
+const IMP = { rows:null, head:[], sw:"Andere", map:{date:-1,status:-1,dur:-1,amt:-1}, durUnit:"min", smap:{}, msg:"", ok:false };
+const IMP_SW = ["Oxygen","Crossuite","Kinequick","Corilius","Andere"];
+const IMP_CAT = [["done","Doorgegaan"],["ns","No-show"],["late","Laat geannuleerd"],["can","Geannuleerd (tijdig)"],["skip","Negeren"]];
+function impS(){ if(!S.imp) S.imp = {days:{},maps:{},log:[]}; if(!S.imp.days) S.imp.days={}; if(!S.imp.maps) S.imp.maps={}; if(!S.imp.log) S.imp.log=[]; return S.imp; }
+function csvParse(text){
+  text = String(text||"").replace(/^\uFEFF/,"");
+  const first = text.split(/\r?\n/,1)[0]||"";
+  let d=";", best=-1; [";",",","\t"].forEach(c=>{ const n=first.split(c).length; if(n>best){best=n;d=c;} });
+  const rows=[]; let row=[], cur="", q=false;
+  for (let i=0;i<text.length;i++){ const ch=text[i];
+    if (q){ if (ch==='"'){ if (text[i+1]==='"'){ cur+='"'; i++; } else q=false; } else cur+=ch; }
+    else if (ch==='"') q=true;
+    else if (ch===d){ row.push(cur); cur=""; }
+    else if (ch==="\n"||ch==="\r"){ if (ch==="\r"&&text[i+1]==="\n") i++; row.push(cur); cur=""; if (row.some(x=>x.trim()!=="")) rows.push(row); row=[]; }
+    else cur+=ch; }
+  row.push(cur); if (row.some(x=>x.trim()!=="")) rows.push(row);
+  return rows;
+}
+function impYmd(y,mo,d){ if(mo<1||mo>12||d<1||d>31||y<2000||y>2100) return null; return y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0"); }
+function impDate(s){ s=String(s||"").trim(); let m;
+  if ((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return impYmd(+m[1],+m[2],+m[3]);
+  if ((m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/))){ let y=+m[3]; if(y<100) y+=2000; return impYmd(y,+m[2],+m[1]); }
+  return null; }
+function impNum(s){ s=String(s||"").replace(/[^\d,.\-]/g,""); if(!s) return null;
+  const lc=s.lastIndexOf(","), ld=s.lastIndexOf(".");
+  if (lc>-1&&ld>-1){ if (lc>ld) s=s.replace(/\./g,"").replace(",","."); else s=s.replace(/,/g,""); }
+  else if (lc>-1) s=s.replace(",",".");
+  else if (ld>-1 && s.split(".").length>2) s=s.replace(/\./g,"");
+  const n=parseFloat(s); return isNaN(n)?null:n; }
+function impGuess(head){ const h=head.map(x=>String(x).toLowerCase()); const f=re=>h.findIndex(x=>re.test(x));
+  return {date:f(/datum|date|dag\b/), status:f(/status|staat|aanwezig|resultaat/), dur:f(/duur|duration|minuten|\bmin\b/), amt:f(/bedrag|tarief|honorarium|prijs|totaal|amount|omzet/)}; }
+function impStatusGuess(v){ const s=String(v).toLowerCase();
+  if (/niet verschen|no.?show|onverwittigd|afwezig|gemist|niet aanwezig/.test(s)) return "ns";
+  if (/laat|late/.test(s) && /annul|afzeg|cancel/.test(s)) return "late";
+  if (/annul|afgezegd|geannuleerd|cancel|afzeg/.test(s)) return "can";
+  return "done"; }
+function impLoad(file){
+  const rd=new FileReader();
+  rd.onload=()=>{ let t=rd.result; 
+    const finish=txt=>{ const rows=csvParse(txt); if(rows.length<2){ IMP.msg="Dit bestand bevat geen bruikbare rijen. Exporteer als CSV en probeer opnieuw."; IMP.rows=null; render(); return; }
+      IMP.head=rows[0].map(x=>String(x).trim()); IMP.rows=rows.slice(1); IMP.ok=false; IMP.msg="";
+      const sig=IMP.head.join("|"), saved=impS().maps[IMP.sw];
+      if (saved && saved.sig===sig){ IMP.map=Object.assign({},saved.map); IMP.durUnit=saved.durUnit||"min"; IMP.smap=Object.assign({},saved.smap||{}); IMP.msg="Je eerdere kolomkeuze voor "+IMP.sw+" is teruggezet."; }
+      else { IMP.map=impGuess(IMP.head); IMP.smap={}; }
+      impFillSmap(); render(); };
+    if (/\uFFFD/.test(t)){ const r2=new FileReader(); r2.onload=()=>finish(r2.result); r2.readAsText(file,"windows-1252"); } else finish(t); };
+  rd.readAsText(file,"utf-8"); }
+function impFillSmap(){ if(!IMP.rows||IMP.map.status<0) return; const seen={}; IMP.rows.forEach(r=>{ const v=(r[IMP.map.status]||"").trim(); seen[v]=1; });
+  Object.keys(seen).slice(0,40).forEach(v=>{ if(!(v in IMP.smap)) IMP.smap[v]=impStatusGuess(v); }); }
+function impApply(){
+  const m=IMP.map; if (m.date<0){ IMP.msg="Kies eerst de kolom met de datum."; return; }
+  const agg={}; let bad=0, used=0;
+  IMP.rows.forEach(r=>{ const d=impDate(r[m.date]); if(!d){ bad++; return; }
+    let cat="done"; if (m.status>=0){ const v=(r[m.status]||"").trim(); cat=IMP.smap[v]||"done"; }
+    if (cat==="skip") return;
+    const a=agg[d]=agg[d]||{n:0,ns:0,late:0,can:0,min:0,eur:0}; used++;
+    if (cat==="done"){ a.n++; if(m.dur>=0){ const x=impNum(r[m.dur]); if(x!=null) a.min+=IMP.durUnit==="uur"?x*60:x; } if(m.amt>=0){ const e=impNum(r[m.amt]); if(e!=null) a.eur+=e; } }
+    else a[cat]++; });
+  const dates=Object.keys(agg).sort();
+  if (!dates.length){ IMP.msg="Geen enkele rij kon als datum gelezen worden. Controleer de gekozen datumkolom (verwacht dd/mm/jjjj of jjjj-mm-dd)."; return; }
+  const I=impS(); dates.forEach(d=>{ I.days[d]=agg[d]; });
+  I.maps[IMP.sw]={sig:IMP.head.join("|"),map:Object.assign({},m),durUnit:IMP.durUnit,smap:Object.assign({},IMP.smap)};
+  I.log.push({at:today(),sw:IMP.sw,rows:used,from:dates[0],to:dates[dates.length-1]}); I.log=I.log.slice(-20);
+  IMP.msg="Klaar: "+used+" afspraken verwerkt tot totalen per dag ("+fmtDate(dates[0])+" tot "+fmtDate(dates[dates.length-1])+")."+(bad?" "+bad+" rijen zonder leesbare datum zijn overgeslagen.":""); IMP.ok=true; IMP.rows=null; IMP.head=[]; save();
+}
+function vData(){
+  const I=impS(), dk=Object.keys(I.days).sort();
+  const sel=(k,label,opt)=>`<label>${label}<select data-change="impmap" data-k="${k}"><option value="-1">(niet gebruiken)</option>${IMP.head.map((h,i)=>`<option value="${i}" ${IMP.map[k]===i?"selected":""}>${esc(h||("kolom "+(i+1)))}</option>`).join("")}</select></label>`;
+  let h=`<h2>Data-import</h2><p class="sub">Haal je afspraken- of factuurexport uit je praktijksoftware binnen en krijg automatisch wekelijkse en maandelijkse cijfers.</p>
+  <div class="card"><b>Zo wordt je data behandeld</b><p class="sub" style="margin:6px 0 0">Het bestand wordt enkel in je browser gelezen. Er worden alleen totalen per dag bewaard (aantal afspraken, no-shows, annuleringen, minuten, omzet), op dit toestel. Namen en alle andere kolommen worden niet bewaard en niet verstuurd. Kies in je software bij voorkeur een export <u>zonder</u> patiëntnamen.</p></div>`;
+  if (IMP.msg) h+=`<div class="alert ${IMP.ok?"":"r"}" style="margin-top:10px">${esc(IMP.msg)}</div>`;
+  h+=`<h3>Stap 1. Kies je bestand</h3><div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px">
+    <label>Je praktijksoftware<select data-change="impsw">${IMP_SW.map(s=>`<option ${IMP.sw===s?"selected":""}>${s}</option>`).join("")}</select></label>
+    <label>CSV-bestand<input type="file" accept=".csv,.txt,text/csv" data-change="impfile"></label></div>
+    <p class="tag">Heb je een Excel-bestand? Open het en kies Bestand, Opslaan als, CSV. Elk van deze pakketten kan afspraken of prestaties exporteren; de naam van de export verschilt per pakket.</p>`;
+  if (IMP.rows){
+    h+=`<h3>Stap 2. Welke kolom is wat?</h3><div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0">${sel("date","Datum van de afspraak")}${sel("status","Status (aanwezig, no-show, geannuleerd)")}${sel("dur","Duur")}${sel("amt","Bedrag of tarief")}
+    <label>Duur is in<select data-change="impdur"><option value="min" ${IMP.durUnit==="min"?"selected":""}>minuten</option><option value="uur" ${IMP.durUnit==="uur"?"selected":""}>uren</option></select></label></div>`;
+    const sm=Object.keys(IMP.smap);
+    if (IMP.map.status>=0 && sm.length) h+=`<h3>Wat betekenen de statussen?</h3><table><tr><th>Status in je bestand</th><th>Behandelen als</th></tr>${sm.map((v,i)=>`<tr><td>${esc(v||"(leeg)")}</td><td><select data-change="impst" data-i="${i}">${IMP_CAT.map(c=>`<option value="${c[0]}" ${IMP.smap[v]===c[0]?"selected":""}>${c[1]}</option>`).join("")}</select></td></tr>`).join("")}</table>`;
+    const pv=IMP.rows.slice(0,3).map(r=>`<tr>${["date","status","dur","amt"].map(k=>`<td>${IMP.map[k]>=0?esc(r[IMP.map[k]]||""):"&ndash;"}</td>`).join("")}</tr>`).join("");
+    h+=`<p class="tag" style="margin-top:10px">Controle: zo lezen we de eerste rijen (alleen de gekozen kolommen).</p><table><tr><th>Datum</th><th>Status</th><th>Duur</th><th>Bedrag</th></tr>${pv}</table>
+    <div style="margin-top:12px"><button class="btn" data-act="impApply">Totalen bewaren</button> <button class="btn ghost" data-act="impCancel">Annuleren</button></div>`;
+  }
+  h+=`<h3>Wat is al bewaard</h3>`+(dk.length?`<p>${dk.length} dagen met data, van ${fmtDate(dk[0])} tot ${fmtDate(dk[dk.length-1])}. Een nieuwe import van dezelfde periode vervangt de bestaande dagen.</p><button class="btn ghost" data-act="impClear">Alle geïmporteerde totalen wissen</button> <button class="btn ghost" data-act="tab" data-t="rapport">Naar de rapporten</button>`:`<div class="empty">Nog niets geïmporteerd.</div>`);
+  return h;
+}
+// ---------- rapporten (wekelijks en maandelijks) ----------
+let repMode = "week";
+function repAgg(){
+  const I=impS(), P={};
+  Object.keys(I.days).sort().forEach(d=>{ const k=repMode==="week"?isoWeek(d):d.slice(0,7), a=I.days[d]; const p=P[k]=P[k]||{k:k,n:0,ns:0,late:0,can:0,min:0,eur:0,first:d,last:d};
+    p.n+=a.n; p.ns+=a.ns; p.late+=a.late; p.can+=a.can; p.min+=a.min; p.eur+=a.eur; if(d<p.first)p.first=d; if(d>p.last)p.last=d; });
+  return Object.keys(P).sort().map(k=>P[k]); }
+function repCalc(p){ const tot=p.n+p.ns+p.late+p.can, cap=+S.settings.capUren||0, f=repMode==="week"?1:4.33;
+  return {tot:tot, nsP:tot?p.ns/tot*100:null, lateP:tot?p.late/tot*100:null, canP:tot?(p.late+p.can)/tot*100:null, uren:p.min/60, bez:cap&&p.min?(p.min/60)/(cap*f)*100:null, eur:p.eur, perS:p.n&&p.eur?p.eur/p.n:null}; }
+const fx=(v,d)=>v==null?"–":v.toFixed(d==null?1:d).replace(".",",");
+function vRapport(){
+  const ps=repAgg(), cap=S.settings.capUren||"";
+  let h=`<h2>Rapporten</h2><p class="sub">Overzicht uit je geïmporteerde data. De richtwaarden zijn indicaties, geen norm.</p>
+  <div class="row noprint" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 12px">
+    <button class="btn ${repMode==="week"?"":"ghost"}" data-act="repMode" data-m="week">Wekelijks</button><button class="btn ${repMode==="maand"?"":"ghost"}" data-act="repMode" data-m="maand">Maandelijks</button>
+    <label>Beschikbare behandeluren per week<input type="number" min="0" step="1" value="${esc(cap)}" data-change="repcap" style="width:90px"></label>
+    <button class="btn ghost" data-act="repPrint">Afdrukken of pdf</button> <button class="btn ghost" data-act="repCsv">Download als CSV</button></div>`;
+  if (!ps.length) return h+`<div class="empty">Nog geen data. Importeer eerst je afspraken bij <button class="link" data-act="tab" data-t="data">Data-import</button>.</div>`;
+  const rows=ps.slice(-12).reverse(), last=ps[ps.length-1], prev=ps.length>1?ps[ps.length-2]:null, c=repCalc(last), pc=prev?repCalc(prev):null;
+  const dl=(a,b,u)=>a==null||b==null?"":` (${a-b>=0?"+":""}${fx(a-b)}${u||""} t.o.v. vorige)`;
+  const lines=[]; lines.push(`Afspraken: ${c.tot}${pc?` (${c.tot-pc.tot>=0?"+":""}${c.tot-pc.tot} t.o.v. vorige)`:""}.`);
+  if (c.nsP!=null) lines.push(`No-show: ${fx(c.nsP)}%${dl(c.nsP,pc&&pc.nsP," pt")}.`+(c.nsP>10?" Boven de richtwaarde van 10%: overweeg een herinnering vóór de afspraak en een duidelijk beleid voor late annulering.":""));
+  if (c.canP!=null) lines.push(`Geannuleerd (tijdig en laat): ${fx(c.canP)}%.`);
+  if (c.bez!=null) lines.push(`Bezetting: ${fx(c.bez)}% van je ingestelde behandeluren.`);
+  if (c.eur) lines.push(`Omzet: € ${fx(c.eur,0)}${c.perS!=null?`, gemiddeld € ${fx(c.perS,2)} per sessie`:""}.`);
+  h+=`<div class="card"><b>${repMode==="week"?"Laatste week":"Laatste maand"} in je data (${esc(last.k)}, ${fmtDate(last.first)} tot ${fmtDate(last.last)})</b><ul style="margin:6px 0 0;padding-left:18px">${lines.map(x=>`<li>${x}</li>`).join("")}</ul><p class="tag">De laatste periode kan onvolledig zijn als de export niet tot het einde loopt.</p></div>`;
+  h+=`<div style="overflow-x:auto;margin-top:12px"><table><tr><th>${repMode==="week"?"Week":"Maand"}</th><th>Afspraken</th><th>Doorgegaan</th><th>No-show %</th><th>Laat geann. %</th><th>Uren</th><th>Bezetting %</th><th>Omzet €</th><th>€ per sessie</th></tr>`+
+   rows.map(p=>{ const x=repCalc(p); return `<tr><td>${esc(p.k)}</td><td>${x.tot}</td><td>${p.n}</td><td>${fx(x.nsP)}</td><td>${fx(x.lateP)}</td><td>${fx(x.uren)}</td><td>${fx(x.bez)}</td><td>${fx(x.eur,0)}</td><td>${fx(x.perS,2)}</td></tr>`; }).join("")+`</table></div>
+   <p class="tag">Bezetting = behandeluren / ingestelde beschikbare uren (maand = 4,33 weken). Zonder duur- of bedragkolom in je import blijven die kolommen leeg.</p>`;
+  return h;
+}
+function repCsvOut(){ const rows=repAgg().reverse(); const head=["periode","afspraken","doorgegaan","noshow_pct","laat_geannuleerd_pct","uren","bezetting_pct","omzet","omzet_per_sessie"];
+  const out=[head.join(";")].concat(rows.map(p=>{ const x=repCalc(p); return [p.k,x.tot,p.n,fx(x.nsP),fx(x.lateP),fx(x.uren),fx(x.bez),fx(x.eur,2),fx(x.perS,2)].join(";"); }));
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\uFEFF"+out.join("\n")],{type:"text/csv"})); a.download="zenpertise-rapport-"+repMode+".csv"; a.click(); }
+document.addEventListener("click", ev=>{ const b=ev.target.closest("[data-act]"); if(!b) return; const a=b.dataset.act;
+  if (a==="impApply"){ impApply(); }
+  else if (a==="impCancel"){ IMP.rows=null; IMP.head=[]; IMP.msg=""; }
+  else if (a==="impClear"){ if(confirm("Alle geïmporteerde totalen op dit toestel wissen?")){ S.imp={days:{},maps:{},log:[]}; IMP.msg="De geïmporteerde totalen zijn gewist."; IMP.ok=true; save(); } }
+  else if (a==="repMode"){ repMode=b.dataset.m==="maand"?"maand":"week"; }
+  else if (a==="repPrint"){ window.print(); }
+  else if (a==="repCsv"){ repCsvOut(); } });
+document.addEventListener("change", ev=>{ const e=ev.target.closest("[data-change]"); if(!e) return; const c=e.dataset.change;
+  if (c==="impsw"){ IMP.sw=e.value; }
+  else if (c==="impfile"){ if(e.files&&e.files[0]) impLoad(e.files[0]); return; }
+  else if (c==="impmap"){ IMP.map[e.dataset.k]=+e.value; if(e.dataset.k==="status"){ IMP.smap={}; impFillSmap(); } render(); return; }
+  else if (c==="impdur"){ IMP.durUnit=e.value; }
+  else if (c==="impst"){ const k=Object.keys(IMP.smap)[+e.dataset.i]; if(k!==undefined) IMP.smap[k]=e.value; return; }
+  else if (c==="repcap"){ S.settings.capUren=e.value===""?"":Math.max(0,+e.value||0); save(); render(); return; } });
+
 // ---------- weergave ----------
 let tab = "overzicht", auditWeek = isoWeek();
-function hiddenTabs(){ const t=S.ctx.type, h=[]; if(t!=="instelling") h.push("inst"); if(t==="solo"){ h.push("team","tz"); } return h; }
+function hiddenTabs(){ const t=S.ctx.type, h=[]; if(t!=="instelling") h.push("inst"); else h.push("data","rapport"); if(t==="solo"){ h.push("team","tz"); } return h; }
 function render(){
   const hid=hiddenTabs(); if(hid.includes(tab)) tab="overzicht";
   document.getElementById("nav").innerHTML = GROUPS.map(g=>[g[0],g[1].filter(t=>!hid.includes(t[0]))]).filter(g=>g[1].length).map(g=>`<div class="grp"><span>${g[0]}</span>${g[1].map(t=>`<button data-act="tab" data-t="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join("")}</div>`).join("");
-  const V = {overzicht:vOverzicht,vandaag:vVandaag,acties:vActies,week:vWeek,pareto:vPareto,eisen:vEisen,pomo:vPomo,energie:vEnergie,tijd:vTijd,tm:vTm,tz:vTz,kw:vKw,pv:vPv,inst:vInst,druk:vDruk,kaizen:vKaizen,okr:vOkr,swot:vSwot,kpi:vKpi,fin:vFin,team:vTeam,scans:vScans,methodes:vMethodes,profiel:vProfiel};
+  const V = {overzicht:vOverzicht,vandaag:vVandaag,acties:vActies,week:vWeek,pareto:vPareto,eisen:vEisen,pomo:vPomo,energie:vEnergie,tijd:vTijd,tm:vTm,tz:vTz,kw:vKw,pv:vPv,inst:vInst,druk:vDruk,kaizen:vKaizen,okr:vOkr,swot:vSwot,kpi:vKpi,fin:vFin,data:vData,rapport:vRapport,team:vTeam,scans:vScans,methodes:vMethodes,profiel:vProfiel};
   document.getElementById("view").innerHTML = (!S.ctx.type && tab==="overzicht" ? ctxCard(true) : "") + V[tab]();
   if (tab==="pomo") updTimer();
   ZPL.afterRender();
@@ -1057,6 +1196,10 @@ function demo(){
     a("lead","Vast wekelijks herstelmoment inplannen","ikzelf",addDays(t,7),"30",true,false,1),
     a("fin","Wanbetalers opvolgen met standaardmail","praktijkassistent",addDays(t,20),"30",false,true,2)];
   S.paretos = [["Administratietijd",640],["Geweigerde claims",540],["No-shows",520],["Laattijdige annulaties",210],["Wanbetaling",150],["Wachttijd",90],["Overig",60]].map(x=>({id:uid(),name:x[0],value:x[1]}));
+  { const I=impS(); let seed=7; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+    for (let i=84;i>=1;i--){ const d=addDays(t,-i), wd=new Date(d+"T12:00:00").getDay(); if(wd===0||wd===6) continue;
+      const n=5+Math.floor(rnd()*4), ns=rnd()<0.55?1:0, late=rnd()<0.3?1:0, can=rnd()<0.4?1:0;
+      I.days[d]={n:n,ns:ns,late:late,can:can,min:n*30,eur:n*34.5}; } }
   S.kpis = [
     {id:uid(),name:"No-shows per week",unit:"aantal",dir:"down",base:4,target:1,eur:45,mult:52,entries:[{date:addDays(t,-42),val:4},{date:addDays(t,-21),val:3},{date:t,val:2}]},
     {id:uid(),name:"Administratie-uren per week",unit:"uur",dir:"down",base:7,target:3,eur:40,mult:52,entries:[{date:addDays(t,-28),val:6.5},{date:t,val:5}]}];
