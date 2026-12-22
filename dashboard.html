@@ -192,6 +192,27 @@ function applyRecord(){
   st.mode = !st.ev ? "gate" : (st.ev.status === "active" ? "full" : "readonly");
 }
 
+// ---------- admin-toegang (vaste sleutel, enkel de hash staat in de code) ----------
+const ADMIN_HASH = "bcaac451d577ce29565a73926b801840dbcc7d84c5e66bd14a975f30f315a3cc";
+async function sha256hex(t){
+  if (!(window.crypto && crypto.subtle)) throw new Error("nocrypto");
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");
+}
+async function adminLogin(input){
+  let hx; try { hx = await sha256hex(String(input || "")); } catch(e){ return { ok: false, error: "Deze browser kan de code niet controleren (open de site via https)." }; }
+  if (hx !== ADMIN_HASH) return { ok: false, error: "Onjuiste admincode." };
+  const rec = { code: "ADMIN", plan: "admin", plan_label: "Admin", type: "admin", type_label: "volledige toegang", issued: todayStr(), end: "2099-12-31", activated: todayStr(), admin: true };
+  lsSet(ZP_CONFIG.LICENSE_KEY, JSON.stringify(rec));
+  applyRecord();
+  return { ok: true };
+}
+function adminLogout(){
+  memStore[ZP_CONFIG.LICENSE_KEY] = "";
+  try { localStorage.removeItem(ZP_CONFIG.LICENSE_KEY); } catch(e){}
+  applyRecord();
+}
+
 // ---------- activatie (enige netwerkoproep) ----------
 async function activate(input){
   const code = normalizeCode(input);
@@ -249,6 +270,8 @@ function renderBars(){
   const ev = st.ev;
   if (st.mode === "demo") {
     h = '<div class="zpbar demo"><b>DEMO</b><span>Voorbeeldgegevens. Je invoer wordt niet bewaard; importeren en downloaden zijn uitgeschakeld.</span><span class="sp"></span><button type="button" class="pri" data-zp="code">Activeer met code</button>' + priceLink + '</div>';
+  } else if (st.mode === "full" && ev && st.rec && st.rec.admin) {
+    h = '<div class="zpbar info"><span><b>Admin</b> &middot; volledige toegang &middot; geen einddatum</span><span class="sp"></span><button type="button" data-zp="adminout">Admin uitloggen</button></div>';
   } else if (st.mode === "full" && ev) {
     h = '<div class="zpbar info"><span><b>Licentie</b> ' + esc(ev.planLabel) + ' &middot; ' + esc(ev.typeLabel) + ' &middot; geldig tot <b>' + fmtDate(ev.end) + '</b> &middot; nog <b>' + ev.daysLeft + '</b> ' + (ev.daysLeft === 1 ? "dag" : "dagen") + '</span><span class="sp"></span>' + codeBtn + '</div>';
     if (ev.warn) h += '<div class="zpbar warnb"><span><b>Je licentie loopt over ' + ev.daysLeft + ' ' + (ev.daysLeft === 1 ? "dag" : "dagen") + ' af.</b> Verleng tijdig zodat je zonder onderbreking verder kan. Je gegevens blijven altijd van jou.</span><span class="sp"></span>' + renew + '</div>';
@@ -259,6 +282,7 @@ function renderBars(){
   document.body.classList.toggle("zp-ro", st.mode === "readonly");
   el.querySelectorAll("[data-zp]").forEach(b => b.addEventListener("click", () => {
     if (b.dataset.zp === "code") openGate(true);
+    if (b.dataset.zp === "adminout") { adminLogout(); startApp(); openGate(false); }
     if (b.dataset.zp === "download") { if (window.ZPApp && window.ZPApp.exportNow) window.ZPApp.exportNow(); else downloadRaw(); }
   }));
 }
@@ -277,6 +301,8 @@ function openGate(closable){
     (closable ? '<button class="btn ghost" id="zp-close" type="button">Sluiten</button>' : '') + '</div>' +
     '<div class="msg" id="zp-msg" role="status"></div>' +
     '<hr><div class="row" style="margin-top:0"><button class="btn ghost" id="zp-demo" type="button">Probeer de demo</button>' +
+    '<button class="btn ghost" id="zp-adm" type="button">Admin</button>' +
+    '<span id="zp-admbox" style="display:none;flex:1 1 100%;gap:8px"><input type="password" id="zp-admcode" placeholder="Admincode" autocomplete="off" style="flex:1;min-width:0;text-transform:none;letter-spacing:0"><button class="btn" id="zp-admgo" type="button">Inloggen</button></span>' +
     '<a href="' + ZP_CONFIG.PRICES_URL + '" target="_blank" rel="noopener">Bekijk de prijzen</a></div>' +
     '<p class="small" style="margin-top:14px">Je gegevens blijven op dit toestel. Bij het activeren wordt eenmalig enkel je code naar de Zenpertise-server gestuurd om te controleren; daarna werkt het dashboard zonder internet. De demo gebruikt voorbeeldgegevens en bewaart niets.</p>' +
     (hasData ? '<hr><p class="small">Er staan al gegevens van een eerdere versie op dit toestel. Die blijven bewaard en je kan ze altijd downloaden: <button class="link" id="zp-raw" type="button">Download profielbestand</button></p>' : '') +
@@ -292,6 +318,14 @@ function openGate(closable){
     closeGate(); startApp();
     toast(r.message || (st.mode === "full" ? "Licentie geactiveerd." : "Deze licentie is verlopen: alleen-lezen modus."));
   };
+  const doAdmin = async () => {
+    const r = await adminLogin($("zp-admcode").value);
+    if (!r.ok) { msg(r.error, "err"); return; }
+    closeGate(); startApp(); toast("Admin: volledige toegang.");
+  };
+  $("zp-adm").addEventListener("click", () => { const bx = $("zp-admbox"); bx.style.display = "flex"; try { $("zp-admcode").focus(); } catch(e){} });
+  $("zp-admgo").addEventListener("click", doAdmin);
+  $("zp-admcode").addEventListener("keydown", e => { if (e.key === "Enter") doAdmin(); });
   $("zp-act").addEventListener("click", doActivate);
   $("zp-code").addEventListener("keydown", e => { if (e.key === "Enter") doActivate(); });
   $("zp-demo").addEventListener("click", () => { st.mode = "demo"; st.rec = null; st.ev = null; closeGate(); startApp(); });
@@ -368,6 +402,7 @@ const GROUPS = [
  ["Focus",[["pareto","Pareto 80/20"],["eisen","Eisenhower"],["pomo","Pomodoro"],["energie","Energie"],["tijd","Tijdaudit"],["tm","Time management"],["tz","Zorgvloer-methodes"]]],
  ["Verbeteren",[["kaizen","Kaizen / PDCA"],["okr","OKR's"],["swot","SWOT"],["kpi","Meetcijfers"],["fin","Financieel"],["kw","Kwaliteit & veiligheid"],["pv","Privacy & digitaal"]]],
  ["Team",[["team","Team & feedback"],["druk","Druk & gesprekken"],["inst","Bezetting & rooster"]]],
+ ["Ouderenzorg",[["wzc","WZC Cockpit"]]],
  ["Data",[["data","Data-import"],["rapport","Rapporten"]]],
  ["Meer",[["scans","Scans"],["methodes","Methodes"],["profiel","Profiel"]]]
 ];
@@ -612,12 +647,15 @@ document.addEventListener("change", ev=>{ const e=ev.target.closest("[data-chang
 
 // ---------- weergave ----------
 let tab = "overzicht", auditWeek = isoWeek();
-function modulesOn(){ try{ if(/(^|[?&])modules=1(&|$)/.test(location.search)) localStorage.setItem("zp_modules","1"); if(/(^|[?&])modules=0(&|$)/.test(location.search)) localStorage.removeItem("zp_modules"); return localStorage.getItem("zp_modules")==="1"; }catch(e){ return false; } }
-function hiddenTabs(){ const t=S.ctx.type, h=[]; if(t!=="instelling") h.push("inst"); else h.push("data","rapport"); if(!modulesOn() && h.indexOf("data")<0) h.push("data","rapport"); if(t==="solo"){ h.push("team","tz"); } return h; }
+function hiddenTabs(){ const t=S.ctx.type, h=[]; if(t!=="instelling") h.push("inst","wzc"); else h.push("data","rapport"); if(t==="solo"){ h.push("team","tz"); } return h; }
+function vWzc(){
+  return `<h2>WZC Cockpit</h2><div class="note">Personeelsformatie van je woonzorgcentrum op één scherm: bedden, zorgzwaarte (Katz), basisnorm, shiftbezetting en signalen per afdeling. Je vult alleen aantallen in, <b>geen bewonersgegevens</b>. Alles gebeurt in je browser.</div>
+  <div class="card" style="margin-top:12px"><div class="lbl">Zenpertise OS Care</div><div style="margin:6px 0 12px">Cockpit met invoer, afdelingen, berekening en normen, in een Directie- en Professional-weergave.</div><a href="wzc-cockpit.html" style="display:inline-block;text-decoration:none;background:var(--g);color:#fff;border-radius:8px;padding:8px 14px;font-size:13.5px">Open de WZC Cockpit</a></div>`;
+}
 function render(){
   const hid=hiddenTabs(); if(hid.includes(tab)) tab="overzicht";
   document.getElementById("nav").innerHTML = GROUPS.map(g=>[g[0],g[1].filter(t=>!hid.includes(t[0]))]).filter(g=>g[1].length).map(g=>`<div class="grp"><span>${g[0]}</span>${g[1].map(t=>`<button data-act="tab" data-t="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join("")}</div>`).join("");
-  const V = {overzicht:vOverzicht,vandaag:vVandaag,acties:vActies,week:vWeek,pareto:vPareto,eisen:vEisen,pomo:vPomo,energie:vEnergie,tijd:vTijd,tm:vTm,tz:vTz,kw:vKw,pv:vPv,inst:vInst,druk:vDruk,kaizen:vKaizen,okr:vOkr,swot:vSwot,kpi:vKpi,fin:vFin,data:vData,rapport:vRapport,team:vTeam,scans:vScans,methodes:vMethodes,profiel:vProfiel};
+  const V = {overzicht:vOverzicht,vandaag:vVandaag,acties:vActies,week:vWeek,pareto:vPareto,eisen:vEisen,pomo:vPomo,energie:vEnergie,tijd:vTijd,tm:vTm,tz:vTz,kw:vKw,pv:vPv,inst:vInst,wzc:vWzc,druk:vDruk,kaizen:vKaizen,okr:vOkr,swot:vSwot,kpi:vKpi,fin:vFin,data:vData,rapport:vRapport,team:vTeam,scans:vScans,methodes:vMethodes,profiel:vProfiel};
   document.getElementById("view").innerHTML = (!S.ctx.type && tab==="overzicht" ? ctxCard(true) : "") + V[tab]();
   if (tab==="pomo") updTimer();
   ZPL.afterRender();
