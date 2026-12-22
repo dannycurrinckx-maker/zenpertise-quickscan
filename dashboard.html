@@ -368,6 +368,7 @@ const GROUPS = [
  ["Focus",[["pareto","Pareto 80/20"],["eisen","Eisenhower"],["pomo","Pomodoro"],["energie","Energie"],["tijd","Tijdaudit"],["tm","Time management"],["tz","Zorgvloer-methodes"]]],
  ["Verbeteren",[["kaizen","Kaizen / PDCA"],["okr","OKR's"],["swot","SWOT"],["kpi","Meetcijfers"],["fin","Financieel"],["kw","Kwaliteit & veiligheid"],["pv","Privacy & digitaal"]]],
  ["Team",[["team","Team & feedback"],["druk","Druk & gesprekken"],["inst","Bezetting & rooster"]]],
+ ["Ouderenzorg",[["wzc","WZC Cockpit"]]],
  ["Data",[["data","Data-import"],["rapport","Rapporten"]]],
  ["Meer",[["scans","Scans"],["methodes","Methodes"],["profiel","Profiel"]]]
 ];
@@ -612,11 +613,15 @@ document.addEventListener("change", ev=>{ const e=ev.target.closest("[data-chang
 
 // ---------- weergave ----------
 let tab = "overzicht", auditWeek = isoWeek();
-function hiddenTabs(){ const t=S.ctx.type, h=[]; if(t!=="instelling") h.push("inst"); else h.push("data","rapport"); if(t==="solo"){ h.push("team","tz"); } return h; }
+function hiddenTabs(){ const t=S.ctx.type, h=[]; if(t!=="instelling") h.push("inst","wzc"); else h.push("data","rapport"); if(t==="solo"){ h.push("team","tz"); } return h; }
+function vWzc(){
+  return `<h2>WZC Cockpit</h2><div class="note">Personeelsformatie van je woonzorgcentrum op één scherm: bedden, zorgzwaarte (Katz), basisnorm, shiftbezetting en signalen per afdeling. Je vult alleen aantallen in, <b>geen bewonersgegevens</b>. Alles gebeurt in je browser.</div>
+  <div class="card" style="margin-top:12px"><div class="lbl">Zenpertise OS Care</div><div style="margin:6px 0 12px">Cockpit met invoer, afdelingen, berekening en normen, in een Directie- en Professional-weergave.</div><a href="wzc-cockpit.html" style="display:inline-block;text-decoration:none;background:var(--g);color:#fff;border-radius:8px;padding:8px 14px;font-size:13.5px">Open de WZC Cockpit</a></div>`;
+}
 function render(){
   const hid=hiddenTabs(); if(hid.includes(tab)) tab="overzicht";
   document.getElementById("nav").innerHTML = GROUPS.map(g=>[g[0],g[1].filter(t=>!hid.includes(t[0]))]).filter(g=>g[1].length).map(g=>`<div class="grp"><span>${g[0]}</span>${g[1].map(t=>`<button data-act="tab" data-t="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join("")}</div>`).join("");
-  const V = {overzicht:vOverzicht,vandaag:vVandaag,acties:vActies,week:vWeek,pareto:vPareto,eisen:vEisen,pomo:vPomo,energie:vEnergie,tijd:vTijd,tm:vTm,tz:vTz,kw:vKw,pv:vPv,inst:vInst,druk:vDruk,kaizen:vKaizen,okr:vOkr,swot:vSwot,kpi:vKpi,fin:vFin,data:vData,rapport:vRapport,team:vTeam,scans:vScans,methodes:vMethodes,profiel:vProfiel};
+  const V = {overzicht:vOverzicht,vandaag:vVandaag,acties:vActies,week:vWeek,pareto:vPareto,eisen:vEisen,pomo:vPomo,energie:vEnergie,tijd:vTijd,tm:vTm,tz:vTz,kw:vKw,pv:vPv,inst:vInst,wzc:vWzc,druk:vDruk,kaizen:vKaizen,okr:vOkr,swot:vSwot,kpi:vKpi,fin:vFin,data:vData,rapport:vRapport,team:vTeam,scans:vScans,methodes:vMethodes,profiel:vProfiel};
   document.getElementById("view").innerHTML = (!S.ctx.type && tab==="overzicht" ? ctxCard(true) : "") + V[tab]();
   if (tab==="pomo") updTimer();
   ZPL.afterRender();
