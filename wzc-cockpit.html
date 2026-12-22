@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<script id="zp-lock">(function(){var H="3ff298598ae37e11f1e993964f3f2783eb2e24c9c8b7c5fb94d35883e557dd48",K="zp_toegang_v1";try{if(sessionStorage.getItem(K)===H)return;}catch(e){}
+var d=document.documentElement;d.className+=" zp-locked";
+var st=document.createElement("style");st.textContent="html.zp-locked body>*:not(#zpLockUi){display:none!important}#zpLockUi{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;max-width:380px;margin:12vh auto;padding:26px;background:#fff;border:1px solid #dbe4e1;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.06);color:#1f2d29}#zpLockUi h1{font-size:19px;margin:0 0 8px;color:#234f42}#zpLockUi p{font-size:14px;line-height:1.5;margin:0 0 14px}#zpLockUi input{width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid #dbe4e1;border-radius:8px;margin-bottom:10px;letter-spacing:2px;text-transform:uppercase}#zpLockUi button{width:100%;padding:10px;font-size:15px;background:#2f6f5e;color:#fff;border:0;border-radius:8px;cursor:pointer}#zpLockErr{color:#b3261e;font-size:13px;min-height:18px;margin-top:8px}";
+document.head.appendChild(st);
+function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
+function build(){var u=document.createElement("div");u.id="zpLockUi";u.innerHTML='<h1>Toegang tijdelijk beperkt</h1><p>Deze toepassing is tijdelijk enkel toegankelijk met een toegangscode. Geen code? Mail naar info@danyuzen.com.</p><input id="zpLockIn" type="text" autocomplete="off" placeholder="Toegangscode"><button id="zpLockBtn" type="button">Verder</button><div id="zpLockErr"></div>';document.body.appendChild(u);
+function go(){var v=document.getElementById("zpLockIn").value.trim().toUpperCase();sha(v).then(function(x){if(x===H){try{sessionStorage.setItem(K,H)}catch(e){}d.className=d.className.replace(" zp-locked","");u.remove();}else{document.getElementById("zpLockErr").textContent="Onjuiste code.";}})}
+document.getElementById("zpLockBtn").onclick=go;document.getElementById("zpLockIn").onkeydown=function(e){if(e.key==="Enter")go()};}
+if(document.body)build();else document.addEventListener("DOMContentLoaded",build);})();</script>
+<meta charset="utf-8">
+<title>WZC Cockpit — Zenpertise OS Care</title>
+<meta name="claude:search" content="Interactief dashboard voor personeelsformatie in een woonzorgcentrum. Je vult bedden, Katz-verdeling en personeel in en ziet direct normen, shiftbezetting en signalen per afdeling. Zachte beige en bruine stijl met kaarten, donuts en staafgrafieken, vergelijkbaar met een modern SaaS-dashboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDE3DA;--panel:#F7F1EC;--card:#FDFAF7;--line:#EBE0D6;--ink:#2A201A;--mute:#7E6C60;--brown:#6B4A33;--brown2:#A9835F;--brown3:#D3B798;--brown4:#EBDDCC;--ok:#2E7D4F;--okbg:#E3F1E7;--bad:#B3452E;--badbg:#F7E0D9;--warn:#A9731A;--warnbg:#F8ECD3;--sh:0 1px 2px rgba(90,60,40,.05),0 8px 24px rgba(90,60,40,.08);--serif:"Playfair Display",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 600px at 80% -10%,#F7EEE6,transparent),var(--bg);font-size:14px;line-height:1.45}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<style>
+.app{max-width:1480px;margin:22px auto;background:var(--panel);border:1px solid #E4D7CC;border-radius:30px;box-shadow:0 30px 60px -20px rgba(90,60,40,.25),0 2px 6px rgba(90,60,40,.08);display:grid;grid-template-columns:248px minmax(0,1fr);overflow:hidden;min-height:calc(100vh - 44px)}
+.side{background:linear-gradient(180deg,#F4ECE5,#F1E8E0);border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:6px}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 10px 18px;font-weight:700;font-size:18px;letter-spacing:.2px}
+.logo svg{width:26px;height:26px}
+.logo small{display:block;font-weight:500;font-size:11px;color:var(--mute);letter-spacing:.3px}
+.nav{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:12px;border:0;background:none;color:#4A3B31;font:inherit;font-weight:500;cursor:pointer;text-align:left;width:100%;transition:background .15s}
+.nav:hover{background:#EADFD5}
+.nav.on{background:#E8DBCE;font-weight:600;color:var(--ink);box-shadow:inset 0 0 0 1px #E0D0C0}
+.nav svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sidecard{margin-top:auto;background:#EDE1D6;border-radius:16px;padding:16px;font-size:12.5px;color:#5A483C}
+.sidecard b{display:block;font-size:14px;color:var(--ink);margin:6px 0 4px}
+.sidecard .ico{width:30px;height:30px;stroke:var(--brown2);fill:none;stroke-width:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:11px;background:#241B16;color:#fff;font:inherit;font-weight:600;font-size:12.5px;padding:9px 14px;cursor:pointer;transition:transform .12s,background .15s}
+.btn:hover{background:#3A2B22}.btn:active{transform:scale(.98)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.ghost:hover{background:#FAF3EC}
+.btn.brown{background:var(--brown)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.sidecard .btn{width:100%;margin-top:8px}
+main{padding:26px 30px 34px;min-width:0}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.3px}
+h1 em{font-family:var(--serif);font-style:italic;font-weight:700;color:var(--brown);letter-spacing:0}
+.sub{color:var(--mute);margin-top:3px}
+.seg{display:inline-flex;background:#EADFD5;border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:none;font:inherit;font-weight:600;font-size:12.5px;color:#6B5A4E;padding:7px 14px;border-radius:9px;cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(90,60,40,.15)}
+.banner{display:flex;align-items:center;gap:10px;border-radius:14px;padding:11px 16px;font-weight:600;margin-bottom:16px}
+.banner i{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+.banner.ok{background:var(--okbg);color:var(--ok)}.banner.warn{background:var(--warnbg);color:var(--warn)}.banner.bad{background:var(--badbg);color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:18px 20px;min-width:0}
+.card h3{margin:0 0 2px;font-size:15px;font-weight:700}
+.card .hint{color:var(--mute);font-size:12px;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kpi{position:relative;padding:16px 16px 14px}
+.kpi .ic{width:36px;height:36px;border-radius:50%;background:var(--brown4);display:grid;place-items:center;margin-bottom:10px}
+.kpi .ic svg{width:18px;height:18px;stroke:var(--brown);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kpi .lb{font-size:11.5px;font-weight:600;color:var(--mute);letter-spacing:.2px}
+.kpi .val{font-size:27px;font-weight:700;letter-spacing:-.5px;margin:2px 0 2px;line-height:1.15}
+.kpi .val.txt{font-size:21px;color:var(--mute)}
+.kpi .ft{font-size:12px;color:var(--mute)}
+.kpi .ft.up{color:var(--ok);font-weight:600}.kpi .ft.dn{color:var(--bad);font-weight:600}
+.kpi .ring{position:absolute;right:14px;top:14px;width:42px;height:42px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.g21{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.legend{display:flex;flex-direction:column;gap:7px;font-size:12.5px}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend i{width:9px;height:9px;border-radius:50%;flex:none}
+.legend span{margin-left:auto;font-weight:600}
+.chartrow{display:flex;align-items:center;gap:14px}
+.chartrow svg{flex:none}
+svg text{font-family:Inter,system-ui,sans-serif}
+.empty{color:var(--mute);font-size:12.5px;background:#F6EEE7;border-radius:12px;padding:10px 12px;margin-top:8px}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;font-weight:600;color:var(--mute);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;letter-spacing:.2px}
+td{padding:9px 10px;border-bottom:1px solid #F1E8DF;font-size:13px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.neg{color:var(--bad);font-weight:600}td.pos{color:var(--ok);font-weight:600}
+tfoot td{font-weight:700;border-top:1px solid var(--line);background:#FAF4EE}
+.scroll{overflow-x:auto;margin:0 -6px;padding:0 6px}
+.tag{display:inline-block;border-radius:20px;padding:3px 10px;font-size:11.5px;font-weight:600;background:#EFE6DE;color:#6E5C50}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.warn{background:var(--warnbg);color:var(--warn)}
+.pb{height:7px;background:#EFE4DA;border-radius:6px;overflow:hidden;min-width:70px}
+.pb i{display:block;height:100%;border-radius:6px;background:var(--brown)}
+.pbw{display:flex;align-items:center;gap:8px}.pbw b{font-weight:600;font-size:12.5px;min-width:34px;text-align:right}
+.sec{font-family:var(--serif);font-style:italic;font-size:21px;color:var(--brown);margin:22px 0 10px;font-weight:700}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:600;color:var(--mute)}
+input[type=text],input[type=number],select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #E1D3C6;border-radius:10px;padding:8px 10px;width:100%;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--brown2);box-shadow:0 0 0 3px rgba(169,131,95,.2)}
+input.sm{padding:6px 7px;border-radius:8px;font-size:12.5px;text-align:right;min-width:58px}
+input.nm{text-align:left;min-width:120px}
+td.in{padding:5px 4px}
+td.stick,th.stick{position:sticky;left:0;background:var(--card);z-index:1}
+.grp td{background:#F6EEE7;font-weight:700;font-size:11px;color:var(--mute);letter-spacing:.4px;padding:6px 10px}
+.x{border:0;background:none;color:#B09A8A;cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px}.x:hover{background:var(--badbg);color:var(--bad)}
+.note{font-size:12px;color:var(--mute)}
+ul.notes{margin:6px 0 0;padding-left:18px;color:#5E4D42;font-size:13px}ul.notes li{margin:5px 0}
+a{color:var(--brown)}
+.modal{position:fixed;inset:0;background:rgba(40,28,20,.45);display:none;place-items:center;z-index:50;padding:20px}
+.modal.on{display:grid}
+.modal .box{background:var(--card);border-radius:20px;width:min(720px,100%);padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.modal textarea{height:260px;font-family:ui-monospace,Menlo,monospace;font-size:12px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tip{position:fixed;pointer-events:none;background:#2A201A;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;z-index:60;display:none;max-width:260px}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.app{grid-template-columns:1fr;margin:0;border-radius:0}.side{flex-direction:row;flex-wrap:wrap;padding:12px;border-right:0}.sidecard{display:none}.logo{padding:4px 8px}.g3,.g2,.g21{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:18px 14px}}
+@media print{body{background:#fff}.side,.seg,.btn,.modal{display:none!important}.app{display:block;margin:0;border:0;box-shadow:none}}
+</style>
+<body>
+<div class="app">
+<aside class="side">
+ <a href="dashboard.html" style="font-size:12px;color:var(--mute);text-decoration:none;padding:0 10px 10px">← Terug naar Zenpertise OS</a><div class="logo"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#6B4A33"/><path d="M9 21c2-7 6-9 14-9-1 8-5 11-12 11M9 23c2-4 5-7 9-9" fill="none" stroke="#F3E6D8" stroke-width="1.8" stroke-linecap="round"/></svg><div>Zenpertise<small>WZC Cockpit</small></div></div>
+ <nav id="nav" style="display:flex;flex-direction:column;gap:4px"></nav>
+ <div class="sidecard">
+  <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>
+  <b>Jouw gegevens</b>
+  Alles blijft in deze browser. Bewaar of laad gegevens via de knoppen.
+  <button class="btn ghost" id="bExp">Gegevens bewaren</button>
+  <button class="btn ghost" id="bImp">Gegevens laden</button>
+  <button class="btn ghost" id="bCsv">Afdelingen als CSV</button>
+ </div>
+</aside>
+<main>
+ <div class="top">
+  <div><h1 id="ttl"></h1><div class="sub" id="sub"></div></div>
+  <div class="row">
+   <div class="seg" id="mode"><button data-m="directie">Directie</button><button data-m="professional">Professional</button></div>
+   <button class="btn ghost sm" id="bSample">Voorbeeld laden</button>
+   <button class="btn ghost sm" id="bClear">Leegmaken</button>
+  </div>
+ </div>
+ <div id="view"></div>
+</main>
+</div>
+<div class="modal" id="modal"><div class="box"><h3 id="mt" style="margin:0 0 10px"></h3><div id="mb"></div><div class="row" style="margin-top:12px" id="ma"></div></div></div>
+<script>
+// ===== Rekenkern: 1-op-1 port van tabbladen Main / Berekening / Dashboard / Ratio per afdeling =====
+const KATZ=['O','A','B','C','Cd','D'];
+const isNum=x=>x!==null&&x!==undefined&&x!==''&&typeof x!=='boolean'&&!isNaN(Number(x));
+const nv=x=>isNum(x)?Number(x):null;
+const ru=x=>Math.ceil(Number(x.toFixed(9)));
+const sum=a=>a.reduce((s,x)=>s+x,0);
+function calc(S){
+  const N=S.normen,P=S.plan,W=S.wzc,C=S.centraal;
+  const netto=W.netto||1;
+  const rows=S.afd.map((a,idx)=>{
+    const r={idx,naam:(a.naam||'').trim(),B:Math.max(0,+a.bedden||0)};
+    const K=a.k.map(v=>Math.max(0,+v||0));
+    r.K=K; r.C=sum(K); r.zware=r.C?sum(K.slice(2))/r.C:0;
+    r.norm=[0,1,2,3].map(d=>sum(K.map((k,i)=>k*N[i][d]))/30);            // E..H
+    const aw=[a.vpk,a.zk,a.react,a.pall];
+    r.aanw=aw.map(v=>(r.B>0&&isNum(v))?Number(v):null);                   // I..L
+    const per=(col,uz)=>{ // col: 0=bew/vroeg 1=bew/laat
+      const t=sum(K.map((k,i)=>k/P[i][col]*(1-P[i][2])));
+      const t2=sum(K.map((k,i)=>k/P[i][col]));
+      return {vpk:r.C===0?0:Math.max(1,ru(t)),tot:ru(t2)};
+    };
+    const v=per(0),l=per(1);
+    r.M=v.vpk; r.N=Math.max(0,v.tot-r.M); r.O=l.vpk; r.P=Math.max(0,l.tot-r.O);
+    r.Q=r.C>0?(+a.extra||0):0;
+    r.R=(r.M*W.vroegeUren+r.O*W.lateUren)*W.dagen/netto;
+    r.S=(r.N*W.vroegeUren+r.P*W.lateUren)*W.dagen/netto;
+    r.T=(isNum(a.vv)&&isNum(a.vz))?Number(a.vv)+Number(a.vz):null;
+    r.U=(isNum(a.lv)&&isNum(a.lz))?Number(a.lv)+Number(a.lz):null;
+    r.V=(isNum(a.nv)&&isNum(a.nz))?Number(a.nv)+Number(a.nz):null;
+    r.W=r.aanw.every(x=>x!==null)?sum(r.aanw)-sum(r.norm):null;
+    r.X=(r.aanw[0]!==null&&r.aanw[1]!==null)?r.aanw[0]+r.aanw[1]-(r.R+r.S):null;
+    r.AI=sum(K.map((k,i)=>k*(P[i][3]+P[i][4])));
+    r.AE=r.B>0?(+a.extra||0):0;
+    r.a=a; return r;
+  });
+  const T={};
+  T.B=sum(rows.map(r=>r.B)); T.C=sum(rows.map(r=>r.C));
+  T.K=KATZ.map((_,i)=>sum(rows.map(r=>r.K[i])));
+  const nB=rows.filter(r=>r.B>0).length;
+  // volzet (proportionele Katz-mix)
+  rows.forEach(r=>{
+    const share=T.K.map((t,i)=>r.C>0?r.K[i]/r.C:(T.C>0?t/T.C:0));
+    r.share=share;
+    r.vol=[0,1,2,3].map(d=>r.B*sum(share.map((s,i)=>s*N[i][d]))/30);       // Y..AB
+    if(r.B===0||T.C===0){r.AC=0;r.AD=0;r.AL=0;r.AM=0;r.volVpkV=0;r.volVpkL=0;}
+    else{
+      const f=col=>{const a=Math.max(1,ru(sum(share.map((s,i)=>r.B*s/P[i][col]*(1-P[i][2])))));
+                    const b=ru(sum(share.map((s,i)=>r.B*s/P[i][col])));return {a,t:Math.max(a,b)};};
+      const fv=f(0),fl=f(1);
+      r.AC=fv.t; r.AD=fl.t; r.volVpkV=fv.a; r.volVpkL=fl.a;
+      r.AL=(fv.a*W.vroegeUren+fl.a*W.lateUren)*W.dagen/netto;
+      r.AM=((r.AC-fv.a)*W.vroegeUren+(r.AD-fl.a)*W.lateUren)*W.dagen/netto;
+    }
+    r.AF=(r.B===0&&r.C===0)?'':((r.C>r.B||r.naam===''||Math.min(r.B,...r.K)<0)?'Controle':'OK');
+    const a=r.a;
+    r.AG=r.B===0?'':(r.aanw.some(x=>x===null)?'Onbekend':(r.aanw[0]>=r.norm[0]&&r.aanw[1]>=r.norm[1]&&r.aanw[2]>=r.norm[2]&&r.aanw[3]>=r.norm[3]?'Op norm':'Tekort'));
+    const six=[a.vv,a.vz,a.lv,a.lz,a.nv,a.nz].every(isNum);
+    r.AH=r.B===0?'':(!six?'Onbekend':((+a.vv>=r.M&&+a.vz>=r.N&&+a.lv>=r.O&&+a.lz>=r.P&&r.V>=r.Q)?'Op doel':'Tekort'));
+    r.AJ=r.aanw[0]!==null?r.aanw[0]-r.R:null; r.AK=r.aanw[1]!==null?r.aanw[1]-r.S:null;
+  });
+  const cnt=k=>rows.filter(r=>r[k]!==null).length;
+  T.norm=[0,1,2,3].map(d=>sum(rows.map(r=>r.norm[d])));
+  T.vol=[0,1,2,3].map(d=>sum(rows.map(r=>r.vol[d])));
+  const cen=[C.vpk,C.zk,C.react,C.pall];
+  T.aanw=[0,1,2,3].map(d=>{
+    const c=rows.filter(r=>r.aanw[d]!==null).length;
+    return (c!==nB||!isNum(cen[d]))?null:sum(rows.map(r=>r.aanw[d]||0))+Number(cen[d]);});
+  ['M','N','O','P','Q','R','S','AC','AD','AE','AI','AL','AM'].forEach(k=>T[k]=sum(rows.map(r=>r[k])));
+  ['T','U','V'].forEach(k=>T[k]=cnt(k)<nB?null:sum(rows.map(r=>r[k]||0)));
+  T.nB=nB;
+  // ===== Dashboard =====
+  const D={};
+  D.bedden=W.bedden; D.bewoners=T.C; D.bezetting=W.bedden?T.C/W.bedden:0;
+  D.zwaar=T.C?sum(T.K.slice(2))/T.C:0;
+  D.aanw=T.aanw.every(x=>x!==null)?sum(T.aanw):null;
+  D.basis=sum(T.norm);
+  D.volzet=T.C===0?null:sum(T.vol);
+  D.saldo=D.aanw!==null?D.aanw-D.basis:null;
+  const disc=['Verpleegkunde','Zorgkunde','Reactivering','Palliatief'];
+  D.form=disc.map((n,i)=>({naam:n,aanw:T.aanw[i],norm:T.norm[i],saldo:T.aanw[i]!==null?T.aanw[i]-T.norm[i]:null,vol:T.vol[i],saldoVol:T.aanw[i]!==null?T.aanw[i]-T.vol[i]:null}));
+  const nachtNodig=ru(T.C/60)+W.extraNachtposten+T.Q;
+  const nachtVol=ru(W.bedden/60)+W.extraNachtposten+T.AE;
+  const nachtAanw=(T.V!==null&&isNum(C.nacht))?T.V+Number(C.nacht):null;
+  D.shift=[
+   {naam:'Vroege',aanw:T.T,nodig:T.M+T.N,vol:T.AC},
+   {naam:'Late',aanw:T.U,nodig:T.O+T.P,vol:T.AD},
+   {naam:'Nacht',aanw:nachtAanw,nodig:nachtNodig,vol:nachtVol}];
+  D.shift.forEach(s=>s.saldo=s.aanw!==null?s.aanw-s.nodig:null);
+  const jf=W.dagen/netto;
+  D.jaar=[{naam:'VPK dag',nodig:T.R,vol:T.AL},{naam:'ZK dag',nodig:T.S,vol:T.AM},
+          {naam:'Nacht totaal',nodig:nachtNodig*W.nachtUren*jf,vol:nachtVol*W.nachtUren*jf}];
+  const ond=n=>n<=120?ru(n/30)*0.5:2+ru((n-120)/30)*0.25;
+  const wlKnown=rows.filter(r=>r.B>0&&isNum(r.a.wl)).length===nB&&isNum(C.wl);
+  D.steun=[
+   {naam:'Wonen & leven',aanw:wlKnown?sum(rows.filter(r=>r.B>0).map(r=>+r.a.wl))+Number(C.wl):null,ind:ond(T.C),vol:ond(W.bedden)},
+   {naam:'Keuken / onderhoud',aanw:isNum(C.keuken)?Number(C.keuken):null,ind:T.C/15,vol:W.bedden/15},
+   {naam:'Directie',aanw:isNum(C.directie)?Number(C.directie):null,ind:W.bedden>=25?1:0,vol:W.bedden>=25?1:0}];
+  const nForm=D.form.filter(f=>f.aanw!==null).length;
+  D.status=(W.bedden!==T.B||rows.some(r=>r.AF==='Controle'))?'INVOER CONTROLEREN':
+    (nForm<4?'Normtoets: gegevens ontbreken':(Math.min(...D.form.map(f=>f.saldo))<0?'Basisnorm: tekort per discipline':'Basisnorm: geen bruto tekort'));
+  D.statusKind=D.status==='INVOER CONTROLEREN'?'bad':(D.status.includes('ontbreken')?'warn':(D.status.includes('tekort')?'bad':'ok'));
+  // ===== Ratio per afdeling =====
+  const rat=(B,c,max)=>{ // status
+    return null; };
+  D.ratio=rows.filter(r=>r.B>0).map(r=>{
+    const a=r.a;
+    const vA=(isNum(a.vv)&&isNum(a.vz))?+a.vv+ +a.vz:null, lA=(isNum(a.lv)&&isNum(a.lz))?+a.lv+ +a.lz:null;
+    const st=(B,c,max)=>B===0?'NVT':(c===null?'ONBEKEND':(c===0?'TEKORT':(max<=0?'CONTROLE':(B/c<=max?'OK':'TEKORT'))));
+    return {naam:r.naam,bew:r.C,vA,vR:(vA&&vA!==0)?r.C/vA:null,vMax:S.ratio.maxVroeg,vSt:st(r.C,vA,S.ratio.maxVroeg),
+            lA,lR:(lA&&lA!==0)?r.C/lA:null,lMax:S.ratio.maxLaat,lSt:st(r.C,lA,S.ratio.maxLaat)};
+  });
+  return {rows,T,D};
+}
+
+const $=s=>document.querySelector(s);
+const fmt=(x,d=1)=>x===null||x===undefined||isNaN(x)?'–':Number(x).toLocaleString('nl-BE',{minimumFractionDigits:0,maximumFractionDigits:d});
+const pct=(x,d=0)=>x===null||x===undefined||isNaN(x)?'–':(x*100).toLocaleString('nl-BE',{maximumFractionDigits:d})+'%';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KL=['O','A','B','C','Cd','D'];
+const DISC=['Verpleegkunde','Zorgkunde','Reactivering','Palliatief'];
+const ICON={
+ bed:'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/>',
+ users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5a3 3 0 0 1 0 6M18 14c2 .6 3 2.7 3 5"/>',
+ gauge:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>',
+ heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+ team:'<circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/>',
+ scale:'<path d="M12 4v16M6 20h12M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0L5 8zM19 8l-2.5 6a3 3 0 0 0 5 0L19 8z"/>',
+ home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+ list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+ detail:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+ calc:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+ book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+ moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>'
+};
+const ic=n=>`<svg viewBox="0 0 24 24">${ICON[n]||''}</svg>`;
+
+// ---------- state ----------
+const SAMPLE=()=>({
+ mode:'directie',
+ wzc:{naam:'Voorbeeld WZC',bedden:94,netto:1678.7,dagen:365,vroegeUren:7.5,lateUren:7.5,nachtUren:10,extraNachtposten:0},
+ ratio:{maxVroeg:9,maxLaat:15},
+ centraal:{vpk:null,zk:null,react:null,pall:null,wl:null,keuken:null,directie:null,nacht:null},
+ afd:[
+  {naam:'Afdeling 1',bedden:32,k:[2,6,9,3,6,0]},
+  {naam:'Afdeling 2',bedden:32,k:[1,6,10,4,6,0]},
+  {naam:'Afdeling 3',bedden:30,k:[1,5,9,3,6,0]}].map(a=>Object.assign({vpk:null,zk:null,react:null,pall:null,wl:null,vv:null,vz:null,lv:null,lz:null,nv:null,nz:null,extra:0},a)),
+ normen:[[.25,0,0,0],[1.2,1.05,0,0],[5,5.2,1,.1],[5,6.2,1.5,.1],[5,6.7,1.5,.1],[1.2,5.2,2.6,0]],
+ plan:[[9,18,.68,6,25],[9,18,.68,19,25],[7,10,.79,39,25],[8,13,.83,73,25],[8,13,.76,73,25],[8,13,.76,73,25]]
+});
+let S=SAMPLE();
+const KEY='zp_wzc_cockpit_v1';
+try{const t=localStorage.getItem(KEY);if(t){const o=JSON.parse(t);if(o&&o.wzc&&o.afd)S=Object.assign(SAMPLE(),o)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let page='cockpit',R=null,selAfd=0;
+const recalc=()=>{try{R=calc(S)}catch(e){console.error(e)}};
+
+// ---------- chart helpers ----------
+const tip=document.createElement('div');tip.className='tip';document.body.appendChild(tip);
+document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t){tip.style.display='block';tip.textContent=t.dataset.tip;tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tip.style.top=(e.clientY+14)+'px'}else tip.style.display='none'});
+const COL=['#6B4A33','#A9835F','#D3B798','#E8D7C3','#8C6A4B','#C4A27E'];
+function donut(vals,labels,size=150,centerTop='',centerSub=''){
+  const tot=vals.reduce((a,b)=>a+b,0),r=size/2-14,c=size/2,w=20;
+  if(!tot) return `<svg width="${size}" height="${size}"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#EFE4DA" stroke-width="${w}"/><text x="${c}" y="${c+4}" text-anchor="middle" font-size="12" fill="#7E6C60">geen data</text></svg>`;
+  let a0=-Math.PI/2,out='';
+  vals.forEach((v,i)=>{ if(v<=0)return; const a1=a0+v/tot*2*Math.PI-(vals.filter(x=>x>0).length>1?.03:0);
+    const large=(a1-a0)>Math.PI?1:0,p=(a,rr)=>[c+rr*Math.cos(a),c+rr*Math.sin(a)];
+    const full=v/tot>.999;
+    if(full) out+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${COL[i]}" stroke-width="${w}" data-tip="${labels[i]}: ${v}"/>`;
+    else {const [x0,y0]=p(a0,r),[x1,y1]=p(a1,r);out+=`<path d="M${x0} ${y0}A${r} ${r} 0 ${large} 1 ${x1} ${y1}" fill="none" stroke="${COL[i]}" stroke-width="${w}" stroke-linecap="round" data-tip="${labels[i]}: ${v} (${Math.round(v/tot*100)}%)"/>`}
+    a0+=v/tot*2*Math.PI;});
+  return `<svg width="${size}" height="${size}">${out}<text x="${c}" y="${c+2}" text-anchor="middle" font-size="26" font-weight="700" fill="#2A201A">${centerTop}</text><text x="${c}" y="${c+20}" text-anchor="middle" font-size="11" fill="#7E6C60">${centerSub}</text></svg>`;
+}
+function ringSmall(p,color='#6B4A33'){p=Math.max(0,Math.min(1,p||0));const r=21,c=27,L=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 54 54"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#EFE4DA" stroke-width="7"/><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${L*p} ${L}" transform="rotate(-90 ${c} ${c})"/></svg>`}
+// groepeerde staven: items [{naam,series:[{v,label,color}]}]
+function bars(items,{w=360,rowH=46,unit='',max=null}={}){
+  const mx=max||Math.max(1,...items.flatMap(i=>i.series.map(s=>s.v||0)))*1.12,lw=92,bw=w-lw-52,H=items.length*rowH+8;
+  let o=`<svg viewBox="0 0 ${w} ${H}" width="100%" style="max-width:${w}px">`;
+  items.forEach((it,k)=>{const y=k*rowH+6,n=it.series.length,bh=Math.min(14,(rowH-14)/n);
+    o+=`<text x="0" y="${y+rowH/2-2}" font-size="11.5" font-weight="500" fill="#4A3B31">${esc(it.naam)}</text>`;
+    it.series.forEach((s,j)=>{const yy=y+4+j*(bh+3),ww=s.v===null?0:Math.max(2,s.v/mx*bw);
+      o+=`<rect x="${lw}" y="${yy}" width="${bw}" height="${bh}" rx="${bh/2}" fill="#F3EAE1"/>`;
+      if(s.v!==null)o+=`<rect x="${lw}" y="${yy}" width="${ww}" height="${bh}" rx="${bh/2}" fill="${s.color}" data-tip="${esc(it.naam)} – ${esc(s.label)}: ${fmt(s.v)}${unit}"/>`;
+      o+=`<text x="${lw+bw+8}" y="${yy+bh-2}" font-size="11.5" font-weight="600" fill="${s.v===null?'#A99A8E':'#4A3B31'}">${s.v===null?'?':fmt(s.v)}</text>`;});});
+  return o+'</svg>';
+}
+function radar(vals,labels,size=250){
+  const c=size/2,R0=size/2-44,n=vals.length,pt=(i,f)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[c+R0*f*Math.cos(a),c+R0*f*Math.sin(a)]};
+  let o=`<svg viewBox="0 0 ${size} ${size}" width="100%" style="max-width:${size}px">`;
+  [.25,.5,.75,1].forEach(f=>o+=`<polygon points="${labels.map((_,i)=>pt(i,f).join(',')).join(' ')}" fill="none" stroke="#E7DACD" stroke-width="1"/>`);
+  labels.forEach((l,i)=>{const [x,y]=pt(i,1),[tx,ty]=pt(i,1.2);o+=`<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="#EADFD3"/><text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="11" fill="#6B5A4E">${l}</text>`});
+  const f=vals.map(v=>v===null?0:Math.max(0,Math.min(1,v/1.5)));
+  o+=`<polygon points="${f.map((v,i)=>pt(i,v).join(',')).join(' ')}" fill="rgba(107,74,51,.22)" stroke="#6B4A33" stroke-width="2"/>`;
+  f.forEach((v,i)=>{const [x,y]=pt(i,v);o+=`<circle cx="${x}" cy="${y}" r="4.5" fill="#6B4A33" data-tip="${labels[i]}: ${vals[i]===null?'onbekend':pct(vals[i])+' van basisnorm'}"/>`});
+  return o+`</svg>`;
+}
+const pill=(s)=>{const m={OK:'ok','Op norm':'ok','Op doel':'ok',TEKORT:'bad',Tekort:'bad',Controle:'warn',CONTROLE:'warn',ONBEKEND:'warn',Onbekend:'warn',NVT:''};return `<span class="tag ${m[s]??''}">${esc(s||'–')}</span>`};
+
+
+// ---------- officiële normen: controle bij openen ----------
+let REF={gecontroleerd:'2026-12-22',geldigVanaf:'2021-07-01',live:false,
+ bron:[{t:'Vlaamse Regering, VIA6: gefinancierde personeelsnormen per 30 bewoners (geldig vanaf 1 juli 2021)',u:'https://codex.vlaanderen.be/Zoeken/Document.aspx?DID=1032'}],
+ normen:[[.25,0,0,0],[1.2,1.05,0,0],[5,5.2,1,.1],[5,6.2,1.5,.1],[5,6.7,1.5,.1],[1.2,5.2,2.6,0]]};
+const dagenGeleden=d=>Math.floor((Date.now()-new Date(d+'T12:00:00').getTime())/864e5);
+function normStatus(){
+  const age=dagenGeleden(REF.gecontroleerd);
+  const afw=[];S.normen.forEach((r,i)=>r.forEach((v,d)=>{if(Math.abs(v-REF.normen[i][d])>1e-9)afw.push(`Katz ${KL[i]} ${DISC[d].toLowerCase()}: ${fmt(v,2)} i.p.v. ${fmt(REF.normen[i][d],2)}`)}));
+  const oud=age>90, kind=afw.length||oud?'warn':'ok';
+  const dt=new Date(REF.gecontroleerd+'T12:00:00').toLocaleDateString('nl-BE',{day:'numeric',month:'long',year:'numeric'});
+  let h=`<div class="banner ${kind}" style="font-weight:500"><i></i><div><b>Normen ${afw.length?'wijken af':oud?'moeten opnieuw gecontroleerd worden':'up-to-date'}.</b> Laatst gecontroleerd op ${dt}${REF.live?' (live opgehaald)':''}, geldig vanaf ${new Date(REF.geldigVanaf+'T12:00:00').toLocaleDateString('nl-BE',{month:'long',year:'numeric'})}. ${oud?`Dat is ${age} dagen geleden: controleer de bron.`:''} ${afw.length?`<br>Afwijkend van de officiële norm: ${afw.slice(0,4).join('; ')}${afw.length>4?' …':''}. Herstel via Normen.`:''} <span class="note">${REF.bron.map(b=>`<a href="${b.u}" target="_blank" rel="noopener">bron</a>`).join(' · ')}</span></div></div>`;
+  return h;
+}
+fetch('normen.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.normen&&j.normen.length===6&&j.gecontroleerd){REF=Object.assign(REF,j,{live:true});render()}}).catch(()=>{});
+
+// ---------- pages ----------
+function pCockpit(){
+  const D=R.D,T=R.T,known=D.form.filter(f=>f.aanw!==null).length;
+  const kp=[
+   ['bed','Bedden / bewoners',`${fmt(D.bedden,0)} / ${fmt(D.bewoners,0)}`,'erkend / bezet',null,D.bezetting],
+   ['gauge','Bezetting',pct(D.bezetting),'bewoners t.o.v. bedden',null,D.bezetting],
+   ['heart','Zware zorg',pct(D.zwaar),'aandeel van de bewoners',null,D.zwaar],
+   ['team','Aanwezige VTE',D.aanw===null?'onbekend':fmt(D.aanw),D.aanw===null?'personeel nog niet ingevuld':'zorgpersoneel in dienst',D.aanw===null],
+   ['scale','Basisnorm VTE',fmt(D.basis),'op huidige bewoners'],
+   ['calc','Saldo t.o.v. norm',D.saldo===null?'onbekend':(D.saldo>0?'+':'')+fmt(D.saldo),D.saldo===null?'vul personeel in':D.saldo<0?'tekort':'geen tekort',D.saldo===null,null,D.saldo===null?'':D.saldo<0?'dn':'up']];
+  const kh=kp.map(k=>`<div class="card kpi"><div class="ic">${ic(k[0])}</div><div class="lb">${k[1]}</div><div class="val ${k[4]?'txt':''}">${k[2]}</div><div class="ft ${k[6]||''}">${k[3]}</div>${k[5]!=null&&k[5]!==undefined&&!k[4]?ringSmall(k[5],k[0]==='heart'?'#A9835F':'#6B4A33'):''}</div>`).join('');
+  const lab=['O','A','B','C','Cd','D'];
+  const don=donut(T.K,lab,160,fmt(D.bewoners,0),'bewoners');
+  const leg=`<div class="legend">${lab.map((l,i)=>`<div><i style="background:${COL[i]}"></i>Katz ${l}<span>${T.K[i]}</span></div>`).join('')}</div>`;
+  const form=bars(D.form.map(f=>({naam:f.naam,series:[{v:f.norm,label:'Basisnorm',color:'#D3B798'},{v:f.aanw,label:'Aanwezig',color:'#6B4A33'}]})),{unit:' VTE'});
+  const rad=radar(D.form.map(f=>f.aanw===null||!f.norm?null:f.aanw/f.norm),['Verpleegk.','Zorgk.','Reactiv.','Palliatief']);
+  const shift=bars(D.shift.map(s=>({naam:s.naam,series:[{v:s.nodig,label:'Nodig',color:'#D3B798'},{v:s.aanw,label:'Aanwezig',color:'#6B4A33'}]})),{unit:' posten'});
+  const jaar=bars(D.jaar.map(s=>({naam:s.naam,series:[{v:s.nodig,label:'Nodig (bewoners)',color:'#D3B798'},{v:s.vol,label:'Volzet',color:'#6B4A33'}]})),{unit:' VTE'});
+  const steun=`<table><thead><tr><th>Functie</th><th class="n">Aanwezig</th><th class="n">Nodig</th><th class="n">Volzet</th></tr></thead><tbody>${D.steun.map(s=>`<tr><td>${s.naam}</td><td class="n">${s.aanw===null?'<span class="note">onbekend</span>':fmt(s.aanw)}</td><td class="n">${fmt(s.ind)}</td><td class="n">${fmt(s.vol)}</td></tr>`).join('')}</tbody></table>`;
+  const afd=R.rows.filter(r=>r.B>0).map(r=>{const p=r.B?r.C/r.B:0;return `<tr><td><b>${esc(r.naam||'(naamloos)')}</b></td><td class="n">${r.B}</td><td><div class="pbw"><div class="pb" style="flex:1"><i style="width:${Math.min(100,p*100)}%"></i></div><b>${pct(p)}</b></div></td><td class="n">${pct(r.zware)}</td><td>${pill(r.AG)}</td><td>${pill(r.AH)}</td><td>${pill(r.AF)}</td></tr>`}).join('');
+  return normStatus()+`<div class="banner ${D.statusKind}"><i></i>${D.status}${known<4&&D.status!=='INVOER CONTROLEREN'?` <span style="font-weight:500;opacity:.8">&nbsp;– vul bij Invoer het aanwezige personeel in om de norm te toetsen</span>`:''}</div>
+  <div class="kpis">${kh}</div>
+  <div class="g3">
+   <div class="card"><h3>Zorgzwaarte (Katz)</h3><div class="hint">Verdeling van de bewoners</div><div class="chartrow">${don}${leg}</div></div>
+   <div class="card"><h3>Formatie vs. basisnorm</h3><div class="hint">VTE per discipline<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#D3B798;margin:0 4px 0 8px"></span>norm<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#6B4A33;margin:0 4px 0 8px"></span>aanwezig</div>${form}</div>
+   <div class="card"><h3>Dekking per discipline</h3><div class="hint">Aanwezig t.o.v. basisnorm</div><div style="display:grid;place-items:center">${rad}</div>${known<4?'<div class="empty">Onbekende disciplines tellen als 0 in de grafiek.</div>':''}</div>
+  </div>
+  <div class="g3">
+   <div class="card"><h3>Shiftbezetting</h3><div class="hint">Zorgposten per dienst<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#D3B798;margin:0 4px 0 8px"></span>nodig<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#6B4A33;margin:0 4px 0 8px"></span>aanwezig</div>${shift}</div>
+   <div class="card"><h3>Jaarformatie</h3><div class="hint">VTE<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#D3B798;margin:0 4px 0 8px"></span>nodig<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#6B4A33;margin:0 4px 0 8px"></span>volzet</div>${jaar}</div>
+   <div class="card"><h3>Ondersteunende functies</h3><div class="hint">VTE</div>${steun}</div>
+  </div>
+  <div class="card"><h3>Afdelingen</h3><div class="hint">Bezetting, zorgzwaarte en signalen</div><div class="scroll"><table><thead><tr><th>Afdeling</th><th class="n">Bedden</th><th style="min-width:180px">Bezetting</th><th class="n">Zware zorg</th><th>Basisnorm</th><th>Shiftdoel</th><th>Invoer</th></tr></thead><tbody>${afd||'<tr><td colspan=7 class="note">Nog geen afdelingen met bedden.</td></tr>'}</tbody></table></div></div>`;
+}
+
+const num=(v)=>v===null||v===undefined?'':v;
+function inp(a,f,extra=''){return `<td class="in"><input class="sm" type="number" step="any" inputmode="decimal" data-a="${a}" data-f="${f}" value="${num(S.afd[a][f])}" ${extra}></td>`}
+function inpK(a,i){return `<td class="in"><input class="sm" type="number" step="1" min="0" data-a="${a}" data-f="k${i}" value="${S.afd[a].k[i]}"></td>`}
+function pInvoer(){
+  const W=S.wzc,C=S.centraal;
+  const f=(lab,obj,key,step='any',ph='')=>`<label class="f">${lab}<input type="number" step="${step}" data-o="${obj}" data-key="${key}" placeholder="${ph}" value="${num(({wzc:W,centraal:C,ratio:S.ratio})[obj][key])}"></label>`;
+  const rows=S.afd.map((a,i)=>`<tr data-row="${i}"><td class="in stick"><input class="sm nm" type="text" data-a="${i}" data-f="naam" value="${esc(a.naam)}"></td>${inp(i,'bedden')}${[0,1,2,3,4,5].map(k=>inpK(i,k)).join('')}<td class="n" data-c="C"></td>${['vpk','zk','react','pall','wl','vv','vz','lv','lz','nv','nz'].map(k=>inp(i,k)).join('')}${inp(i,'extra')}<td data-c="AF"></td><td data-c="AG"></td><td data-c="AH"></td><td><button class="x" data-del="${i}" title="Verwijder afdeling">✕</button></td></tr>`).join('');
+  return `<div class="banner" id="bn"></div>
+  <div class="sec">Woonzorgcentrum</div>
+  <div class="card"><div class="form">
+   <label class="f">Naam<input type="text" data-o="wzc" data-key="naam" value="${esc(W.naam)}"></label>
+   ${f('Erkende bedden','wzc','bedden')}${f('Netto uren per VTE per jaar','wzc','netto')}${f('Dagen per jaar','wzc','dagen')}
+   ${f('Uren vroege dienst','wzc','vroegeUren')}${f('Uren late dienst','wzc','lateUren')}${f('Uren nachtdienst','wzc','nachtUren')}
+   ${f('Extra centrale nachtposten','wzc','extraNachtposten')}${f('Max. bewoners per zorgkundige/VPK vroeg','ratio','maxVroeg')}${f('Max. bewoners per zorgkundige/VPK laat','ratio','maxLaat')}
+  </div></div>
+  <div class="sec">Centrale medewerkers (VTE)</div>
+  <div class="card"><div class="hint">Laat leeg wat je niet weet. De cockpit toont dan "onbekend" in plaats van een foute 0.</div><div class="form">
+   ${f('Verpleegkundigen centraal','centraal','vpk',undefined,'onbekend')}${f('Zorgkundigen centraal','centraal','zk',undefined,'onbekend')}${f('Reactivering centraal','centraal','react',undefined,'onbekend')}${f('Palliatief centraal','centraal','pall',undefined,'onbekend')}
+   ${f('Wonen & leven centraal','centraal','wl',undefined,'onbekend')}${f('Keuken / onderhoud','centraal','keuken',undefined,'onbekend')}${f('Directie','centraal','directie',undefined,'onbekend')}${f('Nachtposten centraal','centraal','nacht',undefined,'onbekend')}
+  </div></div>
+  <div class="sec">Afdelingen</div>
+  <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="hint" style="margin:0">Katz-categorieën als aantal bewoners. Personeel in VTE; vroeg/laat/nacht = aantal personen per dienst.</div><button class="btn sm brown" id="addAfd">+ Afdeling</button></div>
+  <div class="scroll"><table style="min-width:1700px"><thead><tr><th class="stick">Afdeling</th><th class="n">Bedden</th>${KL.map(k=>`<th class="n">Katz ${k}</th>`).join('')}<th class="n">Bewoners</th><th class="n">VPK</th><th class="n">ZK</th><th class="n">Reactiv.</th><th class="n">Palliatief</th><th class="n">W&amp;L</th><th class="n">Vroeg VPK</th><th class="n">Vroeg ZK</th><th class="n">Laat VPK</th><th class="n">Laat ZK</th><th class="n">Nacht VPK</th><th class="n">Nacht ZK</th><th class="n">Extra nacht</th><th>Invoer</th><th>Basisnorm</th><th>Shiftdoel</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function updInvoer(){
+  const D=R.D,bn=$('#bn');if(bn){bn.className='banner '+D.statusKind;bn.innerHTML='<i></i>'+D.status}
+  R.rows.forEach((r,i)=>{const tr=document.querySelector(`tr[data-row="${i}"]`);if(!tr)return;
+    tr.querySelector('[data-c=C]').innerHTML=`<b>${r.C}</b>`;
+    tr.querySelector('[data-c=AF]').innerHTML=pill(r.AF);tr.querySelector('[data-c=AG]').innerHTML=pill(r.AG);tr.querySelector('[data-c=AH]').innerHTML=pill(r.AH)});
+}
+function pAfdelingen(){
+  const rows=R.D.ratio.map(r=>`<tr><td><b>${esc(r.naam)}</b></td><td class="n">${r.bew}</td><td class="n">${r.vA===null?'onbekend':fmt(r.vA)}</td><td class="n">${r.vR===null?'–':fmt(r.vR)}</td><td class="n">${r.vMax}</td><td>${pill(r.vSt)}</td><td class="n">${r.lA===null?'onbekend':fmt(r.lA)}</td><td class="n">${r.lR===null?'–':fmt(r.lR)}</td><td class="n">${r.lMax}</td><td>${pill(r.lSt)}</td></tr>`).join('');
+  const sig=R.rows.filter(r=>r.B>0).map(r=>`<tr><td><b>${esc(r.naam)}</b></td><td class="n">${r.B}</td><td class="n">${r.C}</td><td class="n">${pct(r.zware)}</td>${[0,1,2,3].map(d=>`<td class="n">${r.aanw[d]===null?'<span class="note">onbekend</span>':fmt(r.aanw[d])} / ${fmt(r.norm[d])}</td>`).join('')}<td>${pill(r.AG)}</td><td>${pill(r.AH)}</td></tr>`).join('');
+  return `<div class="card"><h3>Signalen per afdeling</h3><div class="hint">Aanwezig / basisnorm in VTE</div><div class="scroll"><table><thead><tr><th>Afdeling</th><th class="n">Bedden</th><th class="n">Bewoners</th><th class="n">Zware zorg</th>${DISC.map(d=>`<th class="n">${d}</th>`).join('')}<th>Basisnorm</th><th>Shiftdoel</th></tr></thead><tbody>${sig||'<tr><td colspan=10 class="note">Geen afdelingen.</td></tr>'}</tbody></table></div></div>
+  <div class="sec">Ratio bewoners per zorgpost</div>
+  <div class="card"><div class="hint">Bewoners ÷ aanwezige zorgpersonen (VPK + ZK) per dienst, getoetst aan het maximum.</div><div class="scroll"><table><thead><tr><th>Afdeling</th><th class="n">Bewoners</th><th class="n">Vroeg aanw.</th><th class="n">Ratio</th><th class="n">Max</th><th>Status</th><th class="n">Laat aanw.</th><th class="n">Ratio</th><th class="n">Max</th><th>Status</th></tr></thead><tbody>${rows||'<tr><td colspan=10 class="note">Geen afdelingen.</td></tr>'}</tbody></table></div></div>`;
+}
+function pDetail(){
+  const act=S.afd.map((a,i)=>({a,i})).filter(x=>(+x.a.bedden||0)>0);
+  if(!act.length)return '<div class="card">Geen afdelingen met bedden.</div>';
+  if(!act.some(x=>x.i===selAfd))selAfd=act[0].i;
+  const r=R.rows[selAfd];
+  const opts=act.map(x=>`<option value="${x.i}" ${x.i===selAfd?'selected':''}>${esc(x.a.naam||'(naamloos)')}</option>`).join('');
+  const dis=DISC.map((n,d)=>`<tr><td>${n}</td><td class="n">${fmt(r.norm[d])}</td><td class="n">${fmt(r.vol[d])}</td><td class="n">${r.aanw[d]===null?'<span class="note">onbekend</span>':fmt(r.aanw[d])}</td><td class="n ${r.aanw[d]===null?'':r.aanw[d]-r.norm[d]<0?'neg':'pos'}">${r.aanw[d]===null?'–':(r.aanw[d]-r.norm[d]>0?'+':'')+fmt(r.aanw[d]-r.norm[d])}</td></tr>`).join('');
+  const sh=[['Vroege dienst',r.a.vv,r.a.vz,r.M,r.N],['Late dienst',r.a.lv,r.a.lz,r.O,r.P]].map(s=>`<tr><td>${s[0]}</td><td class="n">${fmt(s[3])} / ${fmt(s[4])}</td><td class="n">${s[1]===null||s[1]===''?'onbekend':fmt(s[1])} / ${s[2]===null||s[2]===''?'onbekend':fmt(s[2])}</td></tr>`).join('');
+  return `<div class="row" style="margin-bottom:14px"><label class="f" style="min-width:240px">Afdeling<select id="selA">${opts}</select></label><div>${pill(r.AG)} ${pill(r.AH)}</div></div>
+  <div class="g21"><div class="card"><h3>Disciplines</h3><div class="hint">VTE – basisnorm, volzet en aanwezig</div><table><thead><tr><th>Discipline</th><th class="n">Basisnorm</th><th class="n">Volzet</th><th class="n">Aanwezig</th><th class="n">Saldo</th></tr></thead><tbody>${dis}</tbody></table></div>
+  <div class="card"><h3>Zorgzwaarte</h3><div class="hint">${r.C} bewoners van ${r.B} bedden</div><div class="chartrow">${donut(r.K,KL,130,r.C,'bewoners')}<div class="legend">${KL.map((l,i)=>`<div><i style="background:${COL[i]}"></i>Katz ${l}<span>${r.K[i]}</span></div>`).join('')}</div></div></div></div>
+  <div class="card"><h3>Shifts</h3><div class="hint">Doel (VPK / ZK) en aanwezig (VPK / ZK) per dienst</div><table><thead><tr><th>Dienst</th><th class="n">Doel VPK / ZK</th><th class="n">Aanwezig VPK / ZK</th></tr></thead><tbody>${sh}</tbody></table></div>`;
+}
+function pBereken(){
+  const T=R.T;
+  const hd=['Afdeling','Bedden','Bewoners',...DISC.map(d=>'Norm '+d.slice(0,5)+'.'),...DISC.map(d=>'Volzet '+d.slice(0,5)+'.'),'Vroeg VPK','Vroeg ZK','Laat VPK','Laat ZK','VTE VPK dag','VTE ZK dag','Controle','Basisnorm','Shiftdoel'];
+  const body=R.rows.filter(r=>r.B>0||r.C>0).map(r=>`<tr><td><b>${esc(r.naam||'(naamloos)')}</b></td><td class="n">${r.B}</td><td class="n">${r.C}</td>${r.norm.map(x=>`<td class="n">${fmt(x,2)}</td>`).join('')}${r.vol.map(x=>`<td class="n">${fmt(x,2)}</td>`).join('')}<td class="n">${r.M}</td><td class="n">${r.N}</td><td class="n">${r.O}</td><td class="n">${r.P}</td><td class="n">${fmt(r.R,2)}</td><td class="n">${fmt(r.S,2)}</td><td>${pill(r.AF)}</td><td>${pill(r.AG)}</td><td>${pill(r.AH)}</td></tr>`).join('');
+  const foot=`<tr><td>Totaal</td><td class="n">${T.B}</td><td class="n">${T.C}</td>${T.norm.map(x=>`<td class="n">${fmt(x,2)}</td>`).join('')}${T.vol.map(x=>`<td class="n">${fmt(x,2)}</td>`).join('')}<td class="n">${T.M}</td><td class="n">${T.N}</td><td class="n">${T.O}</td><td class="n">${T.P}</td><td class="n">${fmt(T.R,2)}</td><td class="n">${fmt(T.S,2)}</td><td></td><td></td><td></td></tr>`;
+  return `<div class="card"><h3>Berekening per afdeling</h3><div class="hint">Alles in VTE; vroeg en late posten in personen per dienst. Zelfde formules als in het Excel-bestand.</div><div class="scroll"><table style="min-width:1500px"><thead><tr>${hd.map((h,i)=>`<th class="${i&&i<hd.length-3?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div></div>`;
+}
+const NOTES=[
+ 'De basisnorm is de minimumformatie op basis van de Katz-verdeling van de huidige bewoners: aantal bewoners per categorie × norm per categorie ÷ 30.',
+ 'Volzet toont wat nodig is als alle erkende bedden bezet zijn, met dezelfde Katz-verdeling per afdeling (of die van het hele huis als een afdeling leeg is).',
+ 'Shiftdoel gebruikt het aantal bewoners per zorgpost in een vroege en late dienst en het aandeel zorgkundigen. Het jaartotaal rekent met uren per dienst, dagen per jaar en netto uren per VTE.',
+ 'Onbekende gegevens blijven leeg en tellen niet als 0. Een toets op een onbekende waarde geeft "onbekend" en nooit "op norm".'];
+function pNormen(){
+  const ns=normStatus();
+  const n=S.normen.map((r,i)=>`<tr><td><b>Katz ${KL[i]}</b></td>${r.map((v,d)=>`<td class="in"><input class="sm" type="number" step="any" data-n="${i}" data-d="${d}" value="${v}"></td>`).join('')}</tr>`).join('');
+  const p=S.plan.map((r,i)=>`<tr><td><b>Katz ${KL[i]}</b></td>${r.map((v,d)=>`<td class="in"><input class="sm" type="number" step="any" data-p="${i}" data-d="${d}" value="${v}"></td>`).join('')}</tr>`).join('');
+  return ns+`<div class="g2"><div class="card"><h3>Normen per Katz-categorie</h3><div class="hint">VTE per 30 bewoners</div><table><thead><tr><th></th>${DISC.map(d=>`<th class="n">${d}</th>`).join('')}</tr></thead><tbody>${n}</tbody></table></div>
+  <div class="card"><h3>Planningsparameters</h3><div class="hint">Bewoners per post, aandeel zorgkundigen en zorgminuten</div><table><thead><tr><th></th><th class="n">Bew./vroeg</th><th class="n">Bew./laat</th><th class="n">Aandeel ZK</th><th class="n">Direct min.</th><th class="n">Indirect min.</th></tr></thead><tbody>${p}</tbody></table></div></div>
+  <div class="card"><h3>Toelichting</h3><ul class="notes">${NOTES.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row" style="margin-top:12px"><button class="btn ghost sm" id="resetN">Normen terugzetten</button></div></div>`;
+}
+
+// ---------- shell ----------
+const PAGES=[['cockpit','Cockpit','home'],['invoer','Invoer','edit'],['afdelingen','Afdelingen','list'],['detail','Afdeling detail','detail'],['bereken','Berekening','calc'],['normen','Normen','book']];
+const TITLES={cockpit:['Workforce','overview'],invoer:['Gegevens','invoeren'],afdelingen:['Signalen','per afdeling'],detail:['Afdeling','detail'],bereken:['Volledige','berekening'],normen:['Normen','& parameters']};
+function shell(){
+  const pro=S.mode==='professional';
+  if(!pro&&page==='detail')page='cockpit';
+  $('#nav').innerHTML=PAGES.filter(p=>pro||p[0]!=='detail').map(p=>`<button class="nav ${p[0]===page?'on':''}" data-p="${p[0]}">${ic(p[2])}${p[1]}</button>`).join('');
+  const t=TITLES[page];
+  $('#ttl').innerHTML=page==='cockpit'?(pro?'WZC • <em>Staffing</em> &amp; zorgzwaarte':'Directie • <em>Workforce</em> overview'):`${t[0]} <em>${t[1]}</em>`;
+  $('#sub').textContent=S.wzc.naam+' · '+fmt(S.wzc.bedden,0)+' bedden';
+  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
+}
+function render(){
+  recalc();shell();
+  const m={cockpit:pCockpit,invoer:pInvoer,afdelingen:pAfdelingen,detail:pDetail,bereken:pBereken,normen:pNormen}[page];
+  $('#view').innerHTML=m();
+  if(page==='invoer')updInvoer();
+  const sa=$('#selA');if(sa)sa.onchange=()=>{selAfd=+sa.value;render()};
+}
+function go(p){page=p;try{history.replaceState(null,'','#'+p)}catch(e){}render();window.scrollTo({top:0})}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-p].nav');if(t)return go(t.dataset.p);
+  const m=e.target.closest('#mode button');if(m){S.mode=m.dataset.m;save();return render()}
+  if(e.target.id==='addAfd'){S.afd.push({naam:'Afdeling '+(S.afd.length+1),bedden:0,k:[0,0,0,0,0,0],vpk:null,zk:null,react:null,pall:null,wl:null,vv:null,vz:null,lv:null,lz:null,nv:null,nz:null,extra:0});if(S.afd.length>30)S.afd.pop();save();return render()}
+  const d=e.target.closest('[data-del]');if(d){if(S.afd.length>1){S.afd.splice(+d.dataset.del,1);save();render()}return}
+  if(e.target.id==='resetN'){const x=SAMPLE();S.normen=JSON.parse(JSON.stringify(REF.normen));S.plan=x.plan;save();return render()}
+});
+document.addEventListener('input',e=>{
+  const el=e.target;if(!el.matches('input'))return;
+  const val=el.type==='number'?(el.value===''?null:Number(el.value)):el.value;
+  if(el.dataset.a!==undefined){const a=S.afd[+el.dataset.a],f=el.dataset.f;
+    if(f==='naam')a.naam=el.value;
+    else if(f[0]==='k'&&f.length===2)a.k[+f[1]]=val===null?0:val;
+    else if(f==='bedden'||f==='extra')a[f]=val===null?0:val;
+    else a[f]=val;
+  }else if(el.dataset.o){const o=S[el.dataset.o],k=el.dataset.key;
+    if(el.dataset.o==='wzc'){o[k]=k==='naam'?el.value:(val===null?0:val)}else if(el.dataset.o==='ratio')o[k]=val===null?0:val;else o[k]=val;
+  }else if(el.dataset.n!==undefined)S.normen[+el.dataset.n][+el.dataset.d]=val===null?0:val;
+  else if(el.dataset.p!==undefined)S.plan[+el.dataset.p][+el.dataset.d]=Math.max(val===null?0:val,el.dataset.d<2?0.0001:0);
+  else return;
+  save();recalc();
+  if(page==='invoer')updInvoer();
+  $('#sub').textContent=S.wzc.naam+' · '+fmt(S.wzc.bedden,0)+' bedden';
+});
+// data-p conflict: normen inputs use data-p too; nav uses .nav class
+// ---------- export / import ----------
+function modal(title,body,actions){$('#mt').textContent=title;$('#mb').innerHTML=body;$('#ma').innerHTML=actions;$('#modal').classList.add('on')}
+const closeM=()=>$('#modal').classList.remove('on');
+function csv(){const h=['Afdeling','Bedden','O','A','B','C','Cd','D','Bewoners','Norm VPK','Norm ZK','Norm Reactiv','Norm Palliatief','Aanw VPK','Aanw ZK','Aanw Reactiv','Aanw Palliatief','Basisnorm','Shiftdoel'];
+  return [h,...R.rows.filter(r=>r.B>0).map(r=>[r.naam,r.B,...r.K,r.C,...r.norm.map(x=>x.toFixed(2)),...r.aanw.map(x=>x===null?'':x),r.AG,r.AH])].map(l=>l.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n')}
+async function copy(txt,btn){try{await navigator.clipboard.writeText(txt);btn.textContent='Gekopieerd ✓'}catch(e){btn.textContent='Selecteer en kopieer zelf'}}
+$('#bExp').onclick=()=>{const j=JSON.stringify(S,null,1);modal('Gegevens bewaren','<div class="note" style="margin-bottom:8px">Kopieer deze tekst en bewaar ze in een bestand. Via “Gegevens laden” zet je ze later terug.</div><textarea id="ta" readonly>'+esc(j)+'</textarea>','<button class="btn" id="cp">Kopieer</button><button class="btn ghost" id="cl">Sluiten</button>');$('#cp').onclick=e=>copy(j,e.target);$('#cl').onclick=closeM;$('#ta').onclick=e=>e.target.select()};
+$('#bCsv').onclick=()=>{const c=csv();modal('Afdelingen als CSV','<div class="note" style="margin-bottom:8px">Kopieer en plak in Excel (scheidingsteken ;).</div><textarea id="ta" readonly>'+esc(c)+'</textarea>','<button class="btn" id="cp">Kopieer</button><button class="btn ghost" id="cl">Sluiten</button>');$('#cp').onclick=e=>copy(c,e.target);$('#cl').onclick=closeM;$('#ta').onclick=e=>e.target.select()};
+$('#bImp').onclick=()=>{modal('Gegevens laden','<div class="note" style="margin-bottom:8px">Plak hier eerder bewaarde gegevens.</div><textarea id="ta"></textarea><div class="note" id="er" style="color:var(--bad)"></div>','<button class="btn" id="ap">Toepassen</button><button class="btn ghost" id="cl">Annuleren</button>');$('#cl').onclick=closeM;$('#ap').onclick=()=>{try{const o=JSON.parse($('#ta').value);if(!o.wzc||!o.afd||!o.normen||!o.plan)throw 0;S=Object.assign(SAMPLE(),o);save();closeM();render()}catch(e){$('#er').textContent='Dit lijkt geen geldige gegevens.'}}};
+$('#bSample').onclick=()=>{S=Object.assign(SAMPLE(),{mode:S.mode});save();render()};
+$('#bClear').onclick=()=>{const x=SAMPLE();x.mode=S.mode;x.wzc.naam='Mijn WZC';x.wzc.bedden=0;x.afd=[{naam:'Afdeling 1',bedden:0,k:[0,0,0,0,0,0],vpk:null,zk:null,react:null,pall:null,wl:null,vv:null,vz:null,lv:null,lz:null,nv:null,nz:null,extra:0}];S=x;save();go('invoer')};
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+// fix: nav buttons use data-p too; normen inputs are inputs => handled separately above
+const h=(location.hash||'').slice(1);if(PAGES.some(p=>p[0]===h))page=h;
+window.addEventListener('hashchange',()=>{const h=(location.hash||'').slice(1);if(PAGES.some(p=>p[0]===h)&&h!==page){page=h;render()}});
+render();
+</script></body></html>
