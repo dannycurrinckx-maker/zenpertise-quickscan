@@ -679,7 +679,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
     },
     {
       key: "pcOp03",
-      label: "Hoeveel werkuren of afspraken ben je daardoor ongeveer kwijtgeraakt, de afgelopen 30 dagen?",
+      label: "Hoeveel werktijd ben je daardoor ongeveer kwijtgeraakt in de afgelopen 30 dagen? Reken verloren afspraken om naar uren.",
       quick: ["Geen", "Minder dan 2 uur", "2 tot 8 uur", "Meer dan 8 uur", "Weet ik niet"],
     },
     {
@@ -689,17 +689,17 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
     },
     {
       key: "pcPeo01",
-      label: "Als je belangrijkste medewerker (of jijzelf) plots een week zou uitvallen -- kan de praktijk dat opvangen?",
+      label: "Als je belangrijkste medewerker (of jijzelf) plots een week zou uitvallen: kan de praktijk dat opvangen?",
       quick: ["Ja", "Deels", "Nee", "Weet ik niet"],
     },
     {
       key: "pcFin01",
-      label: "Hoeveel geld of prestaties staan er nu ongeveer \u2018vast\u2019 -- wachtend op betaling, correctie of herindiening bij het ziekenfonds/de mutualiteit?",
+      label: "Hoeveel geld of prestaties staan er nu ongeveer \u2018vast\u2019: wachtend op betaling, correctie of herindiening bij het ziekenfonds/de mutualiteit?",
       quick: ["Niets/verwaarloosbaar", "Beperkt bedrag", "Aanzienlijk bedrag", "Weet ik niet"],
     },
     {
       key: "pcOp02",
-      label: "En welke van die zaken kost je vandaag het meeste tijd of mentale ruimte?",
+      label: "Welke van deze zaken kost je vandaag het meeste tijd of mentale ruimte?",
       quick: ["Telefonie", "IT", "Apparatuur", "Voorraad", "Lokalen/linnen", "HR/bezetting", "Claims/mutualiteiten", "Wanbetaling", "Taken/overdracht", "Leveranciers", "Geen van deze -- alles loopt vlot"],
     },
   ];
@@ -920,7 +920,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
    "G",
    "I"
   ],
-  "vraag": "Bekijk je cashflow en openstaande bedragen op een vast moment?",
+  "vraag": "Hoe vaak bekijk je je cashflow en de openstaande bedragen?",
   "type": "keuze",
   "opties": [
    "Wekelijks",
@@ -973,12 +973,12 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
    "S",
    "G"
   ],
-  "vraag": "Hoe wordt tevredenheid uitgedrukt in een cijfer of een terugkerende opmerking?",
+  "vraag": "In welke vorm houd je de tevredenheid van patiënten of cliënten bij?",
   "type": "keuze",
   "opties": [
-   "Cijfer bijgehouden",
-   "Alleen opmerkingen",
-   "Geen idee"
+   "Als cijfer of score, regelmatig bijgehouden",
+   "Alleen als losse opmerkingen",
+   "Niet bijgehouden"
   ],
   "status": [
    "groen",
@@ -999,23 +999,23 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
    "G",
    "I"
   ],
-  "vraag": "Hoeveel klachten of opmerkingen kreeg je de afgelopen 3 maanden, en hoe werd dat opgevolgd?",
+  "vraag": "Hoeveel klachten of opmerkingen van patiënten of cliënten kreeg je de afgelopen 3 maanden? Een schatting volstaat.",
   "type": "keuze",
   "opties": [
    "Geen",
-   "Enkele, afgehandeld",
-   "Enkele, niet systematisch",
-   "Veel"
+   "Een paar",
+   "Veel",
+   "Weet ik niet"
   ],
   "status": [
    "groen",
+   "groen",
    "amber",
-   "amber",
-   "rood"
+   null
   ],
   "verbeteractie": {
    "domein": "pat",
-   "tekst": "Noteer klachten en opmerkingen op één plek en bespreek ze maandelijks. Gebruik Kwaliteit & veiligheid.",
+   "tekst": "Bekijk waarover de klachten gaan en bespreek de top-3 maandelijks met je team. Gebruik Kwaliteit & veiligheid.",
    "dashboardtab": "kw"
   }
  },
@@ -1058,12 +1058,14 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "opties": [
    "Altijd",
    "Soms",
-   "Nee"
+   "Nee",
+   "Weet ik niet"
   ],
   "status": [
    "groen",
    "amber",
-   "rood"
+   "rood",
+   null
   ],
   "verbeteractie": {
    "domein": "kw",
@@ -1091,17 +1093,19 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
    "G",
    "I"
   ],
-  "vraag": "Wordt er na een incident gekeken wat het systeem kan veranderen, en niet alleen wie er fout was?",
+  "vraag": "Wordt er na een incident vooral gekeken wat het systeem kan veranderen, in plaats van wie er fout was?",
   "type": "keuze",
   "opties": [
    "Ja, vast",
    "Soms",
-   "Nee"
+   "Nee",
+   "Weet ik niet"
   ],
   "status": [
    "groen",
    "amber",
-   "rood"
+   "rood",
+   null
   ],
   "verbeteractie": {
    "domein": "kw",
@@ -1117,17 +1121,19 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
    "G",
    "I"
   ],
-  "vraag": "Weet je team waar het een fout kan melden zonder dat het iemand wordt aangerekend?",
+  "vraag": "Weet je team waar het een fout kan melden zonder daarvoor te worden aangesproken?",
   "type": "keuze",
   "opties": [
    "Ja",
    "Deels",
-   "Nee"
+   "Nee",
+   "Weet ik niet"
   ],
   "status": [
    "groen",
    "amber",
-   "rood"
+   "rood",
+   null
   ],
   "verbeteractie": {
    "domein": "kw",
@@ -1143,21 +1149,23 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
    "G",
    "I"
   ],
-  "vraag": "Wie heeft toegang tot dossiers en gegevens, en weet je dat zeker?",
+  "vraag": "Is er een actuele lijst van wie toegang heeft tot de dossiers en gegevens van patiënten of cliënten?",
   "type": "keuze",
   "opties": [
-   "Weet ik zeker",
-   "Ik denk het",
-   "Nee"
+   "Ja, actueel en regelmatig nagekeken",
+   "Ja, maar niet recent nagekeken",
+   "Nee",
+   "Weet ik niet"
   ],
   "status": [
    "groen",
    "amber",
-   "rood"
+   "rood",
+   null
   ],
   "verbeteractie": {
    "domein": "pv",
-   "tekst": "Maak een lijst van wie waartoe toegang heeft en schrap wat niet nodig is. Gebruik Privacy & digitaal.",
+   "tekst": "Maak een lijst van wie toegang heeft tot welke dossiers, schrap wat niet nodig is en laat de lijst jaarlijks nakijken. Gebruik Privacy & digitaal.",
    "dashboardtab": "pv"
   }
  },
@@ -1195,7 +1203,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
    "G",
    "I"
   ],
-  "vraag": "Zijn er afspraken (verwerkersovereenkomst) met leveranciers die gegevens verwerken?",
+  "vraag": "Zijn er schriftelijke afspraken (een verwerkersovereenkomst) met leveranciers die gegevens voor je verwerken, zoals je dossiersoftware?",
   "type": "keuze",
   "opties": [
    "Ja, alle",
@@ -1239,12 +1247,14 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   "opties": [
    "Ja, geschreven",
    "Ja, besproken",
-   "Nee"
+   "Nee",
+   "Er was geen tegenslag"
   ],
   "status": [
    "groen",
    "groen",
-   "rood"
+   "rood",
+   null
   ],
   "verbeteractie": {
    "domein": "lead",
@@ -1260,7 +1270,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
    "G",
    "I"
   ],
-  "vraag": "Op hoeveel avonden per week werk je door na je gewone werktijd?",
+  "vraag": "Op hoeveel avonden per week werk je gemiddeld door na je gewone werktijd?",
   "type": "keuze",
   "opties": [
    "0",
@@ -1306,7 +1316,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
    "G",
    "I"
   ],
-  "vraag": "Welke taak stel je het vaakst uit? (korte tekst, geen namen van personen of patienten)",
+  "vraag": "Welke taak stel je het vaakst uit? (korte tekst, geen namen van personen of patiënten)",
   "type": "tekst",
   "opties": []
  },
@@ -2258,17 +2268,20 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
           status: (v) => v === "95% of meer" ? "green" : v === "90% tot minder dan 95%" ? "amber" : v === "Tussen 80% en 90%" || v === "Minder dan 80%" ? "red" : null },
       };
       list.forEach((q) => { const o = INST[q.key]; if (o) Object.assign(q, o); });
-      const k7 = list.findIndex((q) => q.key === "v2_K7");
-      if (k7 !== -1) list.splice(k7 + 1, 0, Object.assign({}, list[k7], {
-        key: "v2_K7b", v2id: "K7b", noBackend: true,
-        label: "Hoe worden klachten en opmerkingen van bewoners of familie {waar} opgevolgd?",
-        quick: ["Altijd genoteerd, opgevolgd en teruggekoppeld", "Meestal afgehandeld, maar niet altijd genoteerd", "Niet systematisch", "Er waren geen klachten", "Weet ik niet"],
-        status: (v) => v.startsWith("Altijd") ? "green" : v.startsWith("Meestal") ? "amber" : v === "Niet systematisch" ? "red" : null,
-        improve: "Noteer elke klacht op één plek, spreek af wie ze opvolgt en koppel altijd terug naar de bewoner of familie.",
-      }));
       // Plaatsaanduiders in de nieuwe ouderenzorgvragen.
       const waarTxt = env.niveau === "team" ? "in jouw team" : env.niveau === "afdeling" ? "op jouw afdeling" : "in de hele instelling";
       list.forEach((q) => { if (typeof q.label === "string" && q.label.indexOf("{waar}") !== -1) q.label = q.label.replace(/\{waar\}/g, waarTxt); });
+    }
+    {
+      const k7 = list.findIndex((q) => q.key === "v2_K7");
+      const inst = env.code === "I";
+      if (k7 !== -1) list.splice(k7 + 1, 0, Object.assign({}, list[k7], {
+        key: "v2_K7b", v2id: "K7b", noBackend: true,
+        label: inst ? "Hoe worden klachten en opmerkingen van bewoners of familie {waar} opgevolgd?" : "Hoe worden klachten en opmerkingen van patiënten of cliënten opgevolgd?",
+        quick: ["Altijd genoteerd, opgevolgd en teruggekoppeld", "Meestal afgehandeld, maar niet altijd genoteerd", "Niet systematisch", "Er waren geen klachten", "Weet ik niet"],
+        status: (v) => v.startsWith("Altijd") ? "green" : v.startsWith("Meestal") ? "amber" : v === "Niet systematisch" ? "red" : null,
+        improve: inst ? "Noteer elke klacht op één plek, spreek af wie ze opvolgt en koppel altijd terug naar de bewoner of familie." : "Noteer elke klacht op één plek, spreek af wie ze opvolgt en koppel altijd terug naar de patiënt of cliënt.",
+      }));
     }
     // Instelling, niveau afdeling of directie: kernvragen eerst, de rest als optionele verdieping.
     verdiep = { vip: [], erk: [], pers: [], werking: [] };
