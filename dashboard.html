@@ -24,6 +24,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
   .navwrap { max-width:1100px; margin:0 auto; padding:10px 14px 0; }
   .grp { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-bottom:4px; }
   #nav { margin:6px 0 18px; }
+  .ldf label{display:block;margin:8px 0;font-size:13px;color:#345} .ldf input[type=text],.ldf input:not([type]),.ldf input[type=date],.ldf textarea,.ldf select{width:100%;box-sizing:border-box;padding:8px;border:1px solid #cdd7d1;border-radius:8px;font:inherit} .ldf table{width:100%;border-collapse:collapse} .ldf th,.ldf td{padding:6px;border-bottom:1px solid #e3e9e5;text-align:left;font-size:13.5px}
   .grp1 { display:flex; gap:10px; margin-bottom:12px; }
   .grp1 button, .grp1 a.adm { flex:1 1 0; min-width:0; text-align:center; text-decoration:none; background:linear-gradient(#f4f8f5,#d9e2dc); border:1px solid #b9c7be; border-bottom:4px solid #9fb2a6; border-radius:12px; padding:14px 8px 12px; font-size:15px; font-weight:700; color:#234; cursor:pointer; box-shadow:0 3px 6px rgba(0,0,0,.12), inset 0 1px 0 #fff; transition:transform .08s, box-shadow .08s; }
   .grp1 button:hover, .grp1 a.adm:hover { transform:translateY(-1px); }
@@ -414,6 +415,7 @@ const GROUPS = [
  ["Focus",[["pareto","Pareto 80/20"],["eisen","Eisenhower"],["pomo","Pomodoro"],["energie","Energie"],["tijd","Tijdaudit"],["tm","Time management"],["tz","Zorgvloer-methodes"]]],
  ["Verbeteren",[["kaizen","Kaizen / PDCA"],["okr","OKR's"],["swot","SWOT"],["kpi","Meetcijfers"],["fin","Financieel"],["kw","Kwaliteit & veiligheid"],["pv","Privacy & digitaal"]]],
  ["Team",[["team","Team & feedback"],["druk","Druk & gesprekken"],["inst","Bezetting & rooster"]]],
+ ["Leiderschap",[["grow","1-op-1 (GROW)"],["sbi","Feedback (SBI)"],["del","Delegatieladder"],["ctl","Controlecirkel"],["plan","90 dagen"],["wheel","Levenswiel"]]],
  ["Ouderenzorg",[["wzc","WZC Cockpit"]]],
  ["Data",[["data","Data-import"],["rapport","Rapporten"]]],
  ["Mijn gegevens",[["profiel","Profiel"],["scans","Scans"],["methodes","Methodes"]]]
@@ -435,7 +437,7 @@ function blank(){ return {v:2,scans:[],actions:[],paretos:[],kpis:[],reviews:{},
   settings:{rescanDays:56,paretoUnit:"€/maand",oneOnOneDays:28,adminTarget:""},
   today:{},energy:{},rituals:{fys:"",emo:"",men:"",bet:""},audit:{},kaizen:[],okrs:[],
   swot:{s:[],w:[],o:[],t:[]},team:[],feedback:[],
-  fin:{tarief:"",sessies:"",weken:"46",omzet:"",vast:"",variabel:"",kas:"",open:""},frog:{},postponed:[],emap:{},slots:[],delay:[],interr:{},pressure:{type:"",trigger:"",counter:""},prep:[],abcde:[],f25:[],qw:{},ctx:{type:"",sector:"",level:"",aantal:""},kw:{log:[],chk:{}},priv:{chk:{},note:{}},inst:{log:[]},imp:{days:{},maps:{},log:[]}}; }
+  fin:{tarief:"",sessies:"",weken:"46",omzet:"",vast:"",variabel:"",kas:"",open:""},frog:{},postponed:[],emap:{},slots:[],delay:[],interr:{},pressure:{type:"",trigger:"",counter:""},prep:[],abcde:[],f25:[],qw:{},ctx:{type:"",sector:"",level:"",aantal:""},kw:{log:[],chk:{}},priv:{chk:{},note:{}},inst:{log:[]},imp:{days:{},maps:{},log:[]},lead:{grow:[],sbi:[],del:[],ctl:[],snap:[],plan:{start:"",stage:"",items:{shu:[],ha:[],ri:[]}},wheel:{}}}; }
 function load(){ try { let r = localStorage.getItem(KEY) || localStorage.getItem(OLDKEY); if (r) return Object.assign(blank(), JSON.parse(r)); } catch(e){} return mem || blank(); }
 let S = (ZPL.mode()==="full"||ZPL.mode()==="readonly") ? load() : blank();
 let savedTimer;
@@ -660,7 +662,7 @@ document.addEventListener("change", ev=>{ const e=ev.target.closest("[data-chang
 // ---------- weergave ----------
 let tab = "overzicht", auditWeek = isoWeek();
 function modulesOn(){ try{ if(/(^|[?&])modules=1(&|$)/.test(location.search)) localStorage.setItem("zp_modules","1"); if(/(^|[?&])modules=0(&|$)/.test(location.search)) localStorage.removeItem("zp_modules"); return localStorage.getItem("zp_modules")==="1"; }catch(e){ return false; } }
-function hiddenTabs(){ const t=S.ctx.type, h=[]; if(t!=="instelling") h.push("inst","wzc"); else h.push("data","rapport"); if(!modulesOn() && h.indexOf("data")<0) h.push("data","rapport"); if(t==="solo"){ h.push("team","tz"); } return h; }
+function hiddenTabs(){ const t=S.ctx.type, h=[]; if(t!=="instelling") h.push("inst","wzc"); else h.push("data","rapport"); if(!modulesOn() && h.indexOf("data")<0) h.push("data","rapport"); if(t==="solo"){ h.push("team","tz","grow","sbi","del"); } return h; }
 function vWzc(){
   return `<h2>WZC Cockpit</h2><div class="note">Personeelsformatie van je woonzorgcentrum op één scherm: bedden, zorgzwaarte (Katz), basisnorm, shiftbezetting en signalen per afdeling. Je vult alleen aantallen in, <b>geen bewonersgegevens</b>. Alles gebeurt in je browser.</div>
   <div class="card" style="margin-top:12px"><div class="lbl">Zenpertise OS Care</div><div style="margin:6px 0 12px">Cockpit met invoer, afdelingen, berekening en normen, in een Directie- en Professional-weergave.</div><a href="wzc-cockpit.html" style="display:inline-block;text-decoration:none;background:var(--g);color:#fff;border-radius:8px;padding:8px 14px;font-size:13.5px">Open de WZC Cockpit</a></div>`;
@@ -671,7 +673,7 @@ function render(){
   let ag=gl.find(g=>g[1].some(t=>t[0]===tab)); ag=ag?ag[0]:gl[0][0];
   const cur=gl.find(g=>g[0]===ag);
   document.getElementById("nav").innerHTML = `<div class="grp1">${gl.map(g=>`<button data-act="grp" data-g="${g[0]}" class="${g[0]===ag?'on':''}">${g[0]}</button>`).join("")}${modulesOn()?`<a class="adm" href="admin.html" target="_blank" rel="noopener">Admin</a>`:""}</div><div class="grp2">${cur[1].map(t=>`<button data-act="tab" data-t="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join("")}</div>`;
-  const V = {overzicht:vOverzicht,vandaag:vVandaag,acties:vActies,week:vWeek,pareto:vPareto,eisen:vEisen,pomo:vPomo,energie:vEnergie,tijd:vTijd,tm:vTm,tz:vTz,kw:vKw,pv:vPv,inst:vInst,wzc:vWzc,druk:vDruk,kaizen:vKaizen,okr:vOkr,swot:vSwot,kpi:vKpi,fin:vFin,data:vData,rapport:vRapport,team:vTeam,scans:vScans,methodes:vMethodes,profiel:vProfiel};
+  const V = {overzicht:vOverzicht,vandaag:vVandaag,acties:vActies,week:vWeek,pareto:vPareto,eisen:vEisen,pomo:vPomo,energie:vEnergie,tijd:vTijd,tm:vTm,tz:vTz,kw:vKw,pv:vPv,grow:vGrow,sbi:vSbi,del:vDel,ctl:vCtl,plan:vPlan,wheel:vWheel,inst:vInst,wzc:vWzc,druk:vDruk,kaizen:vKaizen,okr:vOkr,swot:vSwot,kpi:vKpi,fin:vFin,data:vData,rapport:vRapport,team:vTeam,scans:vScans,methodes:vMethodes,profiel:vProfiel};
   document.getElementById("view").innerHTML = (!S.ctx.type && tab==="overzicht" ? ctxCard(true) : "") + V[tab]();
   if (tab==="pomo") updTimer();
   ZPL.afterRender();
@@ -1216,6 +1218,12 @@ const METHODS = [
  ["Herstel als afsluiting","Schrijf aan het einde van de dag op wat besloten is en wat bewust wacht.","Add. III","vandaag"],
  ["Vertraging vóór beslissing","Een verplichte pauze tussen voorstel en financiële beslissing.","Add. VIII","tm"],
  ["Weekelijkse cashflowreview","Een vast moment om kas en verplichtingen te bekijken.","Add. VIII","tm"],
+ ["GROW-gesprek","Goal, Reality, Options, Will: een coachend 1-op-1-gesprek.","Academy les 8","grow"],
+ ["SBI-feedback","Situatie, gedrag, impact: feedback met zorg en oprechtheid.","Academy bonusles 4","sbi"],
+ ["Delegatieladder","Vijf niveaus van autonomie per taak en per teamlid.","Academy les 10","del"],
+ ["Controlecirkel","Wat binnen je macht ligt, wat niet, en waar je energie heen gaat.","Academy bonusles 6","ctl"],
+ ["Beginnersplan van 90 dagen","Shu, Ha, Ri in drie blokken van dertig dagen.","Academy les 1","plan"],
+ ["Levenswiel voor leiders","Zes segmenten, score 1 tot 10, op investering.","Academy les 11","wheel"],
  ["Drukpatronen herkennen","Overcontrole, vermijding, overmatige voorbereiding of dwangmatige drukte.","Add. IV","druk"],
  ["Gespreksvoorbereiding","Grens, gewenst resultaat en flexibele zone vooraf benoemen.","Add. V","druk"]
 ];
@@ -1271,6 +1279,12 @@ function demo(){
   S.okrs = [{id:uid(),title:"Een voorspelbare agenda",period:"Q1 2027",krs:[{txt:"No-shows per week",start:4,target:1,cur:2},{txt:"Administratie-uren per week",start:7,target:4,cur:5}]}];
   S.swot = {s:["Trouwe patiëntenkring","Sterk team"],w:["Veel handmatige administratie"],o:["Online afspraken","Samenwerking met huisartsen"],t:["Personeelstekort","Wijzigende regelgeving"]};
   S.team = [{id:uid(),name:"Lien",task:"intake",lvl:"D3",last:addDays(t,-40)},{id:uid(),name:"Tom",task:"administratie",lvl:"D2",last:addDays(t,-10)}];
+  S.lead = {grow:[{id:uid(),date:addDays(t,-6),who:"Lien",g:"Zelfstandig intakes doen",r:"Doet nu de helft, twijfelt bij complexe dossiers",o:"Meelopen, checklist, korte nabespreking",w:"Twee intakes met mij erbij, daarna zelf",fu:addDays(t,8)}],
+    sbi:[{id:uid(),date:addDays(t,-3),who:"Tom",type:"Bijsturend",s:"de overdracht van maandag",b:"de agenda van de volgende dag niet doorgenomen werd",i:"ik de eerste patiënt zonder voorbereiding kreeg",r:"Kunnen we dit voortaan vijf minuten doornemen?",jin:true,gi:true}],
+    del:[{id:uid(),task:"Agendabeheer",who:"Lien",lvl:3},{id:uid(),task:"Bestellingen materiaal",who:"Tom",lvl:4}],
+    ctl:[{id:uid(),t:"Hoe snel ik mijn dossiers afwerk",c:"in"},{id:uid(),t:"Beleid van de verzekeraar",c:"uit"},{id:uid(),t:"Het aantal verwijzingen van huisartsen",c:"deels"}],
+    snap:[],plan:{start:addDays(t,-20),stage:"shu",items:{shu:[{t:"Alle vaste afspraken in kaart brengen",done:true},{t:"Met elk teamlid één gesprek voeren",done:false}],ha:[{t:"Eén proces aanpassen dat niet werkt",done:false}],ri:[]}},
+    wheel:{0:7,1:6,2:4,3:5,4:5,5:3}};
   S.feedback = [{id:uid(),date:addDays(t,-5),who:"Lien",type:"Erkenning",txt:"Rustige intake bij een boze patiënt: de patiënt voelde zich gehoord."}];
   S.ctx={type:"instelling",sector:"Woonzorgcentrum",level:"afdeling",aantal:"14"};
   S.kw.log=[{id:uid(),date:addDays(t,-3),type:"Bijna-fout",what:"Medicatie bijna op verkeerde kamer klaargezet",sys:"Kleur- en kamercontrole op het medicatiekarretje",done:false},{id:uid(),date:addDays(t,-20),type:"Klacht",what:"Familie vond de terugkoppeling traag",sys:"Vast belmoment per week",done:true}];
@@ -1293,6 +1307,128 @@ function demo(){
 }
 
 // ---------- gebeurtenissen ----------
+// ---------- leiderschap (Academy-gereedschap) ----------
+function LD(){ if(!S.lead) S.lead={}; const L=S.lead; ["grow","sbi","del","ctl","snap"].forEach(k=>{ if(!Array.isArray(L[k])) L[k]=[]; }); if(!L.plan||typeof L.plan!=="object") L.plan={start:"",stage:"",items:{}}; if(!L.plan.items) L.plan.items={}; ["shu","ha","ri"].forEach(b=>{ if(!Array.isArray(L.plan.items[b])) L.plan.items[b]=[]; }); if(!L.wheel||typeof L.wheel!=="object") L.wheel={}; return L; }
+const LD_PRIV='<div class="note">Noteer geen patiënt- of bewonersgegevens. Gebruik voornamen of initialen van teamleden.</div>';
+function ldDays(a,b){ return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000); }
+function ldPeople(){ return `<datalist id="ldppl">${S.team.map(m=>`<option value="${esc(m.name)}"></option>`).join("")}</datalist>`; }
+function ldTa(name,label,ph,rows){ return `<label>${label}<textarea name="${name}" rows="${rows||2}" placeholder="${esc(ph||"")}"></textarea></label>`; }
+function ldAction(title,due){ S.actions.push({id:uid(),title:title,persp:"lead",owner:"",due:due||"",horizon:"30",important:true,urgent:false,est:1,pomos:0,status:"open"}); }
+
+// 1. GROW
+function vGrow(){ const L=LD(); const list=L.grow.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  return `<h2>1-op-1 gesprek (GROW)</h2><div class="note">Academy, les 8: coachen in plaats van bevelen. Je opent niet met "wat is het probleem", maar met "wat wil je hier bereiken". Vier stappen: <b>G</b>oal (doel), <b>R</b>eality (waar sta je nu), <b>O</b>ptions (wat kan je doen) en <b>W</b>ill (wat ga je doen en wanneer). Bereid het gesprek voor en noteer achteraf de afspraak.</div>${LD_PRIV}${ldPeople()}
+  <form data-form="ldgrow" class="card ldf"><div class="lbl">Nieuw gesprek</div>
+  <label>Met wie<input name="who" list="ldppl" required></label>
+  ${ldTa("g","Goal: wat wil de ander bereiken?","Wat wil je hier bereiken? Hoe ziet goed eruit?")}
+  ${ldTa("r","Reality: waar staat de ander nu?","Waar sta je nu? Wat heb je al geprobeerd?")}
+  ${ldTa("o","Options: welke mogelijkheden zijn er?","Wat zou je kunnen doen? Wat nog meer?")}
+  ${ldTa("w","Will: wat spreken jullie af?","Wat ga je doen, en wanneer?")}
+  <label>Opvolgmoment<input type="date" name="fu"></label>
+  <button class="btn">Gesprek bewaren</button></form>
+  ${list.length?list.map(x=>`<div class="card ldf"><b>${esc(x.who)}</b> <span class="tag">${fmtDate(x.date)}</span>${x.fu?` <span class="tag">Opvolging ${fmtDate(x.fu)}</span>`:""}
+    ${[["Goal",x.g],["Reality",x.r],["Options",x.o],["Will",x.w]].filter(z=>z[1]).map(z=>`<div><b>${z[0]}:</b> ${esc(z[1])}</div>`).join("")}
+    <div style="margin-top:6px">${x.w?`<button class="btn ghost sm" data-act="ldGrowAct" data-id="${x.id}">Maak er een actie van</button> `:""}<button class="link" data-act="ldGrowDel" data-id="${x.id}">verwijderen</button></div></div>`).join(""):`<p class="sub">Nog geen gesprekken genoteerd.</p>`}`;
+}
+// 2. SBI
+function vSbi(){ const L=LD();
+  const txt=x=>`In de situatie "${x.s}" zag ik dat ${x.b}. Het effect daarvan was ${x.i}.${x.r?" "+x.r:""}`;
+  return `<h2>Feedback (SBI)</h2><div class="note">Academy, bonusles 4 (Radical Candor): zorg (jin) en oprechtheid (gi) in één gesprek. Het SBI-model: <b>S</b>ituatie (waar en wanneer), <b>B</b>ehavior, dus gedrag (wat zag je, zonder oordeel) en <b>I</b>mpact (wat deed het met jou, het team of de patiënt). Zorg zonder oprechtheid is valse harmonie, oprechtheid zonder zorg is agressie.</div>${LD_PRIV}${ldPeople()}
+  <form data-form="ldsbi" class="card ldf"><div class="lbl">Nieuwe feedback voorbereiden</div>
+  <label>Aan wie<input name="who" list="ldppl" required></label>
+  <label>Soort<select name="type"><option>Bevestigend</option><option>Bijsturend</option></select></label>
+  ${ldTa("s","Situatie","Bijvoorbeeld: tijdens de overdracht van gisteren")}
+  ${ldTa("b","Gedrag (observeerbaar)","Wat deed of zei de ander precies?")}
+  ${ldTa("i","Impact","Wat was het effect op jou, het team of de patiënt?")}
+  ${ldTa("r","Vraag of afspraak (optioneel)","Wat wil je dat er gebeurt?")}
+  <label><input type="checkbox" name="jin" value="1"> Ik toon dat het me om de ander gaat (jin)</label>
+  <label><input type="checkbox" name="gi" value="1"> Ik zeg wat ik echt denk (gi)</label>
+  <button class="btn">Bewaren</button></form>
+  ${L.sbi.length?L.sbi.slice().reverse().map(x=>{ const v=x.jin&&x.gi?"Radicaal eerlijk: zorg en oprechtheid":x.jin?"Pas op: valse harmonie, wat zeg je niet?":x.gi?"Pas op: te hard, toon ook zorg":"Nog niet klaar: toets zorg en oprechtheid"; return `<div class="card ldf"><b>${esc(x.who)}</b> <span class="tag">${esc(x.type)}</span> <span class="tag">${fmtDate(x.date)}</span><div style="margin:6px 0">${esc(txt(x))}</div><div class="tag">${v}</div><div style="margin-top:6px"><button class="btn ghost sm" data-act="ldSbiCopy" data-id="${x.id}">Kopieer tekst</button> <button class="link" data-act="ldSbiDel" data-id="${x.id}">verwijderen</button></div></div>`; }).join(""):`<p class="sub">Nog geen feedback voorbereid.</p>`}`;
+}
+// 3. Delegatieladder
+const LD_DEL=[["Doe wat ik zeg","Je voert exact uit wat is afgesproken."],["Onderzoek en rapporteer","Je zoekt de opties uit en brengt ze aan mij, ik beslis."],["Beveel aan","Je geeft een aanbeveling, ik geef groen licht voor je verdergaat."],["Beslis en informeer vooraf","Je beslist zelf, maar je laat het mij weten voor je uitvoert."],["Volledig zelfstandig","Je beslist en voert uit. Je informeert me achteraf, of niet eens."]];
+function vDel(){ const L=LD();
+  return `<h2>Delegatieladder</h2><div class="note">Academy, les 10: vijf niveaus van autonomie die je per taak en per teamlid expliciet afspreekt. Begin laag bij een nieuwe taak of persoon en schuif op naarmate het vertrouwen groeit.</div>${LD_PRIV}${ldPeople()}
+  <div class="card ldf"><div class="lbl">De vijf niveaus</div>${LD_DEL.map((z,i)=>`<div><b>${i+1}. ${z[0]}.</b> ${z[1]}</div>`).join("")}</div>
+  <form data-form="lddel" class="card ldf"><div class="lbl">Taak toewijzen</div>
+  <label>Taak<input name="task" required placeholder="Bijvoorbeeld: planning van de agenda"></label>
+  <label>Aan wie<input name="who" list="ldppl" required></label>
+  <label>Niveau<select name="lvl">${LD_DEL.map((z,i)=>`<option value="${i+1}">${i+1}. ${z[0]}</option>`).join("")}</select></label>
+  <button class="btn">Toevoegen</button></form>
+  ${L.del.length?`<div class="card ldf"><table><thead><tr><th>Taak</th><th>Wie</th><th>Niveau</th><th></th></tr></thead><tbody>${L.del.map(x=>`<tr><td>${esc(x.task)}</td><td>${esc(x.who)}</td><td><b>${x.lvl}</b> ${esc(LD_DEL[x.lvl-1][0])}</td><td><button class="btn ghost sm" data-act="ldDelLvl" data-id="${x.id}" data-d="-1">▼</button> <button class="btn ghost sm" data-act="ldDelLvl" data-id="${x.id}" data-d="1">▲</button> <button class="link" data-act="ldDelDel" data-id="${x.id}">✕</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="sub">Nog geen taken verdeeld.</p>`}`;
+}
+// 4. Controlecirkel
+const LD_CTL=[["in","Binnen mijn macht","Mijn eigen oordelen, keuzes, inspanning en reacties."],["deels","Kan ik beïnvloeden","Ik kan invloed uitoefenen, maar niet beslissen."],["uit","Buiten mijn macht","Meningen van anderen, uitkomsten en wat anderen doen."]];
+function vCtl(){ const L=LD();
+  return `<h2>Controlecirkel</h2><div class="note">Academy, bonusles 6 (stoïcisme naast budo): richt je energie op wat binnen je macht ligt en laat de rest los. Zet wat je bezighoudt in de juiste kolom. Bij wat binnen je macht ligt kan je meteen een actie maken.</div>${LD_PRIV}
+  <form data-form="ldctl" class="row ldf"><label style="flex:1">Wat houdt je bezig?<input name="t" required style="width:100%"></label><label>Kolom<select name="c">${LD_CTL.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("")}</select></label><button class="btn">Toevoegen</button></form>
+  <div class="cols3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${LD_CTL.map(c=>`<div class="card ldf"><h4>${c[1]}</h4><div class="sub">${c[2]}</div>${L.ctl.filter(x=>x.c===c[0]).map(x=>`<div class="item">${esc(x.t)}<div>${c[0]!=="uit"?`<button class="link" data-act="ldCtlAct" data-id="${x.id}">maak actie</button> `:""}<button class="link" data-act="ldCtlMove" data-id="${x.id}">verplaats</button> <button class="link" data-act="ldCtlDel" data-id="${x.id}">✕</button></div></div>`).join("")||`<div class="sub">Leeg</div>`}</div>`).join("")}</div>`;
+}
+// 5. 90 dagen
+const LD_BLK=[["shu","Dag 1 tot 30: Shu",'Observeer meer dan je verandert. Leer de processen, de mensen en de ongeschreven regels zonder ze meteen te herschrijven.'],["ha","Dag 31 tot 60: Ha","Pas gericht aan wat niet werkt, met eigen inzicht en op basis van wat je gezien hebt."],["ri","Dag 61 tot 90: Ri","Maak het jouw eigen vorm. Verankeer wat blijft werken en laat los wat niet meer past."]];
+function vPlan(){ const L=LD(), P=L.plan; const day=P.start?ldDays(P.start,today())+1:0; const cur=day<1?"":day<=30?"shu":day<=60?"ha":"ri";
+  return `<h2>Beginnersplan van 90 dagen</h2><div class="note">Academy, les 1: een zwarte band is een startpunt. Voor elke nieuwe rol of verantwoordelijkheid verdeel je 90 dagen in drie blokken van 30: Shu (volgen en leren), Ha (aanpassen met eigen inzicht) en Ri (jouw eigen vorm).</div>${LD_PRIV}
+  <div class="card ldf"><label>Startdatum<input type="date" data-change="ldplanStart" value="${esc(P.start)}"></label>
+  <label>Waar sta je nu in je rol?<select data-change="ldplanStage"><option value="">Kies…</option><option value="shu"${P.stage==="shu"?" selected":""}>Shu: ik volg en leer</option><option value="ha"${P.stage==="ha"?" selected":""}>Ha: ik pas aan</option><option value="ri"${P.stage==="ri"?" selected":""}>Ri: ik maak het eigen</option></select></label>
+  ${P.start?`<div class="note">${day<1?"Het plan start over "+(1-day)+" dagen.":day>90?"De 90 dagen zijn voorbij. Dag "+day+".":"Dag "+day+" van 90."}</div>`:""}</div>
+  ${LD_BLK.map(b=>`<div class="card ldf"${cur===b[0]?' style="border:2px solid var(--g)"':""}><h4>${b[1]}${cur===b[0]?" (nu)":""}</h4><div class="sub">${b[2]}</div>
+  ${P.items[b[0]].map((x,i)=>`<div class="item"><label><input type="checkbox" data-change="ldplanTick" data-b="${b[0]}" data-i="${i}"${x.done?" checked":""}> ${esc(x.t)}</label> <button class="link" data-act="ldPlanDel" data-b="${b[0]}" data-i="${i}">✕</button></div>`).join("")}
+  <form data-form="ldplan" data-b="${b[0]}" style="display:flex;gap:6px;margin-top:6px"><input type="text" name="t" required style="flex:1" placeholder="Wat wil je in dit blok doen of leren?"><button class="btn ghost sm">+</button></form></div>`).join("")}`;
+}
+// 6. Levenswiel
+const LD_WHEEL=[["Team","Impact op je directe team"],["Organisatie","Impact op de bredere organisatie of praktijk"],["Groei","Je eigen persoonlijke groei"],["Relaties","Relaties buiten het werk"],["Gezondheid","Fysieke en mentale gezondheid"],["Bijdrage","Bijdrage aan iets groters (sector, gemeenschap, volgende generatie)"]];
+function ldRadar(v){ const cx=150,cy=150,R=100,n=6,pt=(i,r)=>{ const a=-Math.PI/2+i*2*Math.PI/n; return [cx+r*Math.cos(a),cy+r*Math.sin(a)]; }; let g="";
+  [2,4,6,8,10].forEach(l=>{ g+=`<polygon points="${[0,1,2,3,4,5].map(i=>pt(i,R*l/10).map(z=>z.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#cfd8d2"/>`; });
+  for(let i=0;i<n;i++){ const p=pt(i,R), q=pt(i,R+20); g+=`<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="#cfd8d2"/><text x="${q[0].toFixed(1)}" y="${(q[1]+4).toFixed(1)}" text-anchor="middle" font-size="11" fill="#345">${LD_WHEEL[i][0]}</text>`; }
+  g+=`<polygon points="${v.map((x,i)=>pt(i,R*x/10).map(z=>z.toFixed(1)).join(",")).join(" ")}" fill="rgba(60,110,85,.35)" stroke="#2f5a47" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 300 300" style="max-width:320px;width:100%">${g}</svg>`; }
+function vWheel(){ const L=LD(); const v=LD_WHEEL.map((z,i)=>+L.wheel[i]||0); const any=v.some(x=>x>0);
+  let low=-1; if(any){ low=0; v.forEach((x,i)=>{ if(x<v[low]) low=i; }); }
+  return `<h2>Levenswiel (leiderschap)</h2><div class="note">Academy, les 11 en epiloog: geef elk segment een score van 1 tot 10, op basis van hoe volledig je er nu in investeert, niet alleen hoe goed je presteert. Een scherp onevenwicht is normaal. Het gaat om het zien ervan.</div>${LD_PRIV}
+  <div class="card ldf" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center"><div style="flex:1;min-width:260px">${LD_WHEEL.map((z,i)=>`<label>${z[1]}: <b>${v[i]||"-"}</b><input type="range" min="1" max="10" value="${v[i]||5}" data-change="ldwheel" data-k="${i}" style="width:100%"></label>`).join("")}</div><div>${ldRadar(v)}</div></div>
+  ${any?`<div class="note">Laagste segment: <b>${LD_WHEEL[low][1]}</b> (${v[low]}). Wat is één kleine stap?</div><button class="btn ghost sm" data-act="ldWheelAct" data-k="${low}">Maak er een actie van</button> `:""}<button class="btn" data-act="ldWheelSave">Bewaar deze meting</button>
+  ${L.snap.length?`<div class="card ldf"><div class="lbl">Eerdere metingen</div>${L.snap.slice().reverse().map(s=>`<div class="item">${fmtDate(s.date)}: ${s.v.join(" · ")} <button class="link" data-act="ldSnapDel" data-id="${s.id}">✕</button></div>`).join("")}<div class="sub">Volgorde: ${LD_WHEEL.map(z=>z[0]).join(", ")}.</div></div>`:""}`;
+}
+document.addEventListener("click", ev=>{
+  const b=ev.target.closest("[data-act]"); if(!b||!/^ld/.test(b.dataset.act)) return; const L=LD(), id=b.dataset.id;
+  switch(b.dataset.act){
+    case "ldGrowAct": { const x=L.grow.find(z=>z.id===id); if(x){ ldAction("1-op-1 afspraak met "+x.who+": "+x.w, x.fu||""); save(); tab="acties"; render(); } return; }
+    case "ldGrowDel": L.grow=L.grow.filter(z=>z.id!==id); break;
+    case "ldSbiDel": L.sbi=L.sbi.filter(z=>z.id!==id); break;
+    case "ldSbiCopy": { const x=L.sbi.find(z=>z.id===id); if(x){ const t=`In de situatie "${x.s}" zag ik dat ${x.b}. Het effect daarvan was ${x.i}.${x.r?" "+x.r:""}`; try{ navigator.clipboard.writeText(t); toast("Tekst gekopieerd"); }catch(e){ prompt("Kopieer de tekst:",t); } } return; }
+    case "ldDelLvl": { const x=L.del.find(z=>z.id===id); if(x) x.lvl=Math.max(1,Math.min(5,x.lvl+(+b.dataset.d))); break; }
+    case "ldDelDel": L.del=L.del.filter(z=>z.id!==id); break;
+    case "ldCtlMove": { const x=L.ctl.find(z=>z.id===id); if(x){ const o=["in","deels","uit"]; x.c=o[(o.indexOf(x.c)+1)%3]; } break; }
+    case "ldCtlDel": L.ctl=L.ctl.filter(z=>z.id!==id); break;
+    case "ldCtlAct": { const x=L.ctl.find(z=>z.id===id); if(x){ ldAction("Wat ik zelf kan doen: "+x.t,""); save(); tab="acties"; render(); } return; }
+    case "ldPlanDel": L.plan.items[b.dataset.b].splice(+b.dataset.i,1); break;
+    case "ldWheelSave": { const v=LD_WHEEL.map((z,i)=>+L.wheel[i]||0); if(v.some(x=>x>0)) L.snap.push({id:uid(),date:today(),v:v}); break; }
+    case "ldWheelAct": { ldAction("Kleine stap voor: "+LD_WHEEL[+b.dataset.k][1],""); save(); tab="acties"; render(); return; }
+    case "ldSnapDel": L.snap=L.snap.filter(z=>z.id!==id); break;
+    default: return;
+  }
+  save(); render();
+});
+document.addEventListener("submit", ev=>{
+  const f=ev.target.closest("[data-form]"); if(!f||!/^ld/.test(f.dataset.form)) return; ev.preventDefault();
+  const d=Object.fromEntries(new FormData(f)), k=f.dataset.form, L=LD();
+  if(k==="ldgrow"){ L.grow.push({id:uid(),date:today(),who:d.who,g:d.g||"",r:d.r||"",o:d.o||"",w:d.w||"",fu:d.fu||""}); const m=S.team.find(z=>z.name.toLowerCase()===String(d.who).trim().toLowerCase()); if(m) m.last=today(); }
+  if(k==="ldsbi") L.sbi.push({id:uid(),date:today(),who:d.who,type:d.type,s:d.s||"",b:d.b||"",i:d.i||"",r:d.r||"",jin:!!d.jin,gi:!!d.gi});
+  if(k==="lddel") L.del.push({id:uid(),task:d.task,who:d.who,lvl:Math.max(1,Math.min(5,+d.lvl||1))});
+  if(k==="ldctl") L.ctl.push({id:uid(),t:d.t,c:d.c});
+  if(k==="ldplan") L.plan.items[f.dataset.b].push({t:d.t,done:false});
+  save(); render();
+});
+document.addEventListener("change", ev=>{
+  const e=ev.target.closest("[data-change]"); if(!e||!/^ld/.test(e.dataset.change)) return; const c=e.dataset.change, L=LD();
+  if(c==="ldplanStart") L.plan.start=e.value;
+  if(c==="ldplanStage") L.plan.stage=e.value;
+  if(c==="ldplanTick"){ const it=L.plan.items[e.dataset.b][+e.dataset.i]; if(it) it.done=e.checked; }
+  if(c==="ldwheel") L.wheel[+e.dataset.k]=+e.value;
+  save(); render();
+});
+
 function vcol(){}
 document.addEventListener("click", ev=>{
   const b = ev.target.closest("[data-act]"); if (!b) return;
