@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<script id="zp-lock">(function(){var H="3ff298598ae37e11f1e993964f3f2783eb2e24c9c8b7c5fb94d35883e557dd48",K="zp_toegang_v1";try{if(sessionStorage.getItem(K)===H)return;}catch(e){}
+var d=document.documentElement;d.className+=" zp-locked";
+var st=document.createElement("style");st.textContent="html.zp-locked body>*:not(#zpLockUi){display:none!important}#zpLockUi{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;max-width:380px;margin:12vh auto;padding:26px;background:#fff;border:1px solid #dbe4e1;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.06);color:#1f2d29}#zpLockUi h1{font-size:19px;margin:0 0 8px;color:#234f42}#zpLockUi p{font-size:14px;line-height:1.5;margin:0 0 14px}#zpLockUi input{width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid #dbe4e1;border-radius:8px;margin-bottom:10px;letter-spacing:2px;text-transform:uppercase}#zpLockUi button{width:100%;padding:10px;font-size:15px;background:#2f6f5e;color:#fff;border:0;border-radius:8px;cursor:pointer}#zpLockErr{color:#b3261e;font-size:13px;min-height:18px;margin-top:8px}";
+document.head.appendChild(st);
+function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
+function build(){var u=document.createElement("div");u.id="zpLockUi";u.innerHTML='<h1>Toegang tijdelijk beperkt</h1><p>Deze toepassing is tijdelijk enkel toegankelijk met een toegangscode. Geen code? Mail naar info@danyuzen.com.</p><input id="zpLockIn" type="text" autocomplete="off" placeholder="Toegangscode"><button id="zpLockBtn" type="button">Verder</button><div id="zpLockErr"></div>';document.body.appendChild(u);
+function go(){var v=document.getElementById("zpLockIn").value.trim().toUpperCase();sha(v).then(function(x){if(x===H){try{sessionStorage.setItem(K,H)}catch(e){}d.className=d.className.replace(" zp-locked","");u.remove();}else{document.getElementById("zpLockErr").textContent="Onjuiste code.";}})}
+document.getElementById("zpLockBtn").onclick=go;document.getElementById("zpLockIn").onkeydown=function(e){if(e.key==="Enter")go()};}
+if(document.body)build();else document.addEventListener("DOMContentLoaded",build);})();</script>
+<meta charset="utf-8">
+<title>Zenpertise OS Practice – Praktijkcockpit</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<style>
+
+:root{--bg:#EDE3DA;--panel:#F7F1EC;--card:#FDFAF7;--line:#EBE0D6;--ink:#2A201A;--mute:#7E6C60;--brown:#6B4A33;--brown2:#A9835F;--brown3:#D3B798;--brown4:#EBDDCC;--ok:#2E7D4F;--okbg:#E3F1E7;--bad:#B3452E;--badbg:#F7E0D9;--warn:#A9731A;--warnbg:#F8ECD3;--sh:0 1px 2px rgba(90,60,40,.05),0 8px 24px rgba(90,60,40,.08);--serif:Georgia,"Times New Roman",serif;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 600px at 80% -10%,#F7EEE6,transparent),var(--bg);font-size:14px;line-height:1.45}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+.stabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.stab{border:0;background:#EADFD5;border-radius:10px;padding:7px 13px;font:inherit;font-weight:600;font-size:12.5px;color:#6B5A4E;cursor:pointer}
+.stab.on{background:var(--brown);color:#fff}
+.kpis.x3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.xk{cursor:pointer}.xk:hover{border-color:var(--brown2)}
+.xm{font-size:11.5px;color:var(--mute);margin-top:5px;white-space:normal}
+.disc{margin:22px 0 0;font-size:11.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;max-width:900px}
+.kpi .tag{margin-right:4px}
+@media(max-width:1180px){.kpis.x3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.kpis.x3{grid-template-columns:1fr}}
+@media print{.no-print,.stabs{display:none!important}.disc{display:block}}
+
+
+.app{max-width:1480px;margin:22px auto;background:var(--panel);border:1px solid #E4D7CC;border-radius:30px;box-shadow:0 30px 60px -20px rgba(90,60,40,.25),0 2px 6px rgba(90,60,40,.08);display:grid;grid-template-columns:248px minmax(0,1fr);overflow:hidden;min-height:calc(100vh - 44px)}
+.side{background:linear-gradient(180deg,#F4ECE5,#F1E8E0);border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:6px}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 10px 18px;font-weight:700;font-size:18px;letter-spacing:.2px}
+.logo svg{width:26px;height:26px}
+.logo small{display:block;font-weight:500;font-size:11px;color:var(--mute);letter-spacing:.3px}
+.nav{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:12px;border:0;background:none;color:#4A3B31;font:inherit;font-weight:500;cursor:pointer;text-align:left;width:100%;transition:background .15s}
+.nav:hover{background:#EADFD5}
+.nav.on{background:#E8DBCE;font-weight:600;color:var(--ink);box-shadow:inset 0 0 0 1px #E0D0C0}
+.nav svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sidecard{margin-top:auto;background:#EDE1D6;border-radius:16px;padding:16px;font-size:12.5px;color:#5A483C}
+.sidecard b{display:block;font-size:14px;color:var(--ink);margin:6px 0 4px}
+.sidecard .ico{width:30px;height:30px;stroke:var(--brown2);fill:none;stroke-width:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:11px;background:#241B16;color:#fff;font:inherit;font-weight:600;font-size:12.5px;padding:9px 14px;cursor:pointer;transition:transform .12s,background .15s}
+.btn:hover{background:#3A2B22}.btn:active{transform:scale(.98)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.ghost:hover{background:#FAF3EC}
+.btn.brown{background:var(--brown)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.sidecard .btn{width:100%;margin-top:8px}
+main{padding:26px 30px 34px;min-width:0}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.3px}
+h1 em{font-family:var(--serif);font-style:italic;font-weight:700;color:var(--brown);letter-spacing:0}
+.sub{color:var(--mute);margin-top:3px}
+.seg{display:inline-flex;background:#EADFD5;border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:none;font:inherit;font-weight:600;font-size:12.5px;color:#6B5A4E;padding:7px 14px;border-radius:9px;cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(90,60,40,.15)}
+.banner{display:flex;align-items:center;gap:10px;border-radius:14px;padding:11px 16px;font-weight:600;margin-bottom:16px}
+.banner i{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+.banner.ok{background:var(--okbg);color:var(--ok)}.banner.warn{background:var(--warnbg);color:var(--warn)}.banner.bad{background:var(--badbg);color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:18px 20px;min-width:0}
+.card h3{margin:0 0 2px;font-size:15px;font-weight:700}
+.card .hint{color:var(--mute);font-size:12px;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kpi{position:relative;padding:16px 16px 14px}
+.kpi .ic{width:36px;height:36px;border-radius:50%;background:var(--brown4);display:grid;place-items:center;margin-bottom:10px}
+.kpi .ic svg{width:18px;height:18px;stroke:var(--brown);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kpi .lb{font-size:11.5px;font-weight:600;color:var(--mute);letter-spacing:.2px}
+.kpi .val{font-size:27px;font-weight:700;letter-spacing:-.5px;margin:2px 0 2px;line-height:1.15}
+.kpi .val.txt{font-size:21px;color:var(--mute)}
+.kpi .ft{font-size:12px;color:var(--mute)}
+.kpi .ft.up{color:var(--ok);font-weight:600}.kpi .ft.dn{color:var(--bad);font-weight:600}
+.kpi .ring{position:absolute;right:14px;top:14px;width:42px;height:42px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.g21{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.legend{display:flex;flex-direction:column;gap:7px;font-size:12.5px}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend i{width:9px;height:9px;border-radius:50%;flex:none}
+.legend span{margin-left:auto;font-weight:600}
+.chartrow{display:flex;align-items:center;gap:14px}
+.chartrow svg{flex:none}
+svg text{font-family:Inter,system-ui,sans-serif}
+.empty{color:var(--mute);font-size:12.5px;background:#F6EEE7;border-radius:12px;padding:10px 12px;margin-top:8px}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;font-weight:600;color:var(--mute);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;letter-spacing:.2px}
+td{padding:9px 10px;border-bottom:1px solid #F1E8DF;font-size:13px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.neg{color:var(--bad);font-weight:600}td.pos{color:var(--ok);font-weight:600}
+tfoot td{font-weight:700;border-top:1px solid var(--line);background:#FAF4EE}
+.scroll{overflow-x:auto;margin:0 -6px;padding:0 6px}
+.tag{display:inline-block;border-radius:20px;padding:3px 10px;font-size:11.5px;font-weight:600;background:#EFE6DE;color:#6E5C50}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.warn{background:var(--warnbg);color:var(--warn)}
+.pb{height:7px;background:#EFE4DA;border-radius:6px;overflow:hidden;min-width:70px}
+.pb i{display:block;height:100%;border-radius:6px;background:var(--brown)}
+.pbw{display:flex;align-items:center;gap:8px}.pbw b{font-weight:600;font-size:12.5px;min-width:34px;text-align:right}
+.sec{font-family:var(--serif);font-style:italic;font-size:21px;color:var(--brown);margin:22px 0 10px;font-weight:700}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:600;color:var(--mute)}
+input[type=text],input[type=number],select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #E1D3C6;border-radius:10px;padding:8px 10px;width:100%;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--brown2);box-shadow:0 0 0 3px rgba(169,131,95,.2)}
+input.sm{padding:6px 7px;border-radius:8px;font-size:12.5px;text-align:right;min-width:58px}
+input.nm{text-align:left;min-width:120px}
+td.in{padding:5px 4px}
+td.stick,th.stick{position:sticky;left:0;background:var(--card);z-index:1}
+.grp td{background:#F6EEE7;font-weight:700;font-size:11px;color:var(--mute);letter-spacing:.4px;padding:6px 10px}
+.x{border:0;background:none;color:#B09A8A;cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px}.x:hover{background:var(--badbg);color:var(--bad)}
+.note{font-size:12px;color:var(--mute)}
+ul.notes{margin:6px 0 0;padding-left:18px;color:#5E4D42;font-size:13px}ul.notes li{margin:5px 0}
+a{color:var(--brown)}
+.modal{position:fixed;inset:0;background:rgba(40,28,20,.45);display:none;place-items:center;z-index:50;padding:20px}
+.modal.on{display:grid}
+.modal .box{background:var(--card);border-radius:20px;width:min(720px,100%);padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.modal textarea{height:260px;font-family:ui-monospace,Menlo,monospace;font-size:12px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tip{position:fixed;pointer-events:none;background:#2A201A;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;z-index:60;display:none;max-width:260px}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.app{grid-template-columns:1fr;margin:0;border-radius:0}.side{flex-direction:row;flex-wrap:wrap;padding:12px;border-right:0}.sidecard{display:none}.logo{padding:4px 8px}.g3,.g2,.g21{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:18px 14px}}
+@media print{body{background:#fff}.side,.seg,.btn,.modal{display:none!important}.app{display:block;margin:0;border:0;box-shadow:none}}
+
+</style>
+<style>
+.stabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.stab{border:0;background:#EADFD5;border-radius:10px;padding:7px 13px;font:inherit;font-weight:600;font-size:12.5px;color:#6B5A4E;cursor:pointer}
+.stab.on{background:var(--brown);color:#fff}
+.kpis.x3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.xk{cursor:pointer}.xk:hover{border-color:var(--brown2)}
+.xm{font-size:11.5px;color:var(--mute);margin-top:5px;white-space:normal}
+.disc{margin:22px 0 0;font-size:11.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;max-width:900px}
+.kpi .tag{margin-right:4px}
+.big{font-size:30px;font-weight:700}
+.opt{display:flex;gap:6px;flex-wrap:wrap}
+.opt button{border:1px solid #E1D3C6;background:#fff;border-radius:9px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;color:#6B5A4E;cursor:pointer}
+.opt button.on{background:var(--brown);color:#fff;border-color:var(--brown)}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #F1E8DF}
+.qrow:last-child{border-bottom:0}
+.crit{color:var(--bad);font-size:11px;font-weight:700;margin-left:6px}
+.choose{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:12px 0}
+.choose button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:16px;padding:16px;font:inherit;cursor:pointer}
+.choose button:hover,.choose button.on{border-color:var(--brown2);box-shadow:0 0 0 3px rgba(169,131,95,.2)}
+.choose b{display:block;font-size:15px;margin-bottom:3px}
+.choose span{font-size:12px;color:var(--mute)}
+input[type=range]{padding:0;width:100%}
+@media(max-width:1180px){.kpis.x3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.kpis.x3{grid-template-columns:1fr}}
+@media print{.no-print,.stabs{display:none!important}.disc{display:block}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+ <div class="logo"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#6B4A33"/><path d="M9 21c2-7 6-9 14-9-1 8-5 11-12 11M9 23c2-4 5-7 9-9" fill="none" stroke="#F3E6D8" stroke-width="1.8" stroke-linecap="round"/></svg><div>Zenpertise<small>OS Practice</small></div></div>
+ <nav id="nav" style="display:flex;flex-direction:column;gap:4px"></nav>
+ <a class="btn ghost" href="dashboard.html" style="text-decoration:none;text-align:center;margin-top:10px">← Terug naar het overzicht</a>
+ <div class="sidecard">
+  <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>
+  <b>Jouw gegevens</b>
+  Alles blijft in deze browser. Voer nooit namen of gegevens van patiënten in, enkel totalen. Maak regelmatig een back-up.
+  <button class="btn ghost" id="bExp">Gegevens bewaren</button>
+  <button class="btn ghost" id="bImp">Gegevens laden</button>
+ </div>
+</aside>
+<main>
+ <div class="top"><div><h1 id="ttl"></h1><div class="sub" id="sub"></div></div></div>
+ <div id="view"></div>
+</main>
+</div>
+<div class="modal" id="modal"><div class="box"><h3 id="mt" style="margin:0 0 10px"></h3><div id="mb"></div><div class="row" id="ma" style="margin-top:12px"></div></div></div>
+<script>
+(function(){
+'use strict';
+// ---------- hulpfuncties ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// pn: null = leeg, NaN = ongeldig, anders getal (komma of punt)
+const pn=v=>{if(v===null||v===undefined)return null;const t=String(v).trim().replace(/\s/g,'').replace(',','.');if(t==='')return null;if(!/^-?\d+(\.\d+)?$/.test(t))return NaN;return parseFloat(t)};
+const num=v=>{const n=pn(v);return(n===null||isNaN(n))?null:n};
+const fmt=(n,d=0)=>(n===null||n===undefined||isNaN(n))?'—':Number(n).toLocaleString('nl-BE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d=0)=>(x===null||x===undefined||isNaN(x))?'—':fmt(x*100,d)+'%';
+const eur=x=>(x===null||x===undefined||isNaN(x))?'—':'€ '+fmt(x,0);
+const sum=a=>a.reduce((s,v)=>s+(v||0),0);
+const TODAY=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const MONTH=()=>TODAY().slice(0,7);
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+// ---------- sectoren (dynamiek per klant) ----------
+// Doelen zijn startwaarden die de praktijk zelf aanpast. Het zijn geen officiële normen.
+const SEC={
+ kine:{naam:'Kinesitherapie',pat:'patiënt',pats:'patiënten',ses:'sessie',sess:'sessies',beh:'kinesitherapeut',
+  doel:{bez:85,no:5,kost:70,wacht:7,verz:4,tev:4.5},
+  ex:{lab:'Gemiddeld aantal sessies per afgesloten behandelreeks',unit:'',dir:null,def:'Totaal aantal sessies in afgesloten behandelreeksen gedeeld door het aantal reeksen. Informatief.'},
+  kw:'Worden behandelplannen en evaluaties (bv. met vaste meetinstrumenten) systematisch vastgelegd en besproken met de patiënt?',
+  kw2:'Zijn hygiëne en infectiepreventie (handhygiëne, reiniging van tafels en toestellen) afgesproken en wordt de naleving gecontroleerd?',
+  m2s:'Is er een onderhoudsplanning voor toestellen en infrastructuur (keuring, onderhoud, vervanging)?'},
+ logo:{naam:'Logopedie',pat:'cliënt',pats:'cliënten',ses:'zitting',sess:'zittingen',beh:'logopedist',
+  doel:{bez:85,no:5,kost:65,wacht:14,verz:4,tev:4.5},
+  ex:{lab:'Cliënten op de wachtlijst',unit:'',dir:'dn',def:'Aantal cliënten dat wacht op een eerste afspraak of een vrije plaats. Lager is beter. Stel zelf een doel in.'},
+  kw:'Worden behandelplannen en evaluaties systematisch vastgelegd en besproken met de cliënt of de ouders?',
+  kw2:'Zijn hygiëne en reiniging van materiaal en ruimtes afgesproken en wordt de naleving gecontroleerd?',
+  m2s:'Is er een onderhoudsplanning voor materiaal, toestellen en infrastructuur?'},
+ tandarts:{naam:'Tandheelkunde',pat:'patiënt',pats:'patiënten',ses:'consult',sess:'consulten',beh:'tandarts',
+  doel:{bez:85,no:5,kost:75,wacht:10,verz:4,tev:4.5},
+  ex:{lab:'Recall-opkomst (% uitgenodigde patiënten dat kwam)',unit:'%',dir:'up',def:'Aandeel van de uitgenodigde recallpatiënten dat daadwerkelijk een afspraak maakte of kwam. Hoger is beter. Stel zelf een doel in.'},
+  kw:'Worden behandelplannen, toestemmingen en nazorg systematisch vastgelegd en besproken met de patiënt?',
+  kw2:'Zijn sterilisatie- en hygiëneprocedures beschreven, en worden ze periodiek gecontroleerd?',
+  m2s:'Is er een onderhoudsplanning voor toestellen en installaties (stoelen, sterilisatie, röntgen, compressor)?'},
+ huisarts:{naam:'Huisartsenpraktijk',pat:'patiënt',pats:'patiënten',ses:'consult',sess:'consulten',beh:'huisarts',
+  doel:{bez:90,no:5,kost:70,wacht:3,verz:4,tev:4.5},
+  ex:{lab:'Aandeel spoedconsulten (% van alle consulten)',unit:'%',dir:null,def:'Spoed of onvoorziene consulten als aandeel van alle consulten. Informatief.'},
+  kw:'Is de opvolging van onderzoeksresultaten, spoedgevallen en terugbelafspraken vast georganiseerd en vastgelegd?',
+  kw2:'Zijn hygiëne en het beheer van medicatie en materiaal (voorraad, vervaldata, koelkast) afgesproken en wordt dat gecontroleerd?',
+  m2s:'Is er een onderhoudsplanning voor toestellen en infrastructuur (keuring, onderhoud, vervanging)?'},
+ dierenarts:{naam:'Dierenartsenpraktijk',pat:'klant',pats:'klanten',ses:'consult',sess:'consulten',beh:'dierenarts',
+  doel:{bez:80,no:3,kost:75,wacht:3,verz:4,tev:4.5},
+  ex:{lab:'Uren wachtdienst per maand',unit:'u',dir:null,def:'Totaal aantal uren wachtdienst in de maand. Informatief.'},
+  kw:'Worden behandelingen, toestemmingen en nazorg systematisch vastgelegd en besproken met de klant?',
+  kw2:'Zijn registratie en bewaring van medicatie en materiaal (voorraad, vervaldata, controle) en hygiëne afgesproken en gecontroleerd?',
+  m2s:'Is er een onderhoudsplanning voor toestellen en infrastructuur (keuring, onderhoud, vervanging)?'}
+};
+const TYPES={solo:'Solopraktijk',groep:'Groepspraktijk'};
+const sec=()=>SEC[(S.cfg&&S.cfg.sector)||'kine']||SEC.kine;
+const isG=()=>!!(S.cfg&&S.cfg.type==='groep');
+const behW=()=>isG()?'behandelaars':'behandelaar';
+
+// ---------- gegevens ----------
+const KEY='zp_praktijk_cockpit_v1';
+const mem={};
+const lsGet=()=>{try{const v=localStorage.getItem(KEY);if(v)return v}catch(e){}return mem[KEY]||null};
+const lsSet=v=>{mem[KEY]=v;try{localStorage.setItem(KEY,v)}catch(e){}};
+const IN0=()=>({slots:'',geboekt:'',noshow:'',omzet:'',kosten:'',nieuwe:'',wacht:'',afwezig:'',gepland:'',tev:'',klach:'',inc:'',ex:''});
+const BEH0=n=>({n:n,slots:'',geboekt:'',noshow:'',omzet:''});
+function S0(){return{v:1,cfg:null,periode:MONTH(),in:IN0(),beh:[BEH0('Behandelaar 1'),BEH0('Behandelaar 2')],doel:{bez:'',no:'',kost:'',wacht:'',verz:'',tev:'',omzet:'',nieuw:'',ex:''},
+ cap:{dagen:'5',perDag:'',weken:'46'},scen:{dBez:'0',dNo:'0',dTar:'0',dBeh:'0',dDag:'0',kBeh:''},scan:{},acties:[],hist:{},lastExport:''}}
+let S=S0();
+function load(){try{const r=lsGet();if(r){const o=JSON.parse(r);S=Object.assign(S0(),o);S.in=Object.assign(IN0(),o.in||{});S.doel=Object.assign(S0().doel,o.doel||{});S.cap=Object.assign(S0().cap,o.cap||{});S.scen=Object.assign(S0().scen,o.scen||{});if(!Array.isArray(S.beh)||!S.beh.length)S.beh=S0().beh;if(!Array.isArray(S.acties))S.acties=[];if(!S.hist||typeof S.hist!=='object')S.hist={};if(!S.scan||typeof S.scan!=='object')S.scan={}}}catch(e){S=S0()}}
+const save=()=>lsSet(JSON.stringify(S));
+function applyDefaults(){const d=sec().doel;['bez','no','kost','wacht','verz','tev'].forEach(k=>S.doel[k]=String(d[k]).replace('.',','))}
+
+// effectieve invoer: bij een groepspraktijk telt de tabel per behandelaar als die ingevuld is
+function colSum(k){let any=false,t=0;S.beh.forEach(b=>{const v=num(b[k]);if(v!==null){any=true;t+=v}});return any?t:null}
+function eff(){const e=Object.assign({},S.in);if(isG()){['slots','geboekt','noshow','omzet'].forEach(k=>{const t=colSum(k);if(t!==null)e[k]=String(t)})}return e}
+const fromBeh=k=>isG()&&colSum(k)!==null;
+
+// ---------- berekeningen ----------
+function calc(i){
+ const sl=num(i.slots),gb=num(i.geboekt),ns=num(i.noshow),om=num(i.omzet),ko=num(i.kosten);
+ const uit=(gb!==null&&ns!==null)?gb-ns:null;
+ const vz=(num(i.afwezig)!==null&&num(i.gepland)>0)?num(i.afwezig)/num(i.gepland):null;
+ return{
+  slots:sl,geboekt:gb,noshow:ns,uitgevoerd:uit,omzet:om,kosten:ko,
+  bez:(sl>0&&gb!==null)?gb/sl:null,
+  no:(gb>0&&ns!==null)?ns/gb:null,
+  omSes:(uit>0&&om!==null)?om/uit:null,
+  kost:(om>0&&ko!==null)?ko/om:null,
+  marge:(om!==null&&ko!==null)?om-ko:null,
+  verz:vz,wacht:num(i.wacht),tev:num(i.tev),nieuw:num(i.nieuwe),ex:num(i.ex)
+ }}
+const D=k=>num(S.doel[k]);
+function stat(v,doel,dir){if(v===null)return'unk';if(doel===null)return'inf';
+ if(dir==='up')return v>=doel?'ok':v>=doel*0.9?'warn':'bad';
+ return v<=doel?'ok':v<=doel*1.2?'warn':'bad'}
+const SL={ok:'Op doel',warn:'Aandacht',bad:'Actie nodig',unk:'Onbekend',inf:'Informatief'};
+const prevMonth=()=>Object.keys(S.hist).filter(m=>m<S.periode).sort().pop()||null;
+function kpiList(){
+ const sc=sec(),c=calc(eff()),pm=prevMonth(),p=pm?calc(S.hist[pm]):null;
+ const K=[];
+ const add=(o)=>K.push(o);
+ const T=(cur,prv,f)=>pm&&prv!==null&&prv!==undefined&&cur!==null?'Vorige periode ('+pm+'): '+f(prv):(pm?'Vorige periode: geen waarde':'Nog geen vorige periode vastgelegd');
+ add({id:'bez',naam:'Bezetting agenda',v:c.bez,txt:pct(c.bez,0),stat:stat(c.bez,D('bez')===null?null:D('bez')/100,'up'),sub:c.geboekt!==null&&c.slots!==null?fmt(c.geboekt)+' van '+fmt(c.slots)+' plaatsen':'Vul de agenda in',doel:D('bez')===null?'geen doel ingesteld':'minstens '+fmt(D('bez'))+'%',trend:T(c.bez,p&&p.bez,pct),def:'Geboekte afspraken gedeeld door de beschikbare afspraakplaatsen.',link:'invoer',dom:'ag'});
+ add({id:'no',naam:'No-showpercentage',v:c.no,txt:pct(c.no,1),stat:stat(c.no,D('no')===null?null:D('no')/100,'dn'),sub:c.noshow!==null?fmt(c.noshow)+' niet opgedaagd':'Vul no-shows in',doel:D('no')===null?'geen doel ingesteld':'hoogstens '+fmt(D('no'),1)+'%',trend:T(c.no,p&&p.no,x=>pct(x,1)),def:'Afspraken waarvoor de '+sc.pat+' niet kwam, gedeeld door alle geboekte afspraken.',link:'invoer',dom:'ag'});
+ const od=D('omzet');
+ add({id:'omz',naam:'Omzet',v:c.omzet,txt:eur(c.omzet),stat:od===null?(c.omzet===null?'unk':'inf'):stat(c.omzet,od,'up'),sub:c.omSes!==null?eur(c.omSes)+' per '+sc.ses:'Vul de omzet in',doel:od===null?'geen omzetdoel ingesteld':'minstens '+eur(od),trend:T(c.omzet,p&&p.omzet,eur),def:'Omzet van de periode. Per '+sc.ses+' = omzet gedeeld door uitgevoerde '+sc.sess+'.',link:'invoer',dom:'fin'});
+ add({id:'kost',naam:'Kostenratio',v:c.kost,txt:pct(c.kost,0),stat:stat(c.kost,D('kost')===null?null:D('kost')/100,'dn'),sub:c.marge!==null?'resultaat '+eur(c.marge):'Vul omzet en kosten in',doel:D('kost')===null?'geen doel ingesteld':'hoogstens '+fmt(D('kost'))+'%',trend:T(c.kost,p&&p.kost,pct),def:'Alle kosten gedeeld door de omzet. Het resultaat is omzet min kosten, vóór je eigen vergoeding of belastingen.',link:'invoer',dom:'fin'});
+ add({id:'wacht',naam:'Wachttijd nieuwe '+sc.pat,v:c.wacht,txt:c.wacht===null?'—':fmt(c.wacht)+' d',stat:stat(c.wacht,D('wacht'),'dn'),sub:'dagen tot de eerste afspraak',doel:D('wacht')===null?'geen doel ingesteld':'hoogstens '+fmt(D('wacht'))+' dagen',trend:T(c.wacht,p&&p.wacht,x=>fmt(x)+' d'),def:'Gemiddeld aantal dagen tussen een eerste aanvraag en de eerste afspraak.',link:'invoer',dom:'pat'});
+ add({id:'verz',naam:'Afwezigheid '+behW(),v:c.verz,txt:pct(c.verz,1),stat:stat(c.verz,D('verz')===null?null:D('verz')/100,'dn'),sub:'afwezigheidsdagen op geplande dagen',doel:D('verz')===null?'geen doel ingesteld':'hoogstens '+fmt(D('verz'),1)+'%',trend:T(c.verz,p&&p.verz,x=>pct(x,1)),def:'Afwezigheidsdagen (ziekte, onvoorzien) van de '+behW()+' gedeeld door de geplande werkdagen.',link:'invoer',dom:'org'});
+ add({id:'tev',naam:'Tevredenheid '+sc.pats,v:c.tev,txt:c.tev===null?'—':fmt(c.tev,1)+' / 5',stat:stat(c.tev,D('tev'),'up'),sub:c.tev===null?'Geen meting ingevuld':'gemiddelde score op 5',doel:D('tev')===null?'geen doel ingesteld':'minstens '+fmt(D('tev'),1),trend:T(c.tev,p&&p.tev,x=>fmt(x,1)),def:'Gemiddelde score uit je eigen meetmoment (schaal 1 tot 5).',link:'invoer',dom:'pat'});
+ add({id:'nieuw',naam:'Nieuwe '+sc.pats,v:c.nieuw,txt:c.nieuw===null?'—':fmt(c.nieuw),stat:D('nieuw')===null?(c.nieuw===null?'unk':'inf'):stat(c.nieuw,D('nieuw'),'up'),sub:'in deze periode',doel:D('nieuw')===null?'geen doel ingesteld':'minstens '+fmt(D('nieuw')),trend:T(c.nieuw,p&&p.nieuw,fmt),def:'Aantal nieuwe '+sc.pats+' dat voor het eerst kwam in de periode.',link:'invoer',dom:'pat'});
+ const ed=D('ex'),dir=sc.ex.dir;
+ add({id:'ex',naam:sc.ex.lab,v:c.ex,txt:c.ex===null?'—':fmt(c.ex,1)+(sc.ex.unit?' '+sc.ex.unit:''),stat:dir?stat(c.ex,ed,dir):(c.ex===null?'unk':'inf'),sub:'sectorgebonden indicator',doel:ed===null||!dir?'geen doel':(dir==='up'?'minstens ':'hoogstens ')+fmt(ed,1),trend:T(c.ex,p&&p.ex,x=>fmt(x,1)),def:sc.ex.def,link:'invoer',dom:'ag'});
+ return K}
+
+// Performance Index
+const CPI_D=()=>[['ag','Agenda & capaciteit'],['fin','Financiën & rendement'],['pat',cap1(sec().pats)+' & tevredenheid'],['kw','Kwaliteit & veiligheid'],['proc','Processen & werking'],['str','Strategie & leiderschap'],['org',isG()?'Team & organisatie':'Praktijkorganisatie & continuïteit'],['dig','Digitalisering & privacy']];
+const DOMN=()=>{const o={};CPI_D().forEach(d=>o[d[0]]=d[1]);o.hr='Team & inzet';return o};
+function cpiQ(){const sc=sec(),g=isG();return[
+ ['a1','ag',3,0,'Is per '+sc.beh+' en per week bekend hoeveel afspraken beschikbaar zijn en hoeveel er geboekt worden, en wordt dat maandelijks bekeken?'],
+ ['a2','ag',2,0,'Is er een vaste aanpak om no-shows en late annulaties te beperken (bv. herinnering, afspraken over annuleren)?'],
+ ['f1','fin',3,0,'Is er maandelijks een overzicht van omzet en kosten ten opzichte van een eigen doel?'],
+ ['f2','fin',2,0,'Is bekend welke drivers omzet en marge bepalen (volume, tarief, no-show, kosten) en wordt daarop gestuurd?'],
+ ['p1','pat',2,0,'Is er een vast meetmoment voor de tevredenheid van '+sc.pats+', met opvolging?'],
+ ['p2','pat',2,0,'Heeft elke klacht een eigenaar en een afgesproken antwoordtermijn?'],
+ ['k1','kw',3,1,'Worden incidenten en bijna-incidenten geregistreerd en leiden ze tot een verbeteractie met eigenaar en deadline?'],
+ ['k2','kw',3,1,sc.kw2],
+ ['o1','proc',2,0,sc.kw],
+ ['o2','proc',2,0,'Is er een vaste weekroutine waarin knelpunten in agenda en werking besproken worden?'],
+ ['s1','str',2,0,'Heeft de praktijk drie tot vijf doelen voor de komende jaren met meetbare indicatoren?'],
+ ['s2','str',1,0,g?'Is er een vast teamoverleg met opvolgacties?':'Is er een vast moment voor intervisie, bijscholing of overleg met collega\'s buiten de praktijk?'],
+ ['m1','org',3,0,g?'Zijn taken, vervanging en de verdeling van '+sc.pats+' tussen de '+sc.beh+'s duidelijk afgesproken?':'Is er een afspraak voor vervanging bij afwezigheid (waarnemer, doorverwijzing, communicatie naar '+sc.pats+')?'],
+ ['m2','org',2,0,g?'Is er een inwerkprocedure en een jaarlijkse planning voor bijscholing van het team?':sc.m2s],
+ ['d1','dig',3,1,'Is geregeld wie toegang heeft tot '+sc.pat+'gegevens en is er een overzicht van welke gegevens waarvoor verwerkt worden?'],
+ ['d2','dig',2,0,'Worden back-ups en bewaartermijnen van het dossiersysteem periodiek gecontroleerd?']]}
+const ansOf=id=>{const a=S.scan[id];return(a===''||a===null||a===undefined)?null:Number(a)};
+function cpi(){const Q=cpiQ();
+ const dom=CPI_D().map(([id,naam])=>{const qs=Q.filter(q=>q[1]===id);let tot=0,got=0,ans=0,n=0;
+  qs.forEach(q=>{tot+=q[2];const a=ansOf(q[0]);if(a!==null){got+=q[2]*a/2;ans+=q[2];n++}});
+  const cov=tot?ans/tot:0;return{id,naam,score:ans>0?got/ans*100:null,cov,ok:ans>0&&cov>=0.6,n,tot:qs.length}});
+ const all=Q.reduce((s,q)=>s+q[2],0),answered=Q.reduce((s,q)=>s+(ansOf(q[0])!==null?q[2]:0),0),cov=answered/all;
+ const as=dom.filter(d=>d.ok);
+ const total=(cov>=0.6&&as.length>=5)?as.reduce((s,d)=>s+d.score,0)/as.length:null;
+ const crit=Q.filter(q=>q[3]&&ansOf(q[0])===0);
+ return{dom,cov,total,crit,as,Q}}
+const lvl=s=>s===null?'Niet beoordeelbaar':s>=75?'Sterk':s>=50?'In ontwikkeling':'Aandacht nodig';
+const lvlK=s=>s===null?'':s>=75?'ok':s>=50?'warn':'bad';
+
+// groep: verschillen tussen behandelaars
+function behRows(){return S.beh.map(b=>{const sl=num(b.slots),gb=num(b.geboekt),ns=num(b.noshow),om=num(b.omzet);return{n:b.n||'Behandelaar',slots:sl,geb:gb,ns:ns,om:om,bez:(sl>0&&gb!==null)?gb/sl:null,no:(gb>0&&ns!==null)?ns/gb:null}}).filter(r=>r.slots!==null||r.geb!==null||r.om!==null)}
+
+// signalen
+const OWNER=()=>isG()?'Praktijkverantwoordelijke':'Praktijkhouder';
+const STEP={bez:'Agenda bekijken: openingsuren, herhaalafspraken en wachtlijst benutten',no:'Herinneringen invoeren of verbeteren en afspraken over annuleren herhalen',omz:'Oorzaak zoeken in volume, tarief of no-show en bijsturen',kost:'Grootste kostenposten bekijken en een besparing of prijsaanpassing afwegen',wacht:'Capaciteit of verdeling van nieuwe aanvragen bekijken',verz:'Afwezigheid bespreken en vervanging of planning bijsturen',tev:'Oorzaken van lage tevredenheid opvragen en één verbetering kiezen',nieuw:'Verwijzers en zichtbaarheid bekijken',ex:'Indicator bespreken en een eigen doel afspreken'};
+const ASK={bez:'Welke agenda-uren openen, sluiten of anders invullen?',no:'Welke maatregel tegen no-shows krijgt voorrang?',omz:'Bijsturen op volume, tarief of kosten?',kost:'Welke kostenpost mag omlaag, of moet het tarief omhoog?',wacht:'Extra capaciteit toevoegen of aanvragen anders verdelen?',verz:'Welke maatregel krijgt voorrang?',tev:'Welke verbetering voeren we eerst door?',nieuw:'Waar investeren we in zichtbaarheid?',ex:'Welk doel stellen we voor deze indicator?'};
+function signals(){const out=[],K=kpiList();
+ K.forEach(k=>{if(k.stat==='bad'||k.stat==='warn')out.push({k:k.id,dom:DOMN()[k.dom]||'',prio:k.stat==='bad'?'Hoog':'Midden',tekst:k.naam+': '+k.txt,ctx:k.sub+'. Doel: '+k.doel+'.',eig:OWNER(),stap:STEP[k.id]||'',vraag:ASK[k.id]||'',link:k.link})});
+ if(isG()){const r=behRows().filter(x=>x.bez!==null);
+  if(r.length>=2){const mx=r.reduce((a,b)=>b.bez>a.bez?b:a),mn=r.reduce((a,b)=>b.bez<a.bez?b:a);
+   if(mx.bez-mn.bez>=0.2)out.push({k:'spread',dom:'Team & organisatie',prio:'Midden',tekst:'Grote spreiding in bezetting tussen '+behW()+': '+mn.n+' '+pct(mn.bez)+', '+mx.n+' '+pct(mx.bez),ctx:'Verschil van '+fmt((mx.bez-mn.bez)*100)+' procentpunt',eig:'Praktijkverantwoordelijke',stap:'Verdeling van aanvragen en agenda-uren tussen de '+behW()+' bekijken',vraag:'Moet de verdeling van nieuwe afspraken aangepast worden?',link:'invoer'})}
+  const dn=D('no');r.forEach(x=>{if(dn!==null&&x.no!==null&&x.geb>=20&&x.no>dn/100*1.5)out.push({k:'nobeh',dom:'Agenda & capaciteit',prio:'Laag',tekst:x.n+': no-show '+pct(x.no,1)+' ligt hoger dan het doel',ctx:'Op basis van '+fmt(x.geb)+' afspraken',eig:'Praktijkverantwoordelijke',stap:'Nagaan of herinneringen en afspraken bij deze agenda goed werken',vraag:'Is een aanpassing van de aanpak nodig?',link:'invoer'})})}
+ const C=cpi();C.crit.forEach(q=>out.push({k:'scan',dom:(DOMN()[q[1]]||''),prio:'Hoog',tekst:'Kritiek risico (niet gehaald): '+q[4],ctx:'Niet uitgemiddeld in de totaalscore',eig:OWNER(),stap:'Binnen 30 dagen een eigenaar en een herstelactie bepalen',vraag:'Wie neemt dit risico op en wanneer is het afgewerkt?',link:'scan'}));
+ const unk=K.filter(k=>k.stat==='unk').map(k=>k.naam);
+ if(unk.length)out.push({k:'data',dom:'Gegevens',prio:'Laag',tekst:'Gegevens ontbreken voor: '+unk.join(', '),ctx:'Onbekend telt nooit als goed of als nul',eig:OWNER(),stap:'Ontbrekende velden aanvullen bij Invoer',vraag:'Wie levert deze cijfers en wanneer?',link:'invoer'});
+ const ord={Hoog:0,Midden:1,Laag:2};return out.sort((a,b)=>ord[a.prio]-ord[b.prio])}
+
+// gegevenscontrole
+const FLAB={slots:'Beschikbare afspraakplaatsen',geboekt:'Geboekte afspraken',noshow:'No-shows',omzet:'Omzet',kosten:'Kosten',nieuwe:'Nieuwe '+'patiënten',wacht:'Wachttijd',afwezig:'Afwezigheidsdagen',gepland:'Geplande werkdagen',tev:'Tevredenheid',klach:'Open klachten',inc:'Incidenten',ex:'Sectorindicator'};
+function checks(){const i=eff(),o=[];
+ Object.keys(FLAB).forEach(k=>{const raw=S.in[k];if(raw===''||raw==null)return;if(fromBeh(k))return;const v=pn(raw);if(isNaN(v))o.push({l:'bad',t:FLAB[k]+': geen geldig getal (“'+raw+'”). Komma of punt mag.'});else if(v<0)o.push({l:'bad',t:FLAB[k]+': negatieve waarde niet toegelaten.'})});
+ const sl=num(i.slots),gb=num(i.geboekt),ns=num(i.noshow);
+ if(sl!==null&&gb!==null&&gb>sl)o.push({l:'bad',t:'Er zijn meer geboekte afspraken ('+fmt(gb)+') dan beschikbare plaatsen ('+fmt(sl)+').'});
+ if(gb!==null&&ns!==null&&ns>gb)o.push({l:'bad',t:'Er zijn meer no-shows ('+fmt(ns)+') dan geboekte afspraken ('+fmt(gb)+').'});
+ if(num(i.afwezig)!==null&&num(i.gepland)!==null&&num(i.afwezig)>num(i.gepland))o.push({l:'bad',t:'Afwezigheidsdagen zijn hoger dan de geplande werkdagen.'});
+ const t=num(i.tev);if(t!==null&&(t<1||t>5))o.push({l:'bad',t:'Tevredenheid moet tussen 1 en 5 liggen.'});
+ if(!(num(i.omzet)>0))o.push({l:'info',t:'Geen omzet ingevuld: kostenratio en omzet per '+sec().ses+' worden niet berekend.'});
+ if(isG())S.beh.forEach(b=>{const s=num(b.slots),g=num(b.geboekt),n=num(b.noshow);if(s!==null&&g!==null&&g>s)o.push({l:'bad',t:(b.n||'Behandelaar')+': meer geboekt dan beschikbaar.'});if(g!==null&&n!==null&&n>g)o.push({l:'bad',t:(b.n||'Behandelaar')+': meer no-shows dan geboekt.'})});
+ const C=cpi();if(C.cov<0.6)o.push({l:'info',t:'De Performance Index is voor '+Math.round(C.cov*100)+'% beantwoord: de totaalscore is pas beschikbaar vanaf 60% dekking.'});
+ const na=S.acties.filter(a=>a.status!=='klaar'&&(!a.eigenaar||!a.deadline)).length;if(na)o.push({l:'warn',t:na+' actie(s) zonder eigenaar of deadline.'});
+ const le=S.lastExport;if(!le)o.push({l:'warn',t:'Er is nog geen back-up gemaakt. Gegevens staan alleen in deze browser en kunnen verloren gaan.'});else if((Date.now()-new Date(le).getTime())>7*864e5)o.push({l:'warn',t:'De laatste back-up is ouder dan 7 dagen.'});
+ return o}
+
+// capaciteit en scenario's (rekenoefening op gemiddelden)
+// aantal behandelaars: solo = 1, groep = rijen met gegevens in de tabel, anders de eigen opgave
+const nBeh=()=>isG()?(behRows().length||num(S.cap.n)||null):1;
+function scenario(){const c=calc(eff()),n0=nBeh(),d0=num(S.cap.dagen);
+ if(!(n0>0))return{ok:false,reden:'Vul het aantal behandelaars in bij Capaciteit (of vul de tabel per behandelaar in bij Invoer).'};
+ if(c.slots===null||c.geboekt===null||c.noshow===null||c.omzet===null||!(c.slots>0)||!(c.uitgevoerd>0))return{ok:false,reden:'Vul beschikbare plaatsen, geboekte afspraken, no-shows en omzet in bij Invoer.'};
+ if(!(d0>0))return{ok:false,reden:'Vul het aantal werkdagen per week in.'};
+ const dB=num(S.scen.dBez)||0,dN=num(S.scen.dNo)||0,dT=num(S.scen.dTar)||0,dBh=num(S.scen.dBeh)||0,dD=num(S.scen.dDag)||0;
+ const n1=n0+dBh,d1=d0+dD;if(!(n1>0)||!(d1>0))return{ok:false,reden:'Het scenario laat geen behandelaars of werkdagen over.'};
+ const b0=c.bez,no0=c.no,tar0=c.omSes;
+ const b1=Math.min(Math.max(b0+dB/100,0),1),no1=Math.min(Math.max(no0+dN/100,0),1);
+ const sl1=c.slots*(n1/n0)*(d1/d0),uit1=sl1*b1*(1-no1),tar1=tar0*(1+dT/100),om1=uit1*tar1;
+ const kb=num(S.scen.kBeh)||0,ko1=(c.kosten===null?null:c.kosten+dBh*kb);
+ return{ok:true,c,n0,n1,d0,d1,b0,b1,no0,no1,tar0,tar1,sl1,uit0:c.uitgevoerd,uit1,om0:c.omzet,om1,ko0:c.kosten,ko1,mg0:c.marge,mg1:(ko1===null?null:om1-ko1)}}
+function capacity(){const n=nBeh(),d=num(S.cap.dagen),pd=num(S.cap.perDag),w=num(S.cap.weken);
+ if(!(n>0)||!(d>0)||!(pd>0)||!(w>0))return null;const jaar=n*d*pd*w;const c=calc(eff());return{n,jaar,ingevoerd:c.slots!==null?c.slots*12:null}}
+
+// ---------- weergave ----------
+const ICON={home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/>',file:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>'};
+const ic=n=>'<svg viewBox="0 0 24 24">'+ICON[n]+'</svg>';
+const NAV=[['dir','dir','Overzicht','home'],['invoer','invoer','Invoer','edit'],['scen','scen','Capaciteit & scenario\'s','chart'],['scan','scan','Performance Index','target'],['actie','actie','Actieplan 30/60/90','list'],['rap','rap','Rapport & instellingen','file']];
+const GRP={dir:'dir',invoer:'invoer',scen:'scen',scan:'scan',actie:'actie',rap:'rap',inst:'rap',imp:'rap',over:'rap',setup:'setup'};
+const SUB={rap:[['rap','Maandrapport'],['inst','Instellingen & doelen'],['imp','Import (CSV)'],['over','Over & voorwaarden']]};
+const TT={dir:['Praktijk','overzicht'],invoer:['Gegevens','invoeren'],scen:['Capaciteit','& scenario\'s'],scan:['Performance','Index'],actie:['Actieplan','30/60/90'],rap:['Maand','rapport'],inst:['Instellingen','& doelen'],imp:['Gegevens','importeren'],over:['Over','& voorwaarden'],setup:['Welkom','bij je praktijkcockpit']};
+let page='dir';
+const DISCL='Dit model is een intern hulpmiddel voor planning en sturing van een praktijk. Het is geen boekhouding, geen medisch of financieel advies en geen toets aan wet- of reglementering. Doelen zijn startwaarden die je zelf aanpast en geen officiële normen. De Performance Index is een intern managementinstrument en geen wetenschappelijk gevalideerde score. Voer geen namen of gegevens van patiënten in, enkel totalen.';
+const disc=()=>'<div class="disc">'+DISCL+'</div>';
+function subbar(){const s=SUB[GRP[page]];if(!s)return'';return'<div class="stabs">'+s.map(x=>'<button class="stab '+(x[0]===page?'on':'')+'" data-go="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'}
+function shell(){
+ if(!S.cfg){$('#nav').innerHTML='';$('#ttl').innerHTML=TT.setup[0]+' <em>'+TT.setup[1]+'</em>';$('#sub').textContent='Kies hoe je praktijk werkt';return}
+ const g=GRP[page];
+ $('#nav').innerHTML=NAV.map(n=>'<button class="nav '+(n[0]===g?'on':'')+'" data-go="'+n[1]+'">'+ic(n[3])+n[2]+'</button>').join('');
+ const t=TT[page];$('#ttl').innerHTML=t[0]+' <em>'+t[1]+'</em>';
+ $('#sub').textContent=TYPES[S.cfg.type]+' · '+sec().naam+' · periode '+S.periode}
+const xin=(p,lab,ph,unit,tip)=>{const k=p.split('.')[1];const ro=p.indexOf('in.')===0&&fromBeh(k);return'<label class="f" title="'+esc(tip||'')+'"><span>'+lab+(unit?' <span class="note">('+unit+')</span>':'')+'</span><input type="text" inputmode="decimal" autocomplete="off" data-x="'+p+'" placeholder="'+(ph||'')+'" value="'+esc(ro?eff()[k]:getP(p))+'"'+(ro?' readonly style="background:#F6EEE7"':'')+'></label>'};
+function getP(p){const a=p.split('.');let o=S;for(const k of a){o=o==null?o:o[k]}return o==null?'':o}
+function setP(p,v){const a=p.split('.');let o=S;for(let i=0;i<a.length-1;i++){if(o[a[i]]==null)o[a[i]]={};o=o[a[i]]}o[a[a.length-1]]=v}
+const kcard=k=>'<div class="card kpi xk" data-go="'+k.link+'" tabindex="0"><div class="lb">'+esc(k.naam)+'</div><div class="val '+(k.stat==='unk'?'txt':'')+'">'+esc(k.txt)+'</div><div class="ft"><span class="tag '+(k.stat==='unk'||k.stat==='inf'?'':k.stat)+'">'+SL[k.stat]+'</span> '+esc(k.sub)+'</div><div class="xm"><b>Doel:</b> '+esc(k.doel)+'</div><div class="xm">'+esc(k.trend)+'</div><div class="xm"><i>'+esc(k.def)+'</i></div></div>';
+const prioTag=p=>'<span class="tag '+(p==='Hoog'?'bad':p==='Midden'?'warn':'')+'">'+p+'</span>';
+function sigTable(list){if(!list.length)return'<div class="empty">Geen signalen die aandacht vragen.</div>';
+ return'<div class="scroll"><table><thead><tr><th>Prioriteit</th><th>Signaal</th><th>Eigenaar</th><th>Context</th><th>Volgende stap</th><th>Beslissing</th></tr></thead><tbody>'+list.map(s=>'<tr><td>'+prioTag(s.prio)+'</td><td style="white-space:normal;min-width:200px"><b>'+esc(s.tekst)+'</b><div class="note">'+esc(s.dom)+'</div></td><td style="white-space:normal">'+esc(s.eig)+'</td><td style="white-space:normal;min-width:160px">'+esc(s.ctx)+'</td><td style="white-space:normal;min-width:180px">'+esc(s.stap)+'</td><td style="white-space:normal;min-width:160px">'+esc(s.vraag)+'</td></tr>').join('')+'</tbody></table></div>'}
+function barRows(items,fmtf){const mx=Math.max.apply(null,items.map(i=>i.v||0).concat([0.0001]));return items.map(i=>'<div class="pbw" style="margin:6px 0"><span style="min-width:120px;font-size:12.5px">'+esc(i.l)+'</span><div class="pb" style="flex:1"><i style="width:'+Math.round((i.v||0)/mx*100)+'%"></i></div><b>'+(i.v===null?'—':fmtf(i.v))+'</b></div>').join('')}
+function cpiMini(){const C=cpi();return'<div class="hint">'+Math.round(C.cov*100)+'% van de vragen beantwoord</div><div class="big">'+(C.total===null?'<span style="font-size:18px;color:var(--mute)">Niet beoordeelbaar</span>':fmt(C.total,0)+'<span style="font-size:14px;color:var(--mute)"> / 100</span>')+'</div><div class="ft">'+(C.total!==null?'<span class="tag '+lvlK(C.total)+'">'+lvl(C.total)+'</span>':'')+'</div>'+(C.crit.length?'<div class="banner bad" style="margin:10px 0 0"><i></i>'+C.crit.length+' kritiek risico</div>':'')+'<button class="btn ghost sm" style="margin-top:10px" data-go="scan">Index invullen of bekijken</button>'}
+
+// ---------- pagina's ----------
+function pSetup(){return'<div class="card"><h3>Hoe werkt je praktijk?</h3><div class="hint">Deze keuze bepaalt de begrippen, de indicatoren en de vragen. Je kan ze later wijzigen bij Instellingen.</div>'+
+ '<div class="choose" id="chType">'+Object.keys(TYPES).map(k=>'<button data-ty="'+k+'" class="'+(setupSel.type===k?'on':'')+'"><b>'+TYPES[k]+'</b><span>'+(k==='solo'?'Je werkt alleen. Eén agenda, één behandelaar.':'Meerdere behandelaars. Je krijgt extra overzicht per behandelaar en over het team.')+'</span></button>').join('')+'</div>'+
+ '<div class="hint" style="margin-top:14px">In welke sector werk je?</div><div class="choose" id="chSec">'+Object.keys(SEC).map(k=>'<button data-se="'+k+'" class="'+(setupSel.sector===k?'on':'')+'"><b>'+SEC[k].naam+'</b><span>Begrippen: '+SEC[k].pats+', '+SEC[k].sess+'</span></button>').join('')+'</div>'+
+ '<div class="row" style="margin-top:12px"><button class="btn brown" data-act="start">Starten</button><button class="btn ghost" data-act="startDemo">Starten met voorbeeldgegevens</button></div></div>'+disc()}
+let setupSel={type:'solo',sector:'kine'};
+function pDir(){const K=kpiList(),sg=signals(),sc=sec();
+ const bad=K.filter(k=>k.stat==='bad').length,warn=K.filter(k=>k.stat==='warn').length,known=K.filter(k=>k.stat!=='unk').length;
+ const kind=known<3?'warn':bad?'bad':warn?'warn':'ok';
+ const msg=known<3?'Vul meer gegevens in voor een betrouwbaar beeld':bad?bad+' indicator(en) vragen actie':warn?warn+' indicator(en) vragen aandacht':'Alle gemeten indicatoren liggen op doel';
+ const nc=checks().filter(c=>c.l!=='info').length;
+ const hm=Object.keys(S.hist).sort(),cur=calc(eff());
+ const rowsT=hm.map(m=>({l:m,c:calc(S.hist[m])})).concat([{l:S.periode+' (nu)',c:cur}]).filter((x,i,a)=>!(i<a.length-1&&x.l===S.periode));
+ const trend=rowsT.length>1?'<div class="g2"><div class="card"><h3>Bezetting per periode</h3><div class="hint">Geboekte afspraken gedeeld door beschikbare plaatsen</div>'+barRows(rowsT.map(x=>({l:x.l,v:x.c.bez})),x=>pct(x))+'</div><div class="card"><h3>Omzet per periode</h3><div class="hint">Zoals ingevoerd of geïmporteerd</div>'+barRows(rowsT.map(x=>({l:x.l,v:x.c.omzet})),eur)+'</div></div>':'';
+ const br=isG()?behRows():[];
+ const behBlok=isG()&&br.length?'<div class="card" style="margin-bottom:14px"><h3>Bezetting per '+sc.beh+'</h3><div class="hint">Uit de tabel bij Invoer</div>'+barRows(br.map(r=>({l:r.n,v:r.bez})),x=>pct(x))+'</div>':'';
+ return'<div class="banner '+kind+'"><i></i>'+msg+'<span style="font-weight:500;opacity:.85">&nbsp;– '+(nc?nc+' punt(en) in de gegevenscontrole':'gegevenscontrole zonder opmerkingen')+'</span></div>'+
+ '<div class="kpis x3">'+K.map(kcard).join('')+'</div>'+behBlok+trend+
+ '<div class="g21"><div class="card"><h3>Gegevenscontrole</h3><div class="hint">Wat er niet klopt of ontbreekt</div>'+(function(){const c=checks();return c.length?'<ul class="notes">'+c.map(x=>'<li>'+esc(x.t)+'</li>').join('')+'</ul>':'<div class="empty">Geen opmerkingen.</div>'})()+'</div><div class="card"><h3>Performance Index</h3>'+cpiMini()+'</div></div>'+
+ '<div class="sec">Signalen en beslissingen</div><div class="card">'+sigTable(sg)+'<div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="sig2act">Hoge signalen als actie toevoegen</button></div></div>'}
+function pInvoer(){const sc=sec(),g=isG();
+ let h='<div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><div class="form" style="grid-template-columns:repeat(2,minmax(150px,1fr));flex:1;min-width:300px"><label class="f">Periode<input type="month" data-x="periode" value="'+esc(S.periode)+'"></label></div><div class="row"><button class="btn brown sm" data-act="snap">Periode vastleggen</button><button class="btn ghost sm" data-act="demo">Voorbeeldgegevens laden</button><button class="btn ghost sm" data-go="imp">Importeren</button></div></div><div class="note" style="margin-top:8px">Voer totalen van de periode in. Leeg laten betekent onbekend, dat telt nooit als goed of als nul. Komma of punt mag.</div></div>';
+ if(g)h+='<div class="card" style="margin-bottom:14px"><h3>Per '+sc.beh+'</h3><div class="hint">Vul de cijfers per behandelaar in en de totalen hieronder worden automatisch opgeteld. Gebruik een functie of initialen, geen volledige namen van patiënten.</div><div class="scroll"><table><thead><tr><th>Behandelaar</th><th class="n">Beschikbare plaatsen</th><th class="n">Geboekt</th><th class="n">No-shows</th><th class="n">Omzet (€)</th><th></th></tr></thead><tbody>'+S.beh.map((b,i)=>'<tr><td class="in"><input type="text" class="sm nm" data-b="'+i+'.n" value="'+esc(b.n)+'"></td>'+['slots','geboekt','noshow','omzet'].map(k=>'<td class="in n"><input type="text" inputmode="decimal" class="sm" data-b="'+i+'.'+k+'" value="'+esc(b[k])+'"></td>').join('')+'<td><button class="x" data-act="delBeh" data-i="'+i+'" title="Verwijderen">✕</button></td></tr>').join('')+'</tbody></table></div><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="addBeh">'+cap1(sc.beh)+' toevoegen</button></div></div>';
+ h+='<div class="card" style="margin-bottom:14px"><h3>Agenda & capaciteit</h3><div class="hint">'+(g?'Totalen van de praktijk (automatisch als de tabel hierboven is ingevuld)':'Totalen van de periode')+'</div><div class="form">'+
+  xin('in.slots','Beschikbare afspraakplaatsen','','aantal','Alle plaatsen die in de agenda open stonden voor afspraken in de periode.')+
+  xin('in.geboekt','Geboekte afspraken','','aantal','Afspraken die in de agenda stonden, zonder tijdig geannuleerde afspraken.')+
+  xin('in.noshow','No-shows','','aantal','Afspraken waarvoor de '+sc.pat+' niet kwam of te laat afzegde.')+
+  xin('in.wacht','Wachttijd nieuwe '+sc.pat,'','dagen','Gemiddeld aantal dagen tot de eerste afspraak.')+
+  xin('in.ex',sc.ex.lab,'',sc.ex.unit||'',sc.ex.def)+'</div></div>';
+ h+='<div class="card" style="margin-bottom:14px"><h3>Financiën</h3><div class="hint">Totalen van de periode</div><div class="form">'+xin('in.omzet','Omzet','','€')+xin('in.kosten','Kosten (alle kosten)','','€')+'</div></div>';
+ h+='<div class="card" style="margin-bottom:14px"><h3>'+cap1(sc.pats)+' & team</h3><div class="hint">Eigen meetmomenten en aanwezigheid</div><div class="form">'+xin('in.nieuwe','Nieuwe '+sc.pats,'','aantal')+xin('in.tev','Tevredenheid','','1 tot 5')+xin('in.klach','Open klachten','','aantal')+xin('in.inc','Incidenten in de periode','','aantal')+xin('in.gepland','Geplande werkdagen '+behW(),'','dagen')+xin('in.afwezig','Afwezigheidsdagen','','dagen','Ziekte en onvoorziene afwezigheid.')+'</div></div>';
+ h+='<div class="card"><h3>Live berekening</h3><div id="live"></div></div>';
+ return h}
+function liveHtml(){const K=kpiList();return'<div class="scroll"><table><tbody>'+K.map(k=>'<tr><td>'+esc(k.naam)+'</td><td class="n"><b>'+esc(k.txt)+'</b></td><td><span class="tag '+(k.stat==='unk'||k.stat==='inf'?'':k.stat)+'">'+SL[k.stat]+'</span></td></tr>').join('')+'</tbody></table></div>'}
+function scenOut(){const sc=scenario();
+ if(!sc.ok)return'<div class="card"><div class="empty">'+esc(sc.reden)+'</div></div>';
+ const r=sc,rw=(l,a,b,f)=>'<tr><td>'+l+'</td><td class="n">'+f(a)+'</td><td class="n"><b>'+f(b)+'</b></td></tr>',dl=r.om1-r.om0;
+ return'<div class="card"><h3>Resultaat per maand</h3><div class="scroll"><table><thead><tr><th></th><th class="n">Nu</th><th class="n">Scenario</th></tr></thead><tbody>'+rw('Beschikbare plaatsen',r.c.slots,r.sl1,x=>fmt(x))+rw('Bezetting',r.b0,r.b1,x=>pct(x,1))+rw('No-show',r.no0,r.no1,x=>pct(x,1))+rw('Uitgevoerde '+sec().sess,r.uit0,r.uit1,x=>fmt(x))+rw('Omzet per '+sec().ses,r.tar0,r.tar1,x=>eur(x))+rw('Omzet',r.om0,r.om1,eur)+rw('Kosten',r.ko0,r.ko1,eur)+rw('Resultaat (omzet min kosten)',r.mg0,r.mg1,eur)+'</tbody></table></div><div class="banner '+(dl>=0?'ok':'bad')+'" style="margin:10px 0 0"><i></i>Omzet per maand: '+(dl>=0?'+':'')+eur(dl)+' ten opzichte van nu</div><div class="note" style="margin-top:8px">Aannames: het tarief per '+sec().ses+' blijft gelijk aan het huidige gemiddelde, behalve voor de tariefwijziging. Kosten blijven vast, behalve de extra kosten per extra '+sec().beh+' die je invult.</div></div>'}
+function pScen(){const cp=capacity(),g=isG();
+ const cap='<div class="card" style="margin-bottom:14px"><h3>Capaciteit</h3><div class="hint">Theoretische capaciteit op basis van je agenda. Startwaarde van 46 werkweken is een schatting, pas aan.</div><div class="form">'+xin('cap.dagen','Werkdagen per week','5','dagen')+xin('cap.perDag','Afspraakplaatsen per dag per '+sec().beh,'','aantal')+xin('cap.weken','Werkweken per jaar','46','weken')+(g&&!behRows().length?xin('cap.n','Aantal behandelaars','','aantal','Wordt gebruikt als je de tabel per behandelaar niet invult.'):'')+'</div>'+
+  (cp?'<div class="scroll"><table style="margin-top:10px"><tbody><tr><td>'+cap1(behW())+'</td><td class="n"><b>'+cp.n+'</b></td></tr><tr><td>Theoretische capaciteit per jaar</td><td class="n"><b>'+fmt(cp.jaar)+'</b></td></tr><tr><td>Agenda zoals ingevoerd (maandwaarde × 12)</td><td class="n"><b>'+(cp.ingevoerd===null?'—':fmt(cp.ingevoerd))+'</b></td></tr></tbody></table></div><div class="note" style="margin-top:6px">Een groot verschil tussen beide cijfers wijst op afwijkende openingsuren, vakantie of een onvolledige invoer.</div>':'<div class="empty">Vul dagen, plaatsen per dag en weken in voor een capaciteitsberekening.</div>')+'</div>';
+ const sl=(p,lab,min,max,step,unit)=>'<label class="f"><span>'+lab+': <b id="v_'+p+'">'+fmt(num(getP(p))||0,0)+'</b> '+unit+'</span><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" data-x="'+p+'" data-r="1" value="'+(num(getP(p))||0)+'"></label>';
+ const inputs='<div class="card" style="margin-bottom:14px"><h3>Scenario</h3><div class="hint">Wat gebeurt er met de omzet als je één of meer zaken wijzigt? Eenvoudige rekenoefening op gemiddelden, geen voorspelling.</div><div class="form">'+sl('scen.dBez','Bezetting','-20','20','1','procentpunt')+sl('scen.dNo','No-show','-10','10','1','procentpunt')+sl('scen.dTar','Tarief','-10','20','1','%')+(g?sl('scen.dBeh','Aantal '+behW(),'-3','3','1','erbij of weg'):'')+sl('scen.dDag','Werkdagen per week','-2','2','1','erbij of weg')+(g?xin('scen.kBeh','Extra kosten per extra '+sec().beh+' per maand','','€'):'')+'</div></div>';
+ return cap+inputs+'<div id="scWrap">'+scenOut()+'</div>'}
+function pScan(){const C=cpi(),Q=C.Q;
+ let h='<div class="g21"><div class="card"><h3>Performance Index</h3>'+cpiMini().replace('<button class="btn ghost sm" style="margin-top:10px" data-go="scan">Index invullen of bekijken</button>','')+'</div><div class="card"><h3>Per domein</h3><div class="hint">Een domein telt mee vanaf 60% beantwoord</div>'+C.dom.map(d=>'<div class="pbw" style="margin:6px 0"><span style="min-width:200px;font-size:12.5px">'+esc(d.naam)+'</span><div class="pb" style="flex:1"><i style="width:'+Math.round(d.ok?d.score:0)+'%"></i></div><b>'+(d.ok?fmt(d.score,0):'—')+'</b></div>').join('')+'</div></div>';
+ h+='<div class="card"><h3>Vragen</h3><div class="hint">Antwoord: nee, deels of ja. Leeg laten telt niet mee. Vragen met “kritiek” staan los van het gemiddelde: antwoord je nee, dan krijg je een signaal.</div>';
+ CPI_D().forEach(([id,naam])=>{h+='<div class="sec" style="font-size:16px;margin:14px 0 4px">'+esc(naam)+'</div>';Q.filter(q=>q[1]===id).forEach(q=>{const a=ansOf(q[0]);h+='<div class="qrow"><div>'+esc(q[4])+(q[3]?'<span class="crit">kritiek</span>':'')+'</div><div class="opt">'+[['0','Nee'],['1','Deels'],['2','Ja']].map(o=>'<button data-q="'+q[0]+'" data-a="'+o[0]+'" class="'+(a!==null&&String(a)===o[0]?'on':'')+'">'+o[1]+'</button>').join('')+'<button data-q="'+q[0]+'" data-a="" title="Antwoord wissen">—</button></div></div>'})});
+ return h+'</div>'}
+const isLate=a=>a.status!=='klaar'&&a.deadline&&a.deadline<TODAY();
+function actForm(){return'<div class="card"><h3>Nieuwe actie</h3><div class="hint">Elke actie heeft een eigenaar en een deadline.</div><div class="form"><label class="f">Actie<input type="text" id="na_t" placeholder="Wat moet er gebeuren?"></label><label class="f">Domein<select id="na_d">'+CPI_D().map(d=>'<option value="'+d[0]+'">'+esc(d[1])+'</option>').join('')+'</select></label><label class="f">Eigenaar<input type="text" id="na_e" placeholder="Functie of naam"></label><label class="f">Deadline<input type="date" id="na_dl"></label><label class="f">Horizon<select id="na_h"><option value="30">30 dagen</option><option value="60">60 dagen</option><option value="90">90 dagen</option></select></label><label class="f">Prioriteit<select id="na_p"><option>Hoog</option><option selected>Midden</option><option>Laag</option></select></label></div><div class="row" style="margin-top:10px"><button class="btn brown" data-act="addAct">Actie toevoegen</button><span class="note" id="na_err" style="color:var(--bad)"></span></div></div>'}
+function actTable(list){if(!list.length)return'<div class="empty">Nog geen acties.</div>';const dn=DOMN();return'<div class="scroll"><table><thead><tr><th>Actie</th><th>Domein</th><th>Eigenaar</th><th>Deadline</th><th>Horizon</th><th>Prioriteit</th><th>Status</th><th></th></tr></thead><tbody>'+list.map(a=>'<tr><td style="white-space:normal;min-width:240px">'+esc(a.titel)+'</td><td>'+esc(dn[a.domein]||a.domein)+'</td><td>'+esc(a.eigenaar||'—')+'</td><td>'+esc(a.deadline||'—')+' '+(isLate(a)?'<span class="tag bad">Te laat</span>':'')+'</td><td>'+a.horizon+' d</td><td>'+prioTag(a.prio)+'</td><td><button class="btn ghost sm" data-act="cycAct" data-id="'+a.id+'">'+(a.status==='open'?'Open':a.status==='bezig'?'Bezig':'Klaar')+'</button></td><td><button class="x" data-act="delAct" data-id="'+a.id+'" title="Verwijderen">✕</button></td></tr>').join('')+'</tbody></table></div>'}
+function pActie(){const open=S.acties.filter(a=>a.status!=='klaar').length;return actForm()+'<div class="sec">Acties ('+open+' open)</div><div class="card">'+actTable(S.acties)+'</div>'}
+function pRap(){const K=kpiList(),sg=signals(),C=cpi(),a=S.acties.filter(x=>x.status!=='klaar');
+ return'<div class="row no-print" style="margin-bottom:12px"><button class="btn brown" data-act="print">Afdrukken of opslaan als pdf</button></div><div class="card"><h3>Maandrapport '+esc(S.periode)+'</h3><div class="hint">'+TYPES[S.cfg.type]+' · '+sec().naam+'</div>'+
+ '<div class="scroll"><table><thead><tr><th>Indicator</th><th class="n">Waarde</th><th>Status</th><th>Doel</th></tr></thead><tbody>'+K.map(k=>'<tr><td>'+esc(k.naam)+'</td><td class="n"><b>'+esc(k.txt)+'</b></td><td><span class="tag '+(k.stat==='unk'||k.stat==='inf'?'':k.stat)+'">'+SL[k.stat]+'</span></td><td>'+esc(k.doel)+'</td></tr>').join('')+'</tbody></table></div>'+
+ '<h3 style="margin-top:16px">Performance Index</h3><p style="margin:4px 0">'+(C.total===null?'Niet beoordeelbaar (dekking '+Math.round(C.cov*100)+'%).':'Totaal '+fmt(C.total,0)+' van 100, niveau '+lvl(C.total)+'. Dekking '+Math.round(C.cov*100)+'%.')+'</p><div class="note">'+C.dom.map(d=>esc(d.naam)+': '+(d.ok?fmt(d.score,0):'niet beoordeelbaar')).join(' · ')+'</div>'+
+ '<h3 style="margin-top:16px">Signalen</h3>'+sigTable(sg.slice(0,8))+'<h3 style="margin-top:16px">Open acties</h3>'+actTable(a)+'</div>'}
+function pInst(){const sc=sec();
+ return'<div class="card" style="margin-bottom:14px"><h3>Praktijk</h3><div class="hint">Type en sector bepalen begrippen, indicatoren en vragen. Je gegevens blijven bewaard.</div><div class="form"><label class="f">Type<select data-cfg="type">'+Object.keys(TYPES).map(k=>'<option value="'+k+'" '+(S.cfg.type===k?'selected':'')+'>'+TYPES[k]+'</option>').join('')+'</select></label><label class="f">Sector<select data-cfg="sector">'+Object.keys(SEC).map(k=>'<option value="'+k+'" '+(S.cfg.sector===k?'selected':'')+'>'+SEC[k].naam+'</option>').join('')+'</select></label></div></div>'+
+ '<div class="card" style="margin-bottom:14px"><h3>Doelen</h3><div class="hint">Startwaarden voor '+sc.naam.toLowerCase()+'. Het zijn geen officiële normen: pas ze aan jouw praktijk aan.</div><div class="form">'+xin('doel.bez','Bezetting agenda, minstens','','%')+xin('doel.no','No-show, hoogstens','','%')+xin('doel.kost','Kostenratio, hoogstens','','%')+xin('doel.wacht','Wachttijd, hoogstens','','dagen')+xin('doel.verz','Afwezigheid, hoogstens','','%')+xin('doel.tev','Tevredenheid, minstens','','1 tot 5')+xin('doel.omzet','Omzet per maand, minstens (optioneel)','','€')+xin('doel.nieuw','Nieuwe '+sc.pats+' per maand, minstens (optioneel)','','aantal')+(sc.ex.dir?xin('doel.ex','Doel voor: '+sc.ex.lab,'',sc.ex.unit):'')+'</div><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="resetDoel">Doelen terugzetten naar de startwaarden</button></div></div>'+
+ '<div class="card"><h3>Gegevens</h3><div class="hint">Back-up maken, terugzetten of alles wissen. Gegevens staan alleen in deze browser.</div><div class="row"><button class="btn ghost" data-act="exp">Gegevens bewaren</button><button class="btn ghost" data-act="impJson">Gegevens laden</button><button class="btn ghost" data-act="clear" style="color:var(--bad)">Alles wissen</button></div><div class="note" style="margin-top:8px">Laatste back-up: '+(S.lastExport?esc(S.lastExport.slice(0,10)):'nog niet gemaakt')+'</div></div>'}
+function pImp(){return'<div class="card"><h3>Importeren uit Excel of CSV</h3><div class="hint">Eén rij per maand, met totalen. Scheidingsteken ; , of tab. Bewaar je Excel-bestand als CSV, plak de inhoud of kies het bestand.</div><div class="row" style="margin-bottom:8px"><input type="file" id="fi" accept=".csv,.txt,text/csv,text/plain" style="max-width:320px"><button class="btn ghost sm" data-act="tpl">Voorbeeldbestand tonen</button></div><textarea id="ta" style="height:200px;font-family:ui-monospace,Menlo,monospace;font-size:12px" placeholder="maand;slots;geboekt;noshow;omzet;kosten;nieuwe;wacht;afwezig;gepland;tev;klachten;incidenten;extra"></textarea><div class="row" style="margin-top:8px"><button class="btn brown" data-act="doImp">Importeren</button></div><div class="note" id="impMsg" style="margin-top:8px"></div></div><div class="card" style="margin-top:14px"><h3>Kolommen</h3><ul class="notes"><li><b>maand</b>: JJJJ-MM (bv. 2026-11). Verplicht.</li><li><b>slots</b> beschikbare plaatsen, <b>geboekt</b>, <b>noshow</b>, <b>omzet</b>, <b>kosten</b>.</li><li><b>nieuwe</b> nieuwe '+sec().pats+', <b>wacht</b> wachttijd in dagen, <b>afwezig</b> en <b>gepland</b> werkdagen, <b>tev</b> tevredenheid 1 tot 5, <b>klachten</b>, <b>incidenten</b>, <b>extra</b> = '+esc(sec().ex.lab)+'.</li><li>Lege cellen blijven onbekend. De laatste maand wordt als huidige periode geladen.</li><li>Namen of gegevens van patiënten horen niet in het bestand.</li></ul></div>'}
+function pOver(){return'<div class="card"><h3>Wat dit model is</h3><p>Een intern hulpmiddel om een praktijk te sturen op samengevatte cijfers: agenda en capaciteit, financiën, '+sec().pats+', team en een Performance Index met actieplan. Het past zich aan aan het type praktijk (solo of groep) en de sector.</p><p>Het is geen patiëntendossier, geen boekhouding, geen toets aan wet- of reglementering en geen medisch of financieel advies.</p><h3>Gegevens en privacy</h3><p>Alle gegevens blijven in je eigen browser. Er gaat niets naar een server. Voer geen namen of persoonsgegevens van patiënten in, enkel totalen. Maak regelmatig een back-up.</p><h3>Doelen en score</h3><p>De doelen zijn startwaarden die je zelf aanpast, geen officiële normen. De Performance Index is een eigen managementinstrument en niet wetenschappelijk gevalideerd.</p><p class="note">Uitgegeven door DanYuZen CommV, Tervantstraat 257, 3583 Paal. Contact: info@danyuzen.com.</p></div>'}
+const VIEWS={dir:pDir,invoer:pInvoer,scen:pScen,scan:pScan,actie:pActie,rap:pRap,inst:pInst,imp:pImp,over:pOver};
+function render(){shell();
+ if(!S.cfg){$('#view').innerHTML=pSetup();return}
+ $('#view').innerHTML=subbar()+VIEWS[page]()+disc();
+ if(page==='invoer')updLive()}
+function updLive(){const e=$('#live');if(e)e.innerHTML=liveHtml();
+ // alleen-lezen totalen verversen na wijziging in de tabel per behandelaar
+ document.querySelectorAll('input[data-x^="in."]').forEach(i=>{const k=i.dataset.x.split('.')[1];if(fromBeh(k)){i.value=eff()[k];i.readOnly=true;i.style.background='#F6EEE7'}else if(i.readOnly){i.readOnly=false;i.style.background=''}})}
+
+// ---------- voorbeeldgegevens ----------
+function demo(){const T={kine:32,logo:40,tandarts:85,huisarts:32,dierenarts:60}[S.cfg.sector]||35,g=isG();
+ const mk=(sl,bez,no,tar,kost,extra)=>{const gb=Math.round(sl*bez),ns=Math.round(gb*no),uit=gb-ns;return{slots:String(sl),geboekt:String(gb),noshow:String(ns),omzet:String(Math.round(uit*tar)),kosten:String(Math.round(uit*tar*kost)),nieuwe:String(g?24:9),wacht:String(g?9:6),afwezig:g?'4':'1',gepland:g?'66':'21',tev:'4.4',klach:'1',inc:'0',ex:extra}};
+ const ex={kine:'9',logo:'18',tandarts:'62',huisarts:'24',dierenarts:'12'}[S.cfg.sector];
+ if(g){S.beh=[{n:'Behandelaar 1',slots:'150',geboekt:'132',noshow:'6',omzet:String(Math.round(126*T))},{n:'Behandelaar 2',slots:'150',geboekt:'120',noshow:'9',omzet:String(Math.round(111*T))},{n:'Behandelaar 3',slots:'120',geboekt:'78',noshow:'7',omzet:String(Math.round(71*T))}];
+  S.in=Object.assign(IN0(),mk(420,0.786,0.05,T,0.74,ex),{slots:'',geboekt:'',noshow:'',omzet:''});S.in.kosten=String(Math.round((126+111+71)*T*0.74))}
+ else S.in=Object.assign(IN0(),mk(160,0.84,0.055,T,0.68,ex));
+ S.periode=MONTH();S.hist={};
+ const base=g?{slots:420,b:.76,n:.06}:{slots:160,b:.8,n:.07};
+ [3,2,1].forEach((k,i)=>{const d=new Date();d.setMonth(d.getMonth()-k);const m=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(m<S.periode)S.hist[m]=Object.assign(IN0(),mk(base.slots,base.b+0.02*i,base.n-0.004*i,T,0.72,ex))});
+ S.scan={a1:2,a2:1,f1:2,f2:1,p1:1,p2:2,k1:2,k2:1,o1:2,o2:1,s1:1,s2:0,m1:1,m2:1,d1:1,d2:2};
+ applyDefaults();S.acties=[]}
+
+// ---------- CSV-import ----------
+const ALIAS={maand:'maand',periode:'maand',month:'maand',slots:'slots',beschikbaar:'slots',beschikbareplaatsen:'slots',plaatsen:'slots',geboekt:'geboekt',afspraken:'geboekt',noshow:'noshow','no-show':'noshow',no_show:'noshow',noshows:'noshow',omzet:'omzet',kosten:'kosten',nieuwe:'nieuwe',nieuwepatienten:'nieuwe',wacht:'wacht',wachttijd:'wacht',afwezig:'afwezig',afwezigheid:'afwezig',gepland:'gepland',tev:'tev',tevredenheid:'tev',klachten:'klach',klach:'klach',incidenten:'inc',inc:'inc',extra:'ex',ex:'ex'};
+function parseCsv(text){const res={rows:[],errors:[]};const lines=String(text||'').replace(/\r/g,'').split('\n').filter(l=>l.trim()!=='');
+ if(lines.length<2){res.errors.push('Het bestand heeft minstens een kopregel en één gegevensrij nodig.');return res}
+ const cnt=(s,c)=>s.split(c).length-1;const d=[';','\t',','].reduce((a,c)=>cnt(lines[0],c)>cnt(lines[0],a)?c:a,';');
+ const split=l=>{const o=[];let cur='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'&&l[i+1]==='"'){cur+='"';i++}else if(ch==='"')q=false;else cur+=ch}else if(ch==='"')q=true;else if(ch===d){o.push(cur);cur=''}else cur+=ch}o.push(cur);return o.map(x=>x.trim())};
+ const head=split(lines[0]).map(h=>ALIAS[h.toLowerCase().replace(/[\s]/g,'')]||null);
+ if(head.indexOf('maand')===-1){res.errors.push('Kolom “maand” ontbreekt in de kopregel.');return res}
+ for(let i=1;i<lines.length;i++){const c=split(lines[i]),row={};let bad=null;
+  head.forEach((h,j)=>{if(h&&c[j]!==undefined)row[h]=c[j]});
+  let m=String(row.maand||'').trim();let mm=m.match(/^(\d{4})-(\d{1,2})(-\d{1,2})?$/);if(!mm){const m2=m.match(/^(\d{1,2})[\/-](\d{4})$/);if(m2)mm=[null,m2[2],m2[1]]}
+  if(!mm){res.errors.push('Rij '+(i+1)+': maand “'+m+'” is niet herkend (gebruik JJJJ-MM).');continue}
+  const mo=+mm[2];if(mo<1||mo>12){res.errors.push('Rij '+(i+1)+': ongeldige maand.');continue}
+  row.maand=mm[1]+'-'+String(mo).padStart(2,'0');
+  Object.keys(row).forEach(k=>{if(k==='maand')return;const v=pn(row[k]);if(row[k]==='')return;if(isNaN(v)){bad=k;}else if(v<0)bad=k});
+  if(bad){res.errors.push('Rij '+(i+1)+': ongeldige of negatieve waarde in “'+bad+'”.');continue}
+  const a=num(row.geboekt),s=num(row.slots),n=num(row.noshow);
+  if(a!==null&&s!==null&&a>s){res.errors.push('Rij '+(i+1)+': meer geboekt dan beschikbaar.');continue}
+  if(a!==null&&n!==null&&n>a){res.errors.push('Rij '+(i+1)+': meer no-shows dan geboekt.');continue}
+  res.rows.push(row)}
+ return res}
+function applyImport(rows){const sorted=rows.slice().sort((a,b)=>a.maand<b.maand?-1:1);
+ sorted.forEach(r=>{const o=IN0();Object.keys(o).forEach(k=>{if(r[k]!==undefined&&r[k]!=='')o[k]=String(r[k]).trim()});S.hist[r.maand]=o});
+ const last=sorted[sorted.length-1];if(last){S.in=Object.assign(IN0(),S.hist[last.maand]);S.periode=last.maand;delete S.hist[last.maand]}
+ // groepspraktijk: tabel per behandelaar wissen zodat de geïmporteerde totalen gelden
+ if(isG())S.beh.forEach(b=>{b.slots='';b.geboekt='';b.noshow='';b.omzet=''})}
+
+// ---------- acties ----------
+function modal(t,b,a){$('#mt').textContent=t;$('#mb').innerHTML=b;$('#ma').innerHTML=a;$('#modal').classList.add('on')}
+const closeM=()=>$('#modal').classList.remove('on');
+async function copy(txt,btn){try{await navigator.clipboard.writeText(txt);btn.textContent='Gekopieerd ✓'}catch(e){btn.textContent='Selecteer en kopieer zelf'}}
+const ACT={
+ start(){S.cfg={type:setupSel.type,sector:setupSel.sector};applyDefaults();S.beh=[BEH0('Behandelaar 1'),BEH0('Behandelaar 2')];save();page='dir';render()},
+ startDemo(){S.cfg={type:setupSel.type,sector:setupSel.sector};demo();save();page='dir';render()},
+ demo(){demo();save();render()},
+ snap(){const e=eff();S.hist[S.periode]=Object.assign({},e);save();render();toast('Periode '+S.periode+' vastgelegd')},
+ addBeh(){S.beh.push(BEH0('Behandelaar '+(S.beh.length+1)));save();render()},
+ delBeh(el){const i=+el.dataset.i;if(S.beh.length>1){S.beh.splice(i,1);save();render()}},
+ addAct(){const t=($('#na_t').value||'').trim();if(!t){$('#na_err').textContent='Geef de actie een naam.';return}
+  S.acties.push({id:uid(),titel:t,domein:$('#na_d').value,eigenaar:($('#na_e').value||'').trim(),deadline:$('#na_dl').value,horizon:+$('#na_h').value,prio:$('#na_p').value,status:'open'});save();render()},
+ cycAct(el){const a=S.acties.find(x=>x.id===el.dataset.id);if(a){a.status=a.status==='open'?'bezig':a.status==='bezig'?'klaar':'open';save();render()}},
+ delAct(el){S.acties=S.acties.filter(x=>x.id!==el.dataset.id);save();render()},
+ sig2act(){let n=0;signals().filter(s=>s.prio==='Hoog').forEach(s=>{const t='Opvolgen: '+s.tekst;if(!S.acties.some(a=>a.titel===t)){S.acties.push({id:uid(),titel:t,domein:'ag',eigenaar:s.eig,deadline:addDays(TODAY(),30),horizon:30,prio:'Hoog',status:'open'});n++}});save();render();toast(n+' actie(s) toegevoegd')},
+ resetDoel(){applyDefaults();save();render()},
+ print(){window.print()},
+ exp(){const j=JSON.stringify(S,null,1);S.lastExport=new Date().toISOString();save();modal('Gegevens bewaren','<div class="note" style="margin-bottom:8px">Kopieer deze tekst en bewaar ze in een bestand. Via “Gegevens laden” zet je ze later terug.</div><textarea id="ta" readonly style="height:260px;font-family:ui-monospace,Menlo,monospace;font-size:12px">'+esc(j)+'</textarea>','<button class="btn" id="cp">Kopieer</button><button class="btn ghost" id="cl">Sluiten</button>');$('#cp').onclick=e=>copy(j,e.target);$('#cl').onclick=()=>{closeM();render()};$('#ta').onclick=e=>e.target.select()},
+ impJson(){modal('Gegevens laden','<div class="note" style="margin-bottom:8px">Plak hier eerder bewaarde gegevens.</div><textarea id="ta" style="height:260px;font-family:ui-monospace,Menlo,monospace;font-size:12px"></textarea><div class="note" id="er" style="color:var(--bad)"></div>','<button class="btn" id="ap">Toepassen</button><button class="btn ghost" id="cl">Annuleren</button>');$('#cl').onclick=closeM;$('#ap').onclick=()=>{try{const o=JSON.parse($('#ta').value);if(!o||typeof o!=='object'||!o.in||!o.cfg||!SEC[o.cfg.sector]||!TYPES[o.cfg.type])throw 0;lsSet(JSON.stringify(o));load();closeM();page='dir';render()}catch(e){$('#er').textContent='Dit lijkt geen geldige gegevens van deze cockpit.'}}},
+ clear(){modal('Alles wissen','<p>Alle gegevens in deze cockpit worden gewist. Dit kan niet ongedaan gemaakt worden. Maak eerst een back-up als je ze wil bewaren.</p>','<button class="btn" style="background:var(--bad)" id="ok">Ja, alles wissen</button><button class="btn ghost" id="cl">Annuleren</button>');$('#cl').onclick=closeM;$('#ok').onclick=()=>{S=S0();save();closeM();page='dir';render()}},
+ tpl(){const sc=sec();$('#ta').value='maand;slots;geboekt;noshow;omzet;kosten;nieuwe;wacht;afwezig;gepland;tev;klachten;incidenten;extra\n2026-09;160;128;7;3900;2650;8;6;1;21;4,4;1;0;\n2026-10;160;134;6;4100;2700;9;5;0;22;4,5;0;0;'},
+ doImp(){const r=parseCsv($('#ta').value);const m=$('#impMsg');if(!r.rows.length){m.style.color='var(--bad)';m.textContent=r.errors.join(' ')||'Geen bruikbare rijen gevonden.';return}
+  applyImport(r.rows);save();m.style.color=r.errors.length?'var(--warn)':'var(--ok)';m.textContent=r.rows.length+' maand(en) geïmporteerd.'+(r.errors.length?' Overgeslagen: '+r.errors.join(' '):'')+' De laatste maand staat nu als huidige periode.';}
+};
+let toastT;function toast(t){modal('',esc(t),'');$('#mt').textContent='';clearTimeout(toastT);toastT=setTimeout(closeM,1400)}
+
+// ---------- events ----------
+document.addEventListener('click',e=>{
+ const q=e.target.closest('[data-q]');if(q){const id=q.dataset.q,a=q.dataset.a;if(a==='')delete S.scan[id];else S.scan[id]=Number(a);save();render();return}
+ const ty=e.target.closest('[data-ty]');if(ty){setupSel.type=ty.dataset.ty;render();return}
+ const se=e.target.closest('[data-se]');if(se){setupSel.sector=se.dataset.se;render();return}
+ const act=e.target.closest('[data-act]');if(act&&ACT[act.dataset.act]){ACT[act.dataset.act](act);return}
+ const go=e.target.closest('[data-go]');if(go){page=go.dataset.go;render();window.scrollTo(0,0);return}
+ if(e.target.id==='modal')closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('xk')){const g=e.target.dataset.go;if(g){page=g;render()}}});
+document.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.x){setP(el.dataset.x,el.value);save();if(el.dataset.r){const v=$('#v_'+el.dataset.x);if(v)v.textContent=fmt(num(el.value)||0,0);const w=$('#scWrap');if(w)w.innerHTML=scenOut()}else if(page==='invoer')updLive();return}
+ if(el.dataset.b){const[i,f]=el.dataset.b.split('.');S.beh[+i][f]=el.value;save();updLive();return}});
+document.addEventListener('change',e=>{const el=e.target;
+ if(el.dataset.x&&el.dataset.x==='periode'){S.periode=el.value||MONTH();save();render();return}
+ if(el.dataset.x&&page==='scen'&&!el.dataset.r){render();return}
+ if(el.dataset.cfg){S.cfg[el.dataset.cfg]=el.value;if(el.dataset.cfg==='sector')applyDefaults();save();render();return}
+ if(el.id==='fi'&&el.files&&el.files[0]){const fr=new FileReader();fr.onload=()=>{$('#ta').value=String(fr.result||'')};fr.readAsText(el.files[0])}});
+$('#bExp').onclick=()=>ACT.exp();$('#bImp').onclick=()=>ACT.impJson();
+
+// test-haak (alleen gebruikt door de geautomatiseerde tests)
+if(typeof window!=='undefined')window.__ZP={calc,kpiList,cpi,signals,checks,scenario,capacity,parseCsv,applyImport,demo,eff,render,pages:VIEWS,get S(){return S},set S(v){S=v},setCfg(c){S.cfg=c;applyDefaults()},go(p){page=p},load,save};
+load();render();
+})();
+</script>
+</body>
+</html>

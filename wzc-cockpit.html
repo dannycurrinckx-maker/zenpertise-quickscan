@@ -133,6 +133,7 @@ a{color:var(--brown)}
 <aside class="side">
  <div class="logo"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#6B4A33"/><path d="M9 21c2-7 6-9 14-9-1 8-5 11-12 11M9 23c2-4 5-7 9-9" fill="none" stroke="#F3E6D8" stroke-width="1.8" stroke-linecap="round"/></svg><div>Zenpertise<small>OS Care</small></div></div>
  <nav id="nav" style="display:flex;flex-direction:column;gap:4px"></nav>
+ <a class="btn ghost" href="dashboard.html" style="text-decoration:none;text-align:center;margin-top:10px">← Terug naar het overzicht</a>
  <div class="sidecard">
   <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>
   <b>Jouw gegevens</b>
@@ -304,7 +305,7 @@ const X0=()=>({
  periode:TODAY().slice(0,7),rol:'ceo',afdSel:0,toonAlles:false,lastExport:'',
  opBedden:'',doelBez:'95',vteDoel:'',
  fin:{dagenMaand:'',bdW:'',bdB:'',omzB:'',omzW:'',pkB:'',pkW:'',okB:'',okW:'',vteB:'',vteW:'',interim:'',overuren:''},
- hr:{fullTime:'38',contract:'',gepland:'',ziek:'',verzuimManueel:'',doelVerz:'6',vacatures:'',uitstroom:''},
+ hr:{fullTime:'38',contract:'',gepland:'',ziek:'',verzuimManueel:'',doelVerz:'6',vacatures:'',uitstroom:'',verlof:'',feest:''},
  kw:{val:'',med:'',klacht:'',decubitus:'',tevreden:''},
  fac:[
   {id:'f1',naam:'Brandveiligheid (keuring en oefening)',status:'onbekend',vervalt:'',eigenaar:''},
@@ -571,7 +572,15 @@ const DISCL='Dit model is een intern hulpmiddel voor planning en sturing. Het le
 function hrCalc(){const H=S.x.hr,ft=pn(H.fullTime),c=pn(H.contract),g=pn(H.gepland),z=pn(H.ziek),vm=pn(H.verzuimManueel);
  const vte=(ft>0&&c!==null)?c/ft:null;let verz=null,bron='';
  if(g>0&&z!==null){verz=z/g*100;bron='ziekte-uren ÷ geplande uren'}else if(vm!==null){verz=vm;bron='manueel ingevuld'}
- return{vte,verz,bron,doel:pn(H.doelVerz),vac:pn(H.vacatures),uit:pn(H.uitstroom)}}
+ const ver=pn(H.verlof),fes=pn(H.feest);let verlPct=null,afw=null;
+ if(g>0&&(ver!==null||fes!==null)){verlPct=((ver||0)+(fes||0))/g*100;afw=(verz===null?0:verz)+verlPct}
+ return{vte,verz,bron,doel:pn(H.doelVerz),vac:pn(H.vacatures),uit:pn(H.uitstroom),ver,fes,verlPct,afw,vteUit:(vte!==null&&verlPct!==null)?vte*verlPct/100:null}}
+// Belgische wettelijke feestdagen (10) in een maand; Pasen berekend (Gregoriaanse computus)
+function feestdagenIn(per){const y=+per.slice(0,4),m=+per.slice(5,7);if(!(y>1900&&m>=1&&m<=12))return[];
+ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,mm=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*mm+114)/31),da=((h+l-7*mm+114)%31)+1;
+ const pasen=new Date(Date.UTC(y,mo-1,da)),plus=n=>new Date(pasen.getTime()+n*864e5);
+ const L=[[new Date(Date.UTC(y,0,1)),'Nieuwjaar'],[plus(1),'Paasmaandag'],[new Date(Date.UTC(y,4,1)),'Feest van de Arbeid'],[plus(39),'O.L.H. Hemelvaart'],[plus(50),'Pinkstermaandag'],[new Date(Date.UTC(y,6,21)),'Nationale feestdag'],[new Date(Date.UTC(y,7,15)),'O.L.V. Hemelvaart'],[new Date(Date.UTC(y,10,1)),'Allerheiligen'],[new Date(Date.UTC(y,10,11)),'Wapenstilstand'],[new Date(Date.UTC(y,11,25)),'Kerstdag']];
+ return L.filter(x=>x[0].getUTCMonth()+1===m).map(x=>({dag:x[0].getUTCDate(),naam:x[1],wd:x[0].getUTCDay()}))}
 function finCalc(){const F=S.x.fin,g=k=>pn(F[k]);
  const dm=g('dagenMaand'),bed=xBeds(),bdW=g('bdW'),bdB=g('bdB'),omzB=g('omzB'),omzW=g('omzW'),pkB=g('pkB'),pkW=g('pkW'),okB=g('okB'),okW=g('okW'),vteB=g('vteB');
  let vteW=g('vteW');const vteAuto=vteW===null&&R.D.aanw!==null;if(vteAuto)vteW=R.D.aanw;
@@ -595,6 +604,8 @@ function kpiList(){
  add({id:'vte',dom:'zorg',naam:'Zorgpersoneel (VTE)',val:aw,txt:aw===null?'Onbekend':fmt(aw)+' / '+fmt(tg)+' VTE',sub:aw===null?'personeel nog niet volledig ingevuld':(sal>=0?'geen tekort':fmt(Math.abs(sal))+' VTE tekort'),doel:(useS?'intern streefdoel ':'basisnorm ')+fmt(tg)+' VTE',stat:aw===null?'unk':sal>=0?'ok':(sal>=-0.05*tg?'warn':'bad'),def:'Aanwezige zorg-VTE ÷ doel. Basisnorm = Σ(bewoners per Katz-categorie × norm) ÷ 30',bron:'Invoer: personeel per afdeling',link:'pers'});
  const dv=H.doel;
  add({id:'verz',dom:'hr',naam:'Verzuim',val:H.verz,txt:H.verz===null?'Onbekend':fmt(H.verz,1)+'%',sub:H.verz===null?'vul ziekte-uren en geplande uren in':H.bron,doel:dv!==null?'≤ '+fmt(dv,1)+'%':'niet ingesteld',stat:(H.verz===null||dv===null)?'unk':H.verz<=dv?'ok':H.verz<=dv+2?'warn':'bad',def:'Ziekte-uren ÷ geplande uren × 100',bron:'Personeel & inzet',link:'pers'});
+ if(H.verlPct!==null){const eff=aw!==null?aw*(1-H.afw/100):null,se=eff!==null?eff-tg:null;
+  add({id:'vteEff',dom:'hr',naam:'Zorg-VTE na verlof en verzuim',val:eff,txt:eff===null?'Onbekend':fmt(eff)+' / '+fmt(tg)+' VTE',sub:eff===null?'aanwezige VTE nog niet ingevuld':`afwezigheid ${fmt(H.afw,1)}% (verzuim ${fmt(H.verz||0,1)}% + verlof en feestdagen ${fmt(H.verlPct,1)}%)`+(se<0?`, ${fmt(Math.abs(se))} VTE tekort`:''),doel:(useS?'intern streefdoel ':'basisnorm ')+fmt(tg)+' VTE',stat:eff===null?'unk':se>=0?'ok':(se>=-0.05*tg?'warn':'bad'),def:'Aanwezige zorg-VTE × (1 − (verzuim% + verlof en feestdagen%)). Schatting met het gemiddelde van de instelling',bron:'Personeel & inzet',link:'pers'})}
  const pa=F.pkAfw;
  add({id:'pkAfw',dom:'fin',naam:'Afwijking personeelsbudget',val:pa,txt:pa===null?'Onbekend':sgn(pa,1)+'%',sub:pa===null?'vul begroot en werkelijk in':`${F.pkAfwAbs>=0?'+':'−'}€ ${fmt(Math.abs(F.pkAfwAbs),0)} t.o.v. begroting`,doel:'binnen ± 2%',stat:pa===null?'unk':pa<=2?'ok':pa<=5?'warn':'bad',def:'(werkelijke − begrote personeelskosten) ÷ begrote personeelskosten × 100',bron:'Financiën',link:'fin'});
  const kwA=X.acties.filter(a=>a.domein==='kw'&&a.status!=='klaar'),kwL=kwA.filter(isLate);
@@ -643,10 +654,10 @@ const lvl=s=>s===null?'Niet beoordeelbaar':s>=75?'Sterk':s>=50?'In ontwikkeling'
 const lvlK=s=>s===null?'':s>=75?'ok':s>=50?'warn':'bad';
 
 // ---------- signalen ----------
-const OWN={bez:'Directeur zorg',vte:'Directeur zorg',verz:'HR-verantwoordelijke',pkAfw:'Financieel verantwoordelijke',kwOpen:'Kwaliteitsverantwoordelijke',tekort:'Afdelingshoofd',fac:'Facilitair verantwoordelijke'};
-const STEP={bez:'Instroom en wachtlijst bekijken en de afwijking verklaren',vte:'Rooster en invulling van open VTE bekijken; vacatures of interim afwegen',verz:'Verzuimgesprekken inplannen en oorzaken per afdeling bekijken',pkAfw:'Afwijking verklaren (volume of prijs) en bijsturing afspreken',kwOpen:'Achterstallige acties afwerken of herplannen met een nieuwe deadline',tekort:'Dienstbezetting bijsturen',fac:'Achterstallige controles inplannen en uitvoeren'};
-const ASK={bez:'Bijsturen op instroom of de capaciteit aanpassen?',vte:'Extra inzet of herverdeling goedkeuren?',verz:'Welke maatregel krijgt voorrang?',pkAfw:'Het budget aanpassen of de oorzaak wegnemen?',kwOpen:'Welke acties krijgen extra capaciteit?',tekort:'Welke afdeling krijgt eerst versterking?',fac:'Wie voert de controle uit en tegen welke datum?'};
-const REL={ceo:null,zorg:['bez','vte','tekort','kwOpen','data'],afd:['tekort','vte'],kw:['kwOpen','scan','tekort'],hr:['verz','vte'],fin:['pkAfw','bez'],fac:['fac','scan']};
+const OWN={bez:'Directeur zorg',vte:'Directeur zorg',verz:'HR-verantwoordelijke',vteEff:'HR-verantwoordelijke',pkAfw:'Financieel verantwoordelijke',kwOpen:'Kwaliteitsverantwoordelijke',tekort:'Afdelingshoofd',fac:'Facilitair verantwoordelijke'};
+const STEP={bez:'Instroom en wachtlijst bekijken en de afwijking verklaren',vte:'Rooster en invulling van open VTE bekijken; vacatures of interim afwegen',verz:'Verzuimgesprekken inplannen en oorzaken per afdeling bekijken',vteEff:'Verlofplanning en vervanging per afdeling bekijken voor de drukke maanden en feestdagen; interim of herverdeling afwegen',pkAfw:'Afwijking verklaren (volume of prijs) en bijsturing afspreken',kwOpen:'Achterstallige acties afwerken of herplannen met een nieuwe deadline',tekort:'Dienstbezetting bijsturen',fac:'Achterstallige controles inplannen en uitvoeren'};
+const ASK={bez:'Bijsturen op instroom of de capaciteit aanpassen?',vte:'Extra inzet of herverdeling goedkeuren?',verz:'Welke maatregel krijgt voorrang?',vteEff:'Hoe wordt het verlof en de feestdagenbezetting gedekt?',pkAfw:'Het budget aanpassen of de oorzaak wegnemen?',kwOpen:'Welke acties krijgen extra capaciteit?',tekort:'Welke afdeling krijgt eerst versterking?',fac:'Wie voert de controle uit en tegen welke datum?'};
+const REL={ceo:null,zorg:['bez','vte','tekort','kwOpen','data'],afd:['tekort','vte'],kw:['kwOpen','scan','tekort'],hr:['verz','vteEff','vte'],fin:['pkAfw','bez'],fac:['fac','scan']};
 const ROLES={ceo:'CEO / directie',zorg:'Directeur zorg',afd:'Afdelingshoofd',kw:'Kwaliteit',hr:'HR',fin:'Finance',fac:'Facilitair'};
 function signals(){const out=[],K=kpiList();
  K.forEach(k=>{if(k.stat==='bad'||k.stat==='warn')out.push({k:k.id,dom:DOMN[k.dom],prio:k.stat==='bad'?'Hoog':'Midden',tekst:`${k.naam}: ${k.txt}`,ctx:`${k.sub}. Doel: ${k.doel}.`,eig:OWN[k.id],stap:STEP[k.id],vraag:ASK[k.id],link:k.link})});
@@ -660,7 +671,7 @@ function signals(){const out=[],K=kpiList();
  const ord={Hoog:0,Midden:1,Laag:2};return out.sort((a,b)=>ord[a.prio]-ord[b.prio])}
 
 // ---------- gegevenscontrole ----------
-const FLAB={'opBedden':'Operationele bedden','doelBez':'Doel bezetting','vteDoel':'Intern streefdoel VTE','fin.dagenMaand':'Dagen in de maand','fin.bdW':'Bewonersdagen werkelijk','fin.bdB':'Bewonersdagen begroot','fin.omzB':'Omzet begroot','fin.omzW':'Omzet werkelijk','fin.pkB':'Personeelskosten begroot','fin.pkW':'Personeelskosten werkelijk','fin.okB':'Overige kosten begroot','fin.okW':'Overige kosten werkelijk','fin.vteB':'Begrote VTE','fin.vteW':'Werkelijke VTE','fin.interim':'Interimuren','fin.overuren':'Overuren','hr.fullTime':'Voltijdse arbeidsduur','hr.contract':'Contracturen','hr.gepland':'Geplande uren','hr.ziek':'Ziekte-uren','hr.verzuimManueel':'Verzuim manueel','hr.doelVerz':'Doel verzuim','hr.vacatures':'Open vacatures','hr.uitstroom':'Uitstroom','kw.val':'Valincidenten','kw.med':'Medicatie-incidenten','kw.klacht':'Klachten','kw.decubitus':'Decubitus','kw.tevreden':'Tevredenheid'};
+const FLAB={'opBedden':'Operationele bedden','doelBez':'Doel bezetting','vteDoel':'Intern streefdoel VTE','fin.dagenMaand':'Dagen in de maand','fin.bdW':'Bewonersdagen werkelijk','fin.bdB':'Bewonersdagen begroot','fin.omzB':'Omzet begroot','fin.omzW':'Omzet werkelijk','fin.pkB':'Personeelskosten begroot','fin.pkW':'Personeelskosten werkelijk','fin.okB':'Overige kosten begroot','fin.okW':'Overige kosten werkelijk','fin.vteB':'Begrote VTE','fin.vteW':'Werkelijke VTE','fin.interim':'Interimuren','fin.overuren':'Overuren','hr.fullTime':'Voltijdse arbeidsduur','hr.contract':'Contracturen','hr.gepland':'Geplande uren','hr.ziek':'Ziekte-uren','hr.verlof':'Vakantie- en verlofuren','hr.feest':'Feestdaguren','hr.verzuimManueel':'Verzuim manueel','hr.doelVerz':'Doel verzuim','hr.vacatures':'Open vacatures','hr.uitstroom':'Uitstroom','kw.val':'Valincidenten','kw.med':'Medicatie-incidenten','kw.klacht':'Klachten','kw.decubitus':'Decubitus','kw.tevreden':'Tevredenheid'};
 function checks(){const X=S.x,o=[],T=R.T,bed=xBeds();
  Object.keys(FLAB).forEach(p=>{const raw=xv(p);if(raw==='')return;const v=pn(raw);if(v===null)o.push({l:'bad',t:`${FLAB[p]}: geen geldig getal (“${raw}”). Komma of punt mag.`});else if(v<0)o.push({l:'bad',t:`${FLAB[p]}: negatieve waarde niet toegelaten.`})});
  const sb=sum(S.afd.map(a=>+a.bedden||0));if(sb!==+S.wzc.bedden)o.push({l:'warn',t:`De som van de afdelingsbedden (${sb}) komt niet overeen met de bedden van de instelling (${S.wzc.bedden}).`});
@@ -668,6 +679,7 @@ function checks(){const X=S.x,o=[],T=R.T,bed=xBeds();
  S.afd.forEach(a=>{const c=sum(a.k.map(v=>+v||0));if(c>(+a.bedden||0))o.push({l:'bad',t:`${a.naam||'Afdeling'}: meer bewoners (${c}) dan bedden (${a.bedden}).`});if(a.k.some(v=>v<0))o.push({l:'bad',t:`${a.naam||'Afdeling'}: negatief aantal bewoners in een Katz-categorie.`})});
  const H=X.hr,F=X.fin;if(pn(H.ziek)!==null&&pn(H.gepland)!==null&&pn(H.ziek)>pn(H.gepland))o.push({l:'bad',t:'Ziekte-uren zijn hoger dan de geplande uren.'});
  if(pn(F.bdW)!==null&&pn(F.dagenMaand)>0&&pn(F.bdW)>pn(F.dagenMaand)*bed)o.push({l:'bad',t:'Meer bewonersdagen dan mogelijk bij het aantal bedden en dagen.'});
+ if(pn(H.gepland)!==null&&(pn(H.ziek)||0)+(pn(H.verlof)||0)+(pn(H.feest)||0)>pn(H.gepland))o.push({l:'bad',t:'Ziekte-, verlof- en feestdaguren samen zijn hoger dan de geplande uren.'});
  if(!(pn(F.omzW)>0))o.push({l:'info',t:'Geen werkelijke omzet ingevuld: marge en kostenratio worden niet berekend.'});
  const n=X.norm;if(!n.bron||!n.versie||!n.geldig||!n.validator)o.push({l:'warn',t:'Normbron onvolledig: bron, versie, geldigheidsdatum en validatieverantwoordelijke zijn nodig bij Normen & bronnen.'});
  else if(n.geldig<TODAY())o.push({l:'bad',t:'De geldigheidsdatum van de gebruikte normen is verstreken.'});
@@ -753,21 +765,25 @@ function cpiMini(){const C=cpi();return`<div class="hint">${Math.round(C.cov*100
 function pPers(){
  const H=hrCalc(),D=R.D,X=S.x;
  const rows=R.rows.filter(r=>r.B>0);
- const tbl=rows.map((r,i)=>{const rt=D.ratio[i],all=!r.aanw.some(x=>x===null),a=all?sum(r.aanw):null,nd=sum(r.norm),dv=a!==null?a-nd:null,vA=rt?rt.vA:null,need=r.M+r.N;
-  return`<tr><td><b>${esc(r.naam||'Afdeling')}</b></td><td class="n">${r.C}</td><td class="n">${fmt(nd)}</td><td class="n">${a===null?'<span class="note">onbekend</span>':fmt(a)}</td><td class="n ${dv===null?'':dv<0?'neg':'pos'}">${dv===null?'–':sgn(dv,2)+(dv<0?' (tekort)':'')}</td><td class="n">${vA===null?'<span class="note">onbekend</span>':fmt(vA,0)}</td><td class="n">${need}</td><td class="n">${vA===null?'–':(vA===0?'<span class="neg">onberekenbaar (risico)</span>':fmt(r.C/vA,1))}</td><td>${pill(r.AH||'Onbekend')}</td></tr>`}).join('');
+ const tbl=rows.map((r,i)=>{const rt=D.ratio[i],all=!r.aanw.some(x=>x===null),a=all?sum(r.aanw):null,nd=sum(r.norm),dv=a!==null?a-nd:null,vA=rt?rt.vA:null,need=r.M+r.N,ea=(a!==null&&H.afw!==null)?a*(1-H.afw/100):null,ed=ea!==null?ea-nd:null;
+  return`<tr><td><b>${esc(r.naam||'Afdeling')}</b></td><td class="n">${r.C}</td><td class="n">${fmt(nd)}</td><td class="n">${a===null?'<span class="note">onbekend</span>':fmt(a)}</td><td class="n ${dv===null?'':dv<0?'neg':'pos'}">${dv===null?'–':sgn(dv,2)+(dv<0?' (tekort)':'')}</td><td class="n">${ea===null?'–':fmt(ea)}</td><td class="n ${ed===null?'':ed<0?'neg':'pos'}">${ed===null?'–':sgn(ed,2)+(ed<0?' (tekort)':'')}</td><td class="n">${vA===null?'<span class="note">onbekend</span>':fmt(vA,0)}</td><td class="n">${need}</td><td class="n">${vA===null?'–':(vA===0?'<span class="neg">onberekenbaar (risico)</span>':fmt(r.C/vA,1))}</td><td>${pill(r.AH||'Onbekend')}</td></tr>`}).join('');
  return`<div class="sec" style="margin-top:0">Verzuim en arbeidsvolume</div>
  <div class="g2"><div class="card"><h3>Gegevens</h3><div class="hint">Komma of punt is toegelaten. Laat leeg wat je niet weet.</div><div class="form">
  ${xin('hr.fullTime','Voltijdse arbeidsduur','38','uren per week')}${xin('hr.contract','Som van de contracturen','','uren per week')}
  ${xin('hr.gepland','Geplande uren in de periode')}${xin('hr.ziek','Ziekte-uren in de periode')}
  ${xin('hr.verzuimManueel','Verzuim, enkel als uren ontbreken','','%')}${xin('hr.doelVerz','Doel verzuim','6','%')}
- ${xin('hr.vacatures','Open vacatures','','VTE of aantal')}${xin('hr.uitstroom','Uitstroom laatste 12 maanden','','%')}</div></div>
+ ${xin('hr.verlof','Vakantie- en verlofuren in de periode','','uren')}${xin('hr.feest','Uren feestdagen in de periode','','uren')}
+ ${xin('hr.vacatures','Open vacatures','','VTE of aantal')}${xin('hr.uitstroom','Uitstroom laatste 12 maanden','','%')}</div>
+ <div class="hint" style="margin-top:8px">Geplande uren = alle contractuele uren in de periode, inclusief verlof, feestdagen en ziekte. Vul bij verlof de opgenomen vakantie- en verlofuren in en bij feestdagen de uren die door een wettelijke feestdag niet gewerkt worden. ${(()=>{const f=feestdagenIn(S.x.periode),mn=+S.x.periode.slice(5,7);const dn=['zo','ma','di','wo','do','vr','za'];return (f.length?`In deze maand vallen ${f.length} wettelijke feestdag(en): `+f.map(x=>`${x.dag} ${x.naam} (${dn[x.wd]})`).join(', ')+'. ':'In deze maand valt geen wettelijke feestdag. ')+([7,8,12].includes(mn)?'Juli, augustus en december zijn doorgaans verlofmaanden: plan de bezetting vooraf. ':'')})()}</div></div>
  <div class="card"><h3>Afgeleide cijfers</h3><div class="scroll"><table><tbody>
  ${rowKV('Contractuele VTE',H.vte===null?'onbekend':fmt(H.vte),'som contracturen ÷ voltijdse arbeidsduur')}
  ${rowKV('Verzuim',H.verz===null?'onbekend':fmt(H.verz,1)+'%',H.verz===null?'vul uren in':H.bron)}
+ ${rowKV('Verlof en feestdagen',H.verlPct===null?'onbekend':fmt(H.verlPct,1)+'%',H.verlPct===null?'vul geplande uren en verlof- of feestdaguren in':(H.vteUit!==null?'≈ '+fmt(H.vteUit)+' VTE minder beschikbaar':'uren ÷ geplande uren'))}
+ ${rowKV('Totale afwezigheid',H.afw===null?'onbekend':fmt(H.afw,1)+'%','verzuim + verlof + feestdagen')}
  ${rowKV('Aanwezige zorg-VTE (invoer)',D.aanw===null?'onbekend':fmt(D.aanw),'uit de afdelingsgegevens')}
  ${rowKV('Verschil contract en invoer',(H.vte!==null&&D.aanw!==null)?sgn(H.vte-D.aanw,2)+' VTE':'–','een groot verschil wijst op een verkeerde invoer of op niet-zorgfuncties')}
  </tbody></table></div></div></div>
- <div class="sec">Inzet per afdeling</div><div class="card"><div class="hint">Capaciteitsafwijking = beschikbare VTE − benodigde VTE (basisnorm). Een negatief getal is een tekort.</div><div class="scroll"><table><thead><tr><th>Afdeling</th><th class="n">Bewoners</th><th class="n">Benodigd (VTE)</th><th class="n">Beschikbaar (VTE)</th><th class="n">Afwijking</th><th class="n">Vroeg: aanwezig</th><th class="n">Vroeg: nodig</th><th class="n">Bewoners per medewerker</th><th>Dienstbezetting</th></tr></thead><tbody>${tbl||'<tr><td colspan="9" class="note">Geen afdelingen met bedden. Vul eerst de Invoer in.</td></tr>'}</tbody></table></div></div>`}
+ <div class="sec">Inzet per afdeling</div><div class="card"><div class="hint">Capaciteitsafwijking = beschikbare VTE − benodigde VTE (basisnorm). Een negatief getal is een tekort. De kolommen na verlof en verzuim gebruiken het gemiddelde percentage van de instelling voor alle afdelingen (schatting).</div><div class="scroll"><table><thead><tr><th>Afdeling</th><th class="n">Bewoners</th><th class="n">Benodigd (VTE)</th><th class="n">Beschikbaar (VTE)</th><th class="n">Afwijking</th><th class="n">Na verlof en verzuim (VTE)</th><th class="n">Afwijking na afwezigheid</th><th class="n">Vroeg: aanwezig</th><th class="n">Vroeg: nodig</th><th class="n">Bewoners per medewerker</th><th>Dienstbezetting</th></tr></thead><tbody>${tbl||'<tr><td colspan="11" class="note">Geen afdelingen met bedden. Vul eerst de Invoer in.</td></tr>'}</tbody></table></div></div>`}
 function pBronCheck(){
  const BR=[['O',.25,0,0],['A',1.2,1.05,0],['B',5,5.2,1.1],['C',5,6.2,1.6],['Cd',5,6.7,1.6],['D',1.2,5.2,2.6]];
  const eq=(a,b)=>Math.abs(a-b)<0.0005;
