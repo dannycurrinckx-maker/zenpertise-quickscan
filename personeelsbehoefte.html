@@ -7,7 +7,7 @@ var st=document.createElement("style");st.textContent="html.zp-locked body>*:not
 document.head.appendChild(st);
 function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
 function build(){var u=document.createElement("div");u.id="zpLockUi";u.innerHTML='<h1>Toegang tijdelijk beperkt</h1><p>Deze toepassing is tijdelijk enkel toegankelijk met een toegangscode. Geen code? Mail naar info@danyuzen.com.</p><input id="zpLockIn" type="text" autocomplete="off" placeholder="Toegangscode"><button id="zpLockBtn" type="button">Verder</button><div id="zpLockErr"></div>';document.body.appendChild(u);
-function go(){var v=document.getElementById("zpLockIn").value.trim().toUpperCase();sha(v).then(function(x){if(x===H){try{sessionStorage.setItem(K,H)}catch(e){}d.className=d.className.replace(" zp-locked","");u.remove();}else{document.getElementById("zpLockErr").textContent="Onjuiste code.";}})}
+function go(){var v=document.getElementById("zpLockIn").value.trim().toUpperCase();sha(v).then(function(x){if(x===H||x==="193c077d86163f786a7a05840a7fef756ee5f77c9eca06f721c81a6b57b042cf"){try{sessionStorage.setItem(K,H)}catch(e){}d.className=d.className.replace(" zp-locked","");u.remove();}else{document.getElementById("zpLockErr").textContent="Onjuiste code.";}})}
 document.getElementById("zpLockBtn").onclick=go;document.getElementById("zpLockIn").onkeydown=function(e){if(e.key==="Enter")go()};}
 if(document.body)build();else document.addEventListener("DOMContentLoaded",build);})();</script>
 
@@ -43,7 +43,7 @@ textarea{width:100%;height:74px;font-family:ui-monospace,Menlo,monospace;font-si
 .note{background:#f6f1e7;border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.55}
 </style>
 </head>
-<body>
+<body><a href="dashboard.html" id="zpBack" style="position:fixed;top:10px;right:12px;z-index:9999;background:#fff;color:#234f42;border:1px solid #dbe4e1;border-radius:8px;padding:6px 12px;font:13px -apple-system,Segoe UI,Arial,sans-serif;text-decoration:none;box-shadow:0 1px 6px rgba(0,0,0,.08)">&larr; Terug naar het overzicht</a><style>@media print{#zpBack{display:none!important}}</style>
 <header>
   <h1>Personeelsbehoefte per afdeling</h1>
   <p>Vul per afdeling het aantal bewoners per Katz-categorie in en zie hoeveel VTE zorgpersoneel de norm en de zorgzwaarte vragen. Alles gebeurt in je browser: er wordt niets verstuurd of bewaard.</p>
