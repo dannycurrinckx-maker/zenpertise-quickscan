@@ -719,7 +719,13 @@ function signals(){
   return out;
 }
 
-function vOverzicht(){
+function cockCard(){
+  const i=S.ctx.type==="instelling";
+  const a=i?["wzc-cockpit.html","Zenpertise OS Care","Open de WZC Cockpit","Personeelsformatie, Katz-norm, verlof en verzuim per afdeling."]:["praktijk-cockpit.html","Zenpertise OS Practice","Open de Praktijkcockpit","KPI's, signalen, Performance Index, capaciteit en actieplan voor je solo- of groepspraktijk."];
+  return `<div class="card" style="margin-bottom:14px"><div class="lbl">${a[1]}</div><div style="margin:6px 0 12px">${a[3]}</div><a href="${a[0]}" style="display:inline-block;text-decoration:none;background:var(--g);color:#fff;border-radius:8px;padding:8px 14px;font-size:13.5px">${a[2]}</a></div>`;
+}
+function vOverzicht(){ return cockCard()+vOverzicht0(); }
+function vOverzicht0(){
   const sc = sortedScans(), sig = signals();
   const t = today(), tr = S.today[t], topDone = tr ? tr.done.filter((x,i)=>x&&tr.top[i]).length : 0, topN = tr ? tr.top.filter(Boolean).length : 0;
   const open = openActs(), done = S.actions.length-open.length;
