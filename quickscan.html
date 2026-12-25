@@ -2160,7 +2160,7 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
       box.appendChild(mkBtn("\u{1FA7A}", "Praktijk", "Kinesist, logopedist, tandarts, huisarts of dierenarts", ["data-kind", "praktijk"], () => { scanCtx.kind = "praktijk"; renderSectorPicker(); }));
       box.appendChild(mkBtn("\u{1F3E0}", "Instelling", "Woonzorgcentrum of andere ouderenzorg-instelling", ["data-kind", "instelling"], () => { scanCtx.kind = "instelling"; scanCtx.type = "instelling"; renderSectorPicker(); }));
       box.appendChild(mkBtn("\u{1F441}", "Dashboard-demo bekijken", "Gratis voorbeeld met fictieve gegevens, niets wordt bewaard", ["data-ctx", "demo"], () => { window.location.href = "dashboard.html?demo=1"; }));
-      box.appendChild(mkBtn("\u{1F4CA}", "Direct naar het dashboard", "Overslaan van de scan: bekijk het betalende Zenpertise Dashboard en de prijzen", ["data-ctx", "dashboard"], () => { window.location.href = "prijzen.html"; }));
+      box.appendChild(mkBtn("\u{1F4CA}", "Direct naar het dashboard", "Overslaan van de scan: ga naar het Zenpertise Dashboard (met licentiecode of demo)", ["data-ctx", "dashboard"], () => { window.location.href = "dashboard.html"; }));
       sectorPicker.appendChild(box);
       return;
     }
@@ -2176,17 +2176,48 @@ if(document.body)build();else document.addEventListener("DOMContentLoaded",build
       chips.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;";
       box.appendChild(focusBox);
       focusBox.appendChild(chips);
-      const countFor = (mode) => {
-        if (isInstCtx) return null;
-        try { return buildFlatQuestions(key, { code: ctxCode(scanCtx.type), niveau: null, sector: key, mode: mode, focus: scanFocus }).length; } catch (e) { return null; }
+      // Exact aantal vragen zoals de scan ze straks echt stelt: [minimum, maximum].
+      // Dezelfde bouwfuncties als startScan; het maximum telt de vervolgvragen mee die enkel bij bepaalde
+      // antwoorden verschijnen (eigen tarief bij niet-geconventioneerd, 3 verdiepingsvragen bij een knelpunt).
+      // Bij een instelling met verdieping (afdeling, directie) is het maximum de volledige lijst.
+      const countFor = (mode, niv) => {
+        const keep = { fq: flatQuestions, ans: answers, pc: pijnpuntCategorie, sm: scanMode };
+        try {
+          scanMode = mode;
+          const env = { code: ctxCode(scanCtx.type), niveau: isInstCtx ? niv : null, sector: key, mode: mode, focus: scanFocus };
+          answers = {};
+          flatQuestions = buildFlatQuestions(key, env);
+          const min = flatQuestions.length;
+          let max = min;
+          if (isInstCtx) {
+            if (mode === "quick" && niv !== "team") max = buildFlatQuestions(key, Object.assign({}, env, { mode: "full", focus: [] })).length;
+          } else {
+            const cm = Object.keys(CONVENTIESTATUS_CODE_MAP).filter((k2) => CONVENTIESTATUS_CODE_MAP[k2] !== "geconventioneerd")[0];
+            if (cm) { answers = { ppConventiestatus: cm }; syncConventiestatusQuestion(); }
+            const pcs = Object.keys(PC_CODE_MAP.pcOp02);
+            let best = flatQuestions.length;
+            const baseNow = flatQuestions.slice();
+            pcs.forEach((p) => { flatQuestions = baseNow.slice(); answers = { pcOp02: p }; pijnpuntCategorie = null; syncPijnpuntQuestions(); if (flatQuestions.length > best) best = flatQuestions.length; });
+            max = best;
+          }
+          return [min, max];
+        } catch (e) { return null; } finally { flatQuestions = keep.fq; answers = keep.ans; pijnpuntCategorie = keep.pc; scanMode = keep.sm; }
+      };
+      const rangeTxt = (r) => (!r ? "" : r[0] === r[1] ? r[0] + " vragen" : "minimaal " + r[0] + " en maximaal " + r[1] + " vragen, afhankelijk van je antwoorden");
+      // Instelling: het aantal hangt af van het niveau dat de invuller kiest (eerste basisvraag).
+      const instTxt = (mode) => {
+        const a = countFor(mode, "team"), b = countFor(mode, "afdeling"), c = countFor(mode, "directie");
+        if (!a || !b || !c) return "";
+        const f = (r) => r[0] === r[1] ? String(r[0]) : r[0] + " tot " + r[1];
+        return "Aantal vragen: " + f(a) + " voor een team, " + f(b) + " voor een afdeling, " + f(c) + " voor de directie.";
       };
       let quickBtn, fullBtn;
       const setDesc = (btn, txt) => { const d = btn && btn.querySelector ? btn.querySelector(".desc") : null; if (d) d.textContent = txt; };
       const refresh = () => {
         const q = countFor("quick"), f = countFor("full");
         const focusTxt = scanFocus.length ? " Je gekozen onderwerpen gaan volledig." : "";
-        setDesc(quickBtn, (isInstCtx ? "De kernvragen per onderwerp, daarna optioneel verdiepen." : "Ongeveer " + q + " vragen: de kernvragen per onderwerp, je overzicht in enkele minuten.") + focusTxt);
-        setDesc(fullBtn, isInstCtx ? "Alle onderwerpen in detail, inclusief Vlaamse kwaliteitsindicatoren, erkenningsnormen en personeelsnorm." : "Ongeveer " + f + " vragen: alle onderwerpen in detail" + (scanFocus.length ? ", je gekozen onderwerpen eerst." : "."));
+        setDesc(quickBtn, (isInstCtx ? "Gedeeltelijk: de kernvragen per onderwerp, daarna optioneel verdiepen. " + instTxt("quick") : "Gedeeltelijk: " + rangeTxt(q) + ", de kernvragen per onderwerp. Je overzicht in enkele minuten.") + focusTxt);
+        setDesc(fullBtn, isInstCtx ? "Alle onderwerpen in detail, inclusief Vlaamse kwaliteitsindicatoren, erkenningsnormen en personeelsnorm. " + instTxt("full") : "Volledig: " + rangeTxt(f) + ", alle onderwerpen in detail" + (scanFocus.length ? ", je gekozen onderwerpen eerst." : "."));
       };
       SCAN_TOPICS.forEach((t) => {
         const c = document.createElement("button");

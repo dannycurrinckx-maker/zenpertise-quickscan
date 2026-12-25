@@ -212,8 +212,20 @@ async function sha256hex(t){
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
   return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");
 }
+// Eigenaarscode (enkel de hash staat in de code): geeft hetzelfde als een volledig abonnement, zonder einddatum.
+const OWNER_HASH = "193c077d86163f786a7a05840a7fef756ee5f77c9eca06f721c81a6b57b042cf";
+async function isOwnerCode(input){
+  try { return (await sha256hex(String(input || "").trim().toUpperCase())) === OWNER_HASH; } catch(e){ return false; }
+}
+function grantOwner(){
+  const rec = { code: "EIGENAAR", plan: "admin", plan_label: "Volledig abonnement", type: "admin", type_label: "alle functies", issued: todayStr(), end: "2099-12-31", activated: todayStr(), admin: true, owner: true };
+  lsSet(ZP_CONFIG.LICENSE_KEY, JSON.stringify(rec));
+  applyRecord();
+  return { ok: true, status: "active", end: rec.end, message: "Volledig abonnement geactiveerd." };
+}
 async function adminLogin(input){
   let hx; try { hx = await sha256hex(String(input || "")); } catch(e){ return { ok: false, error: "Deze browser kan de code niet controleren (open de site via https)." }; }
+  if (await isOwnerCode(input)) return grantOwner();
   if (hx !== ADMIN_HASH) return { ok: false, error: "Onjuiste admincode." };
   const rec = { code: "ADMIN", plan: "admin", plan_label: "Admin", type: "admin", type_label: "volledige toegang", issued: todayStr(), end: "2099-12-31", activated: todayStr(), admin: true };
   lsSet(ZP_CONFIG.LICENSE_KEY, JSON.stringify(rec));
@@ -228,6 +240,7 @@ function adminLogout(){
 
 // ---------- activatie (enige netwerkoproep) ----------
 async function activate(input){
+  if (await isOwnerCode(input)) return grantOwner();
   const code = normalizeCode(input);
   if (!code) return { ok: false, error: "Dit is geen geldig codeformaat. Een code ziet er zo uit: ZP-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX." };
   if (!ZP_CONFIG.BACKEND_URL) return { ok: false, error: "Activeren is nu niet mogelijk (geen server ingesteld)." };
@@ -284,7 +297,7 @@ function renderBars(){
   if (st.mode === "demo") {
     h = '<div class="zpbar demo"><b>DEMO</b><span>Voorbeeldgegevens. Je invoer wordt niet bewaard; importeren en downloaden zijn uitgeschakeld.</span><span class="sp"></span><button type="button" class="pri" data-zp="code">Activeer met code</button>' + priceLink + '</div>';
   } else if (st.mode === "full" && ev && st.rec && st.rec.admin) {
-    h = '<div class="zpbar info"><span><b>Admin</b> &middot; volledige toegang &middot; geen einddatum</span><span class="sp"></span><button type="button" data-zp="adminout">Admin uitloggen</button></div>';
+    h = '<div class="zpbar info"><span><b>' + (st.rec.owner ? "Volledig abonnement" : "Admin") + '</b> &middot; volledige toegang &middot; geen einddatum</span><span class="sp"></span><button type="button" data-zp="adminout">Admin uitloggen</button></div>';
   } else if (st.mode === "full" && ev) {
     h = '<div class="zpbar info"><span><b>Licentie</b> ' + esc(ev.planLabel) + ' &middot; ' + esc(ev.typeLabel) + ' &middot; geldig tot <b>' + fmtDate(ev.end) + '</b> &middot; nog <b>' + ev.daysLeft + '</b> ' + (ev.daysLeft === 1 ? "dag" : "dagen") + '</span><span class="sp"></span>' + codeBtn + '</div>';
     if (ev.warn) h += '<div class="zpbar warnb"><span><b>Je licentie loopt over ' + ev.daysLeft + ' ' + (ev.daysLeft === 1 ? "dag" : "dagen") + ' af.</b> Verleng tijdig zodat je zonder onderbreking verder kan. Je gegevens blijven altijd van jou.</span><span class="sp"></span>' + renew + '</div>';
