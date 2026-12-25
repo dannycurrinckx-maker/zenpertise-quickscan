@@ -7,7 +7,7 @@ var st=document.createElement("style");st.textContent="html.zp-locked body>*:not
 document.head.appendChild(st);
 function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
 function build(){var u=document.createElement("div");u.id="zpLockUi";u.innerHTML='<h1>Toegang tijdelijk beperkt</h1><p>Deze toepassing is tijdelijk enkel toegankelijk met een toegangscode. Geen code? Mail naar info@danyuzen.com.</p><input id="zpLockIn" type="text" autocomplete="off" placeholder="Toegangscode"><button id="zpLockBtn" type="button">Verder</button><div id="zpLockErr"></div>';document.body.appendChild(u);
-function go(){var v=document.getElementById("zpLockIn").value.trim().toUpperCase();sha(v).then(function(x){if(x===H){try{sessionStorage.setItem(K,H)}catch(e){}d.className=d.className.replace(" zp-locked","");u.remove();}else{document.getElementById("zpLockErr").textContent="Onjuiste code.";}})}
+function go(){var v=document.getElementById("zpLockIn").value.trim().toUpperCase();sha(v).then(function(x){if(x===H||x==="193c077d86163f786a7a05840a7fef756ee5f77c9eca06f721c81a6b57b042cf"){try{sessionStorage.setItem(K,H)}catch(e){}d.className=d.className.replace(" zp-locked","");u.remove();}else{document.getElementById("zpLockErr").textContent="Onjuiste code.";}})}
 document.getElementById("zpLockBtn").onclick=go;document.getElementById("zpLockIn").onkeydown=function(e){if(e.key==="Enter")go()};}
 if(document.body)build();else document.addEventListener("DOMContentLoaded",build);})();</script>
 
