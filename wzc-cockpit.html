@@ -7,7 +7,7 @@ var st=document.createElement("style");st.textContent="html.zp-locked body>*:not
 document.head.appendChild(st);
 function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
 function build(){var u=document.createElement("div");u.id="zpLockUi";u.innerHTML='<h1>Toegang tijdelijk beperkt</h1><p>Deze toepassing is tijdelijk enkel toegankelijk met een toegangscode. Geen code? Mail naar info@danyuzen.com.</p><input id="zpLockIn" type="text" autocomplete="off" placeholder="Toegangscode"><button id="zpLockBtn" type="button">Verder</button><div id="zpLockErr"></div>';document.body.appendChild(u);
-function go(){var v=document.getElementById("zpLockIn").value.trim().toUpperCase();sha(v).then(function(x){if(x===H||x==="193c077d86163f786a7a05840a7fef756ee5f77c9eca06f721c81a6b57b042cf"){try{sessionStorage.setItem(K,H)}catch(e){}d.className=d.className.replace(" zp-locked","");u.remove();}else{document.getElementById("zpLockErr").textContent="Onjuiste code.";}})}
+function go(){var v=document.getElementById("zpLockIn").value.trim().toUpperCase();sha(v).then(function(x){if(x===H){try{sessionStorage.setItem(K,H)}catch(e){}d.className=d.className.replace(" zp-locked","");u.remove();}else{document.getElementById("zpLockErr").textContent="Onjuiste code.";}})}
 document.getElementById("zpLockBtn").onclick=go;document.getElementById("zpLockIn").onkeydown=function(e){if(e.key==="Enter")go()};}
 if(document.body)build();else document.addEventListener("DOMContentLoaded",build);})();</script>
 <meta charset="utf-8">
@@ -316,6 +316,40 @@ const X0=()=>({
  norm:{bron:'',versie:'',geldig:'',validator:'',cat:'intern'},
  scan:{},acties:[],hist:{},insp:[],sc:{bez:'100',afw:'0',zz:'0'}
 });
+function EXTDEMO(){return{
+ wet:{w9:{d:addD(-10),e:'Technische dienst (demo)',o:''},w1:{d:addD(-20),e:'Directeur zorg (demo)',o:''},w2:{d:addD(-20),e:'Directeur zorg (demo)',o:''},w5:{d:addD(-120),e:'Technische dienst (demo)',o:''}},
+ kal:[
+  {id:'k1',titel:'Zorginspectie: opvolging bevindingen bespreken',type:'inspectie',datum:addD(21),eigenaar:'Kwaliteitsverantwoordelijke',status:'open'},
+  {id:'k2',titel:'Evacuatieoefening alle afdelingen',type:'keuring',datum:addD(45),eigenaar:'Facilitair verantwoordelijke',status:'open'},
+  {id:'k3',titel:'Contract wasserij: einddatum en heronderhandeling',type:'contract',datum:addD(75),eigenaar:'Financieel verantwoordelijke',status:'open'},
+  {id:'k4',titel:'Aanvraag infrastructuurforfait voorbereiden (indien nieuwe oproep)',type:'subsidie',datum:addD(110),eigenaar:'Directeur',status:'open'}],
+ hr:{vpk:'14',zk:'22',log:'6',anders:'3',j:'8',a30:'11',a40:'14',a50:'10',a60:'6',oplUren:'310',onbN:'4',onbK:'3',ongN:'2',ongD:'9',intUren:'180',intTarief:'48',eigTarief:'33',vacKost:'1800',vertrekKost:'6500'},
+ opex:{voeding:{w:'31500',b:'30000'},wasserij:{w:'9800',b:'9500'},schoonmaak:{w:'12400',b:'12000'},energie:{w:'14200',b:'11500'},ict:{w:'4300',b:'4500'},interim:{w:'8640',b:'4000'},onderhoud:{w:'7100',b:'6500'},verzekering:{w:'3900',b:'3900'},overig:{w:'5160',b:'5100'},voedselverlies:{w:'2100',b:''}},
+ gemist:{gesl:'3',dagen:'30',reden:'Open VTE in de verpleging en geen interim beschikbaar'},
+ capex:{budget:'60000',act:[
+  {id:'c1',naam:'Tilliften (set)',cat:'Zorgtechnologie',jaar:'2016',duur:'10',waarde:'28000',achter:'0'},
+  {id:'c2',naam:'Elektrische zorgbedden (partij)',cat:'Bedden en meubilair',jaar:'2014',duur:'12',waarde:'96000',achter:'4000'},
+  {id:'c3',naam:'Oproepsysteem',cat:'ICT en domotica',jaar:'2013',duur:'12',waarde:'55000',achter:'0'},
+  {id:'c4',naam:'Keukenapparatuur',cat:'Keuken en wasserij',jaar:'2012',duur:'15',waarde:'42000',achter:'2500'},
+  {id:'c5',naam:'Ketel en verwarming',cat:'Technische installaties',jaar:'2008',duur:'20',waarde:'70000',achter:'6000'}],
+  en:[
+  {id:'e1',naam:'LED-verlichting gangen en kamers',kost:'24000',bes:'6200',sub:'0'},
+  {id:'e2',naam:'Zonnepanelen op dak',kost:'85000',bes:'9500',sub:'0'}]},
+ op:{in:'7',uit:'6',wacht:'32',verbl:'31',bel:'74',belOk:'66',zp:'74',zpOk:'61',ond:'6',gew:'5',vbm:'9',vbmOk:'7',kl:'3',klOk:'2',mel:'4',melOk:'4'},
+ cont:[
+  {id:'x1',naam:'Warmteactieplan en geklimatiseerde ruimte (erkenningsvoorwaarde)',status:'open',vervalt:addD(90),eigenaar:'Directeur zorg'},
+  {id:'x2',naam:'Noodstroom en uitval van installaties',status:'ok',vervalt:addD(150),eigenaar:'Technische dienst'},
+  {id:'x3',naam:'Uitbraakplan infecties en isolatie',status:'ok',vervalt:addD(200),eigenaar:'Hoofdverpleegkundige'},
+  {id:'x4',naam:'ICT: back-up hersteld getest en cyberincidentplan',status:'onbekend',vervalt:'',eigenaar:''},
+  {id:'x5',naam:'Noodplan bij personeelstekort (minimale bezetting)',status:'open',vervalt:addD(30),eigenaar:'Directeur zorg'}],
+ lean:{dz:'38',ind:'18',adm:'22',wz:'14',vp:'8',dzDoel:'45',min:'25',uurk:'34',wdagen:'21',
+  waste:[{ernst:'2',vb:'Wachten op tilhulp en materiaal',eig:'Afdelingshoofden'},{ernst:'3',vb:'Zoeken naar medicatie en hulpmiddelen',eig:'Hoofdverpleegkundige'},{ernst:'1',vb:'Vervallen producten in de berging',eig:'Logistiek'},{ernst:'2',vb:'Lange wandelafstanden naar de berging',eig:'Technische dienst'},{ernst:'3',vb:'Dubbele registratie in twee systemen',eig:'ICT'},{ernst:'1',vb:'Dubbele controle van dezelfde lijst',eig:'Kwaliteitsverantwoordelijke'},{ernst:'2',vb:'Herwerk door onvolledige overdracht',eig:'Hoofdverpleegkundige'},{ernst:'2',vb:'Taken onder het niveau van de medewerker',eig:'HR'}],
+  g:[['3','2','3','2','2'],['4','3','3','3','2'],['2','2','2','2','1'],['3','3','2','2','2']],
+  hud:{gepland:'20',gehouden:'16'},
+  kz:[{id:'z1',titel:'Medicatiekar op vaste plek en vaste inhoud (5S)',afd:'Afdeling A2',eig:'Hoofdverpleegkundige',dl:addD(30),status:'bezig',eff:''},
+   {id:'z2',titel:'Eén registratiemoment in plaats van twee',afd:'Alle afdelingen',eig:'ICT en directeur zorg',dl:addD(60),status:'open',eff:''}]}
+}}
+
 const DEMOX=()=>{const x=X0();
  Object.assign(x,{rol:'ceo',opBedden:'80',doelBez:'95',vteDoel:'40'});
  Object.assign(x.fin,{dagenMaand:'30',bdW:'2310',bdB:'2280',omzB:'520000',omzW:'531000',pkB:'365000',pkW:'376680',okB:'95000',okW:'97000',vteB:'40',vteW:'',interim:'180',overuren:'240'});
@@ -346,6 +380,7 @@ const DEMOX=()=>{const x=X0();
   A('Personeelsbudget: verklaring van de afwijking per maand','fin','Financieel verantwoordelijke',addD(20),'30','open'),
   A('Legionellacontrole inhalen en vastleggen','fac','Technische dienst',addD(-5),'30','open','Hoog')];
  x.scan={p1:2,p2:1,f1:2,f2:1,b1:1,b2:1,k1:1,k2:2,o1:1,o2:1,s1:1,s2:0,m1:1,m2:2,d1:2,d2:null};
+ x.ext=EXTDEMO();
  return x};
 
 const SAMPLE=()=>({
@@ -367,7 +402,7 @@ const KEY='zp_wzc_cockpit_v1';
 try{const t=localStorage.getItem(KEY);if(t){const o=JSON.parse(t);if(o&&o.wzc&&o.afd)S=Object.assign(SAMPLE(),o)}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let page='dir',R=null,selAfd=0;
-const recalc=()=>{try{ensureX();R=calc(S)}catch(e){console.error(e)}};
+const recalc=()=>{try{ensureX();ensureExt();R=calc(S)}catch(e){console.error(e)}};
 
 // ---------- chart helpers ----------
 const tip=document.createElement('div');tip.className='tip';document.body.appendChild(tip);
@@ -707,7 +742,7 @@ const subbar=()=>{const g=GRP[page],s=SUB[g];if(!s)return'';const pro=S.mode==='
 const disc=()=>`<div class="disc">${DISCL}</div>`;
 function render(){
  recalc();shell();
- const m={dir:pDir,cockpit:pCockpit,invoer:pInvoer,afdelingen:pAfdelingen,detail:pDetail,bereken:pBereken,normen:pNormen2,pers:pPers,fin:pFin,kw:pKw,fac:pFac,scan:pScan,actie:pActie,rap:pRap,inst:pInst,over:pOver,scen:pScen,insp:pInsp,imp:pImp}[page];
+ const m={dir:pDir,cockpit:pCockpit,invoer:pInvoer,afdelingen:pAfdelingen,detail:pDetail,bereken:pBereken,normen:pNormen2,pers:pPers,fin:pFin,kw:pKw,fac:pFac,scan:pScan,actie:pActie,rap:pRap,inst:pInst,over:pOver,scen:pScen,insp:pInsp,imp:pImp,...EXTP}[page];
  $('#view').innerHTML=subbar()+m()+disc();
  if(page==='invoer')updInvoer();
  const sa=$('#selA');if(sa)sa.onchange=()=>{selAfd=+sa.value;render()};
@@ -749,7 +784,7 @@ function pDir(){
   ${rowKV('Bewoners per medewerker vroeg',rt&&rt.vR!==null?fmt(rt.vR,1):'onberekenbaar',rt?`maximaal ${rt.vMax}. Zonder aanwezige medewerker geldt dit als risicosignaal.`:'')}
   ${rowKV('Bewoners per medewerker laat',rt&&rt.lR!==null?fmt(rt.lR,1):'onberekenbaar',rt?`maximaal ${rt.lMax}`:'')}</tbody></table></div></div>`}
  const nc=checks().filter(c=>c.l!=='info').length;
- return`<div class="banner ${D.statusKind}"><i></i>${D.status}<span style="font-weight:500;opacity:.85">&nbsp;– ${nc?nc+' punt(en) in de gegevenscontrole':'gegevenscontrole zonder opmerkingen'}</span></div>
+ return`${wetBanner()}<div class="banner ${D.statusKind}"><i></i>${D.status}<span style="font-weight:500;opacity:.85">&nbsp;– ${nc?nc+' punt(en) in de gegevenscontrole':'gegevenscontrole zonder opmerkingen'}</span></div>
  <div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><div class="form" style="grid-template-columns:repeat(3,minmax(150px,1fr));flex:1;min-width:300px">
   ${xsel('rol','Weergave voor',Object.keys(ROLES).map(k=>[k,ROLES[k]]))}
   <label class="f">Periode<input type="month" data-x="periode" value="${esc(X.periode)}"></label>
@@ -1042,6 +1077,266 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{if(e.target.id==='bSample2'){S=Object.assign(SAMPLE(),{mode:S.mode});save();render()}if(e.target.id==='bClear2'){clearAll()}});
 function clearAll(){const x=SAMPLE();x.mode=S.mode;x.wzc.naam='Mijn instelling';x.wzc.bedden=0;x.afd=[{naam:'Afdeling 1',bedden:0,k:[0,0,0,0,0,0],vpk:null,zk:null,react:null,pall:null,wl:null,vv:null,vz:null,lv:null,lz:null,nv:null,nz:null,extra:0}];x.centraal={vpk:null,zk:null,react:null,pall:null,wl:null,keuken:null,directie:null,nacht:null};x.x=X0();S=x;save();go('invoer')}
+
+// ===== OS Care uitbreiding: wettelijk kader, kalender, HR, OPEX/CAPEX, operationeel, Lean =====
+const REF_DATUM='2026-12-26';
+const EXT0=()=>({wet:{},kal:[],
+ hr:{vpk:'',zk:'',log:'',anders:'',j:'',a30:'',a40:'',a50:'',a60:'',oplUren:'',onbN:'',onbK:'',ongN:'',ongD:'',intUren:'',intTarief:'',eigTarief:'',vacKost:'',vertrekKost:''},
+ opex:{voeding:{w:'',b:''},wasserij:{w:'',b:''},schoonmaak:{w:'',b:''},energie:{w:'',b:''},ict:{w:'',b:''},interim:{w:'',b:''},onderhoud:{w:'',b:''},verzekering:{w:'',b:''},overig:{w:'',b:''},voedselverlies:{w:'',b:''}},
+ gemist:{gesl:'',dagen:'',reden:''},
+ capex:{budget:'',act:[],en:[]},
+ op:{in:'',uit:'',wacht:'',verbl:'',bel:'',belOk:'',zp:'',zpOk:'',ond:'',gew:'',vbm:'',vbmOk:'',kl:'',klOk:'',mel:'',melOk:''},
+ cont:[
+  {id:'x1',naam:'Warmteactieplan en geklimatiseerde ruimte (erkenningsvoorwaarde)',status:'onbekend',vervalt:'',eigenaar:''},
+  {id:'x2',naam:'Noodstroom en uitval van installaties',status:'onbekend',vervalt:'',eigenaar:''},
+  {id:'x3',naam:'Uitbraakplan infecties en isolatie',status:'onbekend',vervalt:'',eigenaar:''},
+  {id:'x4',naam:'ICT: back-up hersteld getest en cyberincidentplan',status:'onbekend',vervalt:'',eigenaar:''},
+  {id:'x5',naam:'Noodplan bij personeelstekort (minimale bezetting)',status:'onbekend',vervalt:'',eigenaar:''}],
+ lean:{dz:'',ind:'',adm:'',wz:'',vp:'',dzDoel:'',min:'',uurk:'',wdagen:'',waste:WASTE.map(()=>({ernst:'',vb:'',eig:''})),g:[],hud:{gepland:'',gehouden:''},kz:[]}});
+const WASTE=[['Wachten','op materiaal, collega\'s, hulp of een beslissing'],['Zoeken en onnodige beweging','naar medicatie, hulpmiddelen, dossiers'],['Voorraad en vervallen producten','te veel voorraad, vervallen of verloren materiaal'],['Transport','onnodig verplaatsen van materiaal of bewoners'],['Dubbel werk en overproductie','dubbele registratie, dubbele controles'],['Overbodige handelingen','stappen die niemand waarde geven'],['Fouten en herwerk','onvolledige overdracht, correcties'],['Onbenut talent','taken onder het niveau van de medewerker']];
+function ensureExt(){const d=EXT0();const x=S.x;x.ext=x.ext||{};const e=x.ext;
+ for(const k in d){if(e[k]===undefined)e[k]=d[k];else if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])){for(const j in d[k])if(e[k][j]===undefined)e[k][j]=d[k][j]}}
+ if(e.lean.waste.length<WASTE.length)while(e.lean.waste.length<WASTE.length)e.lean.waste.push({ernst:'',vb:'',eig:''})}
+
+// ----- hulpfuncties -----
+const DAYMS=864e5;
+const vDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')&&!isNaN(new Date(d+'T12:00:00'));
+const dDiff=d=>vDate(d)?Math.round((new Date(d+'T00:00:00')-new Date(TODAY()+'T00:00:00'))/DAYMS):null;
+const addDate=(u,n)=>{if(!vDate(u))return'';const d=new Date(u+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const NE=p=>pn(xv('ext.'+p));
+const ein=(p,l,ph,u)=>xin('ext.'+p,l,ph,u);
+const etx=(p,l,ph)=>xtxt('ext.'+p,l,ph);
+const eur=x=>x===null||x===undefined||isNaN(x)?'onbekend':'€ '+fmt(x,0);
+const pcs=(a,b,d=0)=>(a!==null&&a!==undefined&&b>0)?fmt(a/b*100,d)+'%':'onbekend';
+const ci=(p,w)=>`<td class="in"><input type="text" inputmode="decimal" autocomplete="off" data-x="ext.${p}" value="${esc(xv('ext.'+p))}" style="width:${w||90}px"></td>`;
+const ct=(p,w)=>`<td class="in"><input type="text" autocomplete="off" data-x="ext.${p}" value="${esc(xv('ext.'+p))}" style="min-width:${w||180}px"></td>`;
+const cdt=p=>`<td class="in"><input type="date" data-x="ext.${p}" value="${esc(xv('ext.'+p))}"></td>`;
+const csl=(p,o,w)=>`<td class="in"><select style="min-width:${w||110}px" data-x="ext.${p}">${o.map(x=>`<option value="${x[0]}" ${String(xv('ext.'+p))===String(x[0])?'selected':''}>${esc(x[1])}</option>`).join('')}</select></td>`;
+const thd=a=>`<thead><tr>${a.map(x=>`<th${/^#/.test(x)?' class="n"':''}>${x.replace(/^#/,'')}</th>`).join('')}</tr></thead>`;
+const EXN=()=>{const H=hrCalc(),D=R.D;return H.vte!==null?H.vte:(D.aanw!==null?D.aanw:null)};
+const bewonersN=()=>R.rows.reduce((s,r)=>s+(+r.C||0),0);
+const hint=t=>`<div class="hint">${t}</div>`;
+const AGG='Vul alleen aantallen en totalen in. Geen namen van bewoners of medewerkers.';
+const STL=[['onbekend','Onbekend'],['ok','In orde'],['open','Open']];
+
+// ----- wettelijk register -----
+const REG=[
+ {id:'w1',thema:'Woonzorgdecreet en uitvoeringsbesluit',st:'b',url:'https://codex.vlaanderen.be/PrintDocument.ashx?id=1031639',bron:'Woonzorgdecreet 15 februari 2019 en uitvoeringsbesluit 28 juni 2019',tekst:'Basis voor erkenning, kwaliteit en personeelsnormen. In werking sinds 1 januari 2020.',go:'normen'},
+ {id:'w2',thema:'Erkenningsvoorwaarden woonzorgcentra: toelichtingsnota',st:'b',url:'https://www.departementzorg.be/nl/toelichtingsnota-over-de-erkenningsvoorwaarden-voor-woonzorgcentra-en-centra-voor-kortverblijf-type-1',bron:'Toelichtingsnota Afdeling Woonzorg en Zorginspectie, versie 16 april 2024 (vervangt de norminterpretaties van 29 november 2017)',tekst:'Officiële uitleg bij de voorwaarden waarop Zorginspectie toetst. Gebruik dit als interpretatiekader voor alle punten hieronder.',go:'insp'},
+ {id:'w3',thema:'Personeelsnormen: tijdelijke flexibiliteit',st:'b',url:'https://themis.vlaanderen.be/files/aa898be0-7c68-11f1-8733-a1866284e449/download?name=VR+2026+1707+DOC.0880-2+Verlenging_personelemaatregelen+-+BVR.pdf&content-disposition=inline',bron:'Operationele afspraak, referentieperiode 1 juli 2026 tot 30 juni 2027 (achtergrond: ontwerpbesluit Vlaamse Regering)',tekst:'Dit is een operationele afspraak en geen vaste wettelijke norm. Verwerk ze in de personeelsplanning en houd de referentieperiode in het oog.',go:'normen'},
+ {id:'w4',thema:'Structurele herziening personeelsnormen (project personele inzet)',st:'v',url:'https://publicaties.vlaanderen.be/view-file/83575',bron:'Ondernemingsplan 2026 Departement Zorg, project Aanpassing personele inzet (einddatum 15 oktober 2027)',tekst:'Voorstel en project, nog geen beleid. Katz en BelRAI blijven beide in OS Care en zijn een apart geheel: Katz voor de normberekening, BelRAI voor de zorgkwaliteit. Volg het project op.',go:'normen'},
+ {id:'w5',thema:'Brandveiligheid in woonzorgcentra',st:'b',url:'https://cld.webplatform.departementzorg.be/image/upload/v1729863475/Brief_SG_Toelichtingsbrief_BVR_brandveiligheid_2024_woonzorgsector_0_cldf29',bron:'Besluit brandveiligheid 2024 en toelichtingsbrief Departement Zorg',tekst:'Bestaan bevestigd. De exacte keuringsfrequenties en attesten zelf nalezen in de besluittekst.',go:'fac'},
+ {id:'w6',thema:'Melden van grensoverschrijdend gedrag en ernstige gebeurtenissen',st:'b',url:'https://www.departementzorg.be/nl/grensoverschrijdend-gedrag-een-ernstige-gebeurtenis-melden-woonzorgvoorzieningen',bron:'Besluit van 28 juni 2019, art. 10 §1, en pagina Departement Zorg',tekst:'Verplicht te melden aan het Departement Zorg: elke ernstige gebeurtenis of vorm van grensoverschrijdend gedrag tegenover een bewoner, door een medebewoner, personeelslid of derde in opdracht van de voorziening. Zo snel mogelijk na kennisname, met het officiële formulier, zonder persoonsgegevens. Los van een melding bij 1712. Geldt niet voor gedrag tegenover personeel.',go:'oper'},
+ {id:'w7',thema:'Vrijheid van de bewoner en fixatie- of afzonderingsmaatregelen',st:'b',url:'https://www.departementzorg.be/nl/toelichtingsnota-over-de-erkenningsvoorwaarden-voor-woonzorgcentra-en-centra-voor-kortverblijf-type-1',bron:'Bijlage 11 bij het besluit van 28 juni 2019, art. 6 en art. 30, 2° e (toelichtingsnota)',tekst:'Beperken van de vrijheid mag enkel om verantwoorde organisatorische of medische redenen, met duidelijke communicatie. Afspraken over fixatie- of afzonderingsmaatregelen horen in het woonzorgleefplan. De exacte procedure voor die maatregelen staat niet in de nota: laat die nakijken.',go:'oper'},
+ {id:'w8',thema:'Legionella in sanitaire installaties',st:'b',url:'https://www.departementzorg.be/nl/legionella-sanitaire-installaties',bron:'Legionellabesluit en pagina Departement Zorg (woonzorgcentra zijn hoogrisico-inrichtingen)',tekst:'Een legionellabeheersplan is verplicht: contactpersoon, technische omschrijving van het sanitaire circuit, risicoanalyse en preventieve maatregelen. Drempelwaarden voor Legionella pneumophila: boven 1.000 KVE/l waakzaamheid, boven 10.000 verhoogde waakzaamheid met maandelijkse staalname, en bij 100.000 melding aan het Departement Zorg met aerosolstop. Lees de tabel van het Departement voor de exacte voorwaarden.',go:'fac'},
+ {id:'w9',thema:'Hittebestrijding en warmteactieplan',st:'b',url:'https://www.departementzorg.be/nl/toelichtingsnota-over-de-erkenningsvoorwaarden-voor-woonzorgcentra-en-centra-voor-kortverblijf-type-1',bron:'Bijlage 11, art. 51, 14° en 15° (toelichtingsnota)',tekst:'Overdag minstens 22°C in verblijfsruimten. Alle nuttige maatregelen voor maximaal 26°C. Bij de waarschuwingsfase van het Vlaams Warmteactieplan hoort een geklimatiseerde ruimte, en maatregelen staan in een intern warmteactieplan. Zonnewering volgens art. 51, 16°.',go:'cont'},
+ {id:'w10',thema:'Welzijn op het werk en psychosociale risico\'s',st:'v',url:null,bron:'Welzijnswet van 4 augustus 1996 en uitvoeringsbesluiten (tekst zelf nalezen)',tekst:'Raakt verzuim, arbeidsongevallen en preventie. Laat de verplichtingen bevestigen door de preventieadviseur.',go:'hrplus'},
+ {id:'w12',thema:'VIPA-infrastructuur en infrastructuurforfait',st:'b',url:'https://www.departementzorg.be/nl/vipa-woonzorg',bron:'Departement Zorg, VIPA woonzorg. Oproep 11 infrastructuurforfait liep tot 30 juni 2026',tekst:'Voor investeringen. Of er in 2027 een nieuwe oproep komt, kon ik niet vinden: volg de pagina.',go:'capex'},
+ {id:'w13',thema:'Code voor goed bestuur',st:'b',url:null,bron:'Artikel 7, §1, 5° Woonzorgdecreet, genoemd in het Zorginspectie-beleidsrapport 2025',tekst:'Initiatiefnemers moeten een code voor goed bestuur hebben. Past bij Strategie en leiderschap in de scan.',go:'scan'},
+ {id:'w14',thema:'Voedselveiligheid in de keuken (HACCP)',st:'b',url:null,bron:'Algemene voedselveiligheidswetgeving voor grootkeukens (FAVV, autocontrole). Geen woonzorgspecifieke regel',tekst:'Een woonzorgcentrum valt als grootkeuken onder de gewone wetgeving. De keukenverantwoordelijke bevestigt de exacte eisen en keuringen.',go:'fac'},
+
+ {id:'w15',thema:'Bewaren van persoonsgegevens van bewoners',st:'b',url:'https://www.departementzorg.be/nl/toelichtingsnota-over-de-erkenningsvoorwaarden-voor-woonzorgcentra-en-centra-voor-kortverblijf-type-1',bron:'Besluit van 28 juni 2019, art. 12, §1, 4° (toelichtingsnota)',tekst:'Administratieve persoonsgegevens minstens 2 en hoogstens 5 jaar na het einde van de zorg bewaren. Medische gegevens volgen andere termijnen (Kwaliteitswet, minstens 30 jaar). OS Care slaat geen bewonersgegevens op.',go:'over'},
+ {id:'w16',thema:'Beleid infectiepreventie',st:'b',url:'https://www.departementzorg.be/nl/toelichtingsnota-over-de-erkenningsvoorwaarden-voor-woonzorgcentra-en-centra-voor-kortverblijf-type-1',bron:'Bijlage 11, art. 26, 8° (toelichtingsnota)',tekst:'Het woonzorgcentrum voert een beleid rond het voorkomen van infecties, met procedures die systematisch zijn uitgewerkt en overeenkomen met de praktijk. Past bij de checklist Continuïteit en risico (uitbraakplan).',go:'cont'},
+ {id:'w17',thema:'Woonzorgleefplan',st:'b',url:'https://www.departementzorg.be/nl/toelichtingsnota-over-de-erkenningsvoorwaarden-voor-woonzorgcentra-en-centra-voor-kortverblijf-type-1',bron:'Bijlage 11, art. 30 (toelichtingsnota)',tekst:'Bij opname een geïndividualiseerd, digitaal woonzorgleefplan dat geregeld wordt geactualiseerd, met instemming van de bewoner of vertegenwoordiger, inclusief liaisonfiche. Dit sluit aan bij het cijfer over tijdig geëvalueerde zorgplannen.',go:'oper'},
+ {id:'w18',thema:'Veiligheid van de bewoner: camera\'s en gevaarlijke producten',st:'b',url:'https://www.departementzorg.be/nl/toelichtingsnota-over-de-erkenningsvoorwaarden-voor-woonzorgcentra-en-centra-voor-kortverblijf-type-1',bron:'Bijlage 11, art. 23 (toelichtingsnota)',tekst:'Camera\'s moeten kenbaar zijn en vragen schriftelijke toestemming van de bewoner of vertegenwoordiger. Onderhoudsproducten zoals ontstopper of javel zijn nooit vrij bereikbaar. Handalcoholgel is de uitzondering.',go:'fac'},
+ {id:'w19',thema:'Individuele zorg en ondersteuning',st:'b',url:'https://www.departementzorg.be/nl/toelichtingsnota-over-de-erkenningsvoorwaarden-voor-woonzorgcentra-en-centra-voor-kortverblijf-type-1',bron:'Bijlage 11, art. 29 (toelichtingsnota)',tekst:'Onder meer drie maaltijden per dag waarvan één warm, minstens één keer per week bad of douche op wens, bedlinnen minstens één keer per veertien dagen verschonen, en het juiste geneesmiddel in de juiste dosis op het juiste moment.',go:'oper'}];
+const wetU=id=>((S.x.ext.wet||{})[id])||{};
+function wetStand(id){const u=wetU(id).d;if(dDiff(u)===null)return{k:'bad',t:'Nog niet gecontroleerd',age:null};const a=-dDiff(u);return a>90?{k:'warn',t:'Opnieuw controleren',age:a}:{k:'ok',t:'Intern gecontroleerd',age:a}}
+function wetBanner(){const st=REG.map(r=>wetStand(r.id)),ok=st.filter(s=>s.k==='ok').length,ver=REG.filter(r=>r.st==='v').length;
+ const kl=kalItems().filter(x=>x.type!=='info'&&x.dd!==null&&x.dd<=30);const late=kl.filter(x=>x.dd<0).length;
+ const cls=ok===REG.length?'ok':ok>=REG.length/2?'warn':'bad';
+ return`<div class="banner ${cls}" style="font-size:12.5px;font-weight:600;padding:8px 14px;margin-bottom:10px"><i></i><span>Wettelijk kader: ${ok} van ${REG.length} gecontroleerd · ${ver} te verifiëren · ${kl.length?kl.length+' datum(s) binnen 30 dagen'+(late?' ('+late+' te laat)':''):'geen vervaldata binnen 30 dagen'}</span><button class="btn ghost sm" data-go="wet" style="margin-left:auto">Wettelijk kader</button><button class="btn ghost sm" data-go="kal">Kalender</button></div>`}
+
+// ----- kalender -----
+const KTYPE=[['keuring','Keuring of oefening'],['inspectie','Inspectie'],['subsidie','Subsidie'],['contract','Contract'],['opleiding','Opleiding'],['wet','Wetgeving'],['info','Ter info']];
+const KT=Object.fromEntries(KTYPE);
+function kalItems(){const E=S.x.ext,L=[];
+ (E.kal||[]).forEach((k,i)=>{if(k.status!=='klaar'&&k.datum)L.push({src:'kal',i,titel:k.titel,type:k.type,datum:k.datum,eig:k.eigenaar,bron:'Eigen kalender'})});
+ (S.x.fac||[]).forEach(f=>{if(f.vervalt)L.push({src:'fac',titel:f.naam,type:'keuring',datum:f.vervalt,eig:f.eigenaar,bron:'Facilitair',stat:f.status})});
+ (E.cont||[]).forEach(f=>{if(f.vervalt)L.push({src:'cont',titel:f.naam,type:'keuring',datum:f.vervalt,eig:f.eigenaar,bron:'Continuïteit',stat:f.status})});
+ REG.forEach(r=>{const u=wetU(r.id).d;if(addDate(u,90))L.push({src:'wet',titel:'Wettelijk punt opnieuw controleren: '+r.thema,type:'wet',datum:addDate(u,90),eig:wetU(r.id).e,bron:'Wettenregister'})});
+ L.push({src:'ref',titel:'Einde referentieperiode flexibiliteit personeelsnormen (operationele afspraak)',type:'info',datum:'2027-06-30',eig:'',bron:'Wettenregister'});
+ L.push({src:'ref',titel:'Einddatum project Aanpassing personele inzet (Departement Zorg)',type:'info',datum:'2027-10-15',eig:'',bron:'Wettenregister'});
+ L.forEach(x=>x.dd=dDiff(x.datum));return L.filter(x=>x.dd!==null).sort((a,b)=>a.datum<b.datum?-1:1)}
+function pKal(){const L=kalItems();
+ const tag=x=>x.dd<0?'<span class="tag bad">Te laat</span>':x.dd<=30?`<span class="tag warn">Over ${x.dd} d</span>`:x.dd<=90?`<span class="tag">Over ${x.dd} d</span>`:`<span class="tag">Later</span>`;
+ const rows=L.map(x=>`<tr><td>${esc(x.datum)}</td><td style="white-space:normal;min-width:240px">${esc(x.titel)}</td><td>${esc(KT[x.type]||x.type)}</td><td>${esc(x.eig||'')}</td><td class="note">${esc(x.bron)}</td><td>${tag(x)}</td><td>${x.src==='kal'?`<button class="btn ghost sm" data-ea="kalKlaar" data-i="${x.i}">Klaar</button> <button class="x" data-ea="kalDel" data-i="${x.i}" title="Verwijderen">✕</button>`:''}</td></tr>`).join('');
+ return`${hint('Eén kalender voor keuringen, inspecties, subsidies, contracten en wettelijke controles. Facilitaire en continuïteitsdata komen hier automatisch bij. Zo vervalt er niets onopgemerkt.')}
+ <div class="card"><div class="scroll"><table>${thd(['Datum','Wat','Soort','Eigenaar','Bron','Stand',''])}<tbody>${rows||'<tr><td colspan="7"><div class="empty">Nog geen data.</div></td></tr>'}</tbody></table></div></div>
+ <div class="sec">Datum toevoegen</div><div class="card"><div class="form">
+ <label class="f">Wat<input type="text" id="nk_t" placeholder="Bijvoorbeeld: keuring tilliften"></label>
+ <label class="f">Soort<select id="nk_ty">${KTYPE.filter(x=>x[0]!=='info').map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></label>
+ <label class="f">Datum<input type="date" id="nk_d"></label><label class="f">Eigenaar<input type="text" id="nk_e" placeholder="Functie, geen naam"></label></div>
+ <div class="row" style="margin-top:10px"><button class="btn brown" data-ea="kalAdd">Toevoegen</button><span class="note" id="nk_err" style="color:var(--bad)"></span></div></div>`}
+
+// ----- wettelijk kader -----
+function pWet(){
+ const HB=[['Toelichtingsnota erkenningsvoorwaarden (pagina Departement Zorg)','https://www.departementzorg.be/nl/toelichtingsnota-over-de-erkenningsvoorwaarden-voor-woonzorgcentra-en-centra-voor-kortverblijf-type-1'],['Toelichtingsnota zelf (pdf, versie 16 april 2024)','https://cld.webplatform.departementzorg.be/image/upload/v1730295013/Toelichtingsnota_bij_erkvoorwaarden_WZC-CVK_-_versie_16-04-2024_wlkp3n'],['Toelichtingsbrief rolstoeltoegankelijkheid sanitaire ruimten (art. 55)','https://cld.webplatform.departementzorg.be/image/upload/v1730295164/Ministeriele_brief_3-01-2024_toepassing_art._55_rolstoeltoegankelijkheid_sanitaire_ruimten_kupqdu'],['Infrastructuurvoorwaarden vanaf 1 januari 2017','https://www.departementzorg.be/nl/infrastructuurvoorwaarden-voor-woonzorgcentra-en-centra-voor-kortverblijf-type-1-vanaf-1-januari-2017'],['Gezond binnen in woonzorgcentra','https://www.departementzorg.be/nl/gezond-binnen-woonzorgcentra'],['Grensoverschrijdend gedrag of ernstige gebeurtenis melden','https://www.departementzorg.be/nl/grensoverschrijdend-gedrag-een-ernstige-gebeurtenis-melden-woonzorgvoorzieningen'],['Legionella in sanitaire installaties','https://www.departementzorg.be/nl/legionella-sanitaire-installaties']];
+ const rows=REG.map(r=>{const u=wetU(r.id),s=wetStand(r.id);
+  return`<tr><td style="white-space:normal;min-width:190px"><b>${esc(r.thema)}</b><div class="note">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">Bron openen</a>`:'Bron nog op te zoeken'}</div></td><td style="white-space:normal;min-width:220px" class="note">${esc(r.bron)}</td><td style="white-space:normal;min-width:240px">${esc(r.tekst)}${r.go?` <a href="#${r.go}" data-go="${r.go}">Open in OS Care</a>`:''}</td><td><span class="tag ${r.st==='b'?'ok':'warn'}">${r.st==='b'?'Bron bevestigd':'Te verifiëren'}</span></td>${cdt('wet.'+r.id+'.d')}${ct('wet.'+r.id+'.e',130)}<td><span class="tag ${s.k}">${s.t}</span><div style="margin-top:4px"><button class="btn ghost sm" data-ea="wetNu" data-id="${r.id}">Vandaag gecontroleerd</button></div></td></tr>`}).join('');
+ return`<div class="banner warn"><i></i>Dit overzicht is een hulpmiddel en geen juridisch advies. Laat elk punt controleren door de bevoegde deskundige, jurist of preventieadviseur.</div>
+ <div class="card" style="margin-bottom:14px"><h3>Hoofdbronnen van het Departement Zorg</h3><div class="hint">Voorschriften en interpretatieregels voor woonzorgcentra. Controleer hier eerst, ook op een nieuwe versie van de nota.</div><ul style="margin:6px 0 0 18px;font-size:13px;line-height:1.7">${HB.map(x=>`<li><a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a></li>`).join('')}</ul></div>
+ ${hint(`Een pagina kan de wet niet zelf live controleren. Daarom staat hier per thema de bron, wat het voor OS Care betekent en de datum van jullie eigen controle. Na 90 dagen vraagt OS Care om opnieuw te controleren. Laatst door Zenpertise nagezocht: ${REF_DATUM}, op basis van webbronnen en niet van het Belgisch Staatsblad.`)}
+ <div class="card"><div class="scroll"><table>${thd(['Thema','Bron','Wat dit betekent','Bron','Intern gecontroleerd op','Door','Stand'])}<tbody>${rows}</tbody></table></div></div>
+ ${hint('Aandachtspunt: gegevensbescherming (AVG) wordt meestal op groepsniveau geregeld. OS Care gebruikt alleen aantallen. Stem af met je groep of DPO zodra je het koppelt aan bewonersdossiers.')}`}
+
+// ----- HR+ -----
+function pHrPlus(){const E=S.x.ext.hr,g=k=>pn(E[k]),vte=EXN();
+ const kw=['vpk','zk','log','anders'].map(g),kwT=kw.some(x=>x!==null)?sum(kw.map(x=>x||0)):null;
+ const ag=['j','a30','a40','a50','a60'].map(g),agT=ag.some(x=>x!==null)?sum(ag.map(x=>x||0)):null;
+ const H=hrCalc(),prem=(g('intUren')!==null&&g('intTarief')!==null&&g('eigTarief')!==null)?g('intUren')*(g('intTarief')-g('eigTarief')):null;
+ const vacK=(H.vac!==null&&g('vacKost')!==null)?H.vac*g('vacKost'):null,vK=(H.uit!==null&&vte!==null&&g('vertrekKost')!==null)?H.uit/100*vte*g('vertrekKost'):null;
+ const kn=[prem,vacK,vK].filter(x=>x!==null),tot=kn.length?sum(kn):null;
+ return`${hint('Aanvullend op Personeel en inzet: samenstelling van het team, leeftijd, opleiding, ongevallen en wat tekort en uitstroom kosten. '+AGG+' Over werkgeluk in de dementiezorg publiceerde Zorgnet-Icuro een onderzoek: <a href="https://www.zorgneticuro.be/nieuws/zorgen-voor-de-zorg-een-kwalitatief-onderzoek-naar-werkgeluk-bij-medewerkers-dementiezorg" target="_blank" rel="noopener">bron openen</a>.')}
+ <div class="g2"><div class="card"><h3>Gegevens</h3><div class="form">
+ ${ein('hr.vpk','Verpleegkundigen','','VTE')}${ein('hr.zk','Zorgkundigen','','VTE')}${ein('hr.log','Logistiek en onderhoud','','VTE')}${ein('hr.anders','Overige functies','','VTE')}
+ ${ein('hr.j','Jonger dan 30','','personen')}${ein('hr.a30','30 tot 39','','personen')}${ein('hr.a40','40 tot 49','','personen')}${ein('hr.a50','50 tot 59','','personen')}${ein('hr.a60','60 en ouder','','personen')}
+ ${ein('hr.oplUren','Opleidingsuren in de periode','','uren')}${ein('hr.onbN','Nieuwe medewerkers in de periode','','aantal')}${ein('hr.onbK','Onthaalprogramma afgerond','','aantal')}
+ ${ein('hr.ongN','Arbeidsongevallen in de periode','','aantal')}${ein('hr.ongD','Verloren dagen door ongevallen','','dagen')}
+ ${ein('hr.intUren','Interimuren in de periode','','uren')}${ein('hr.intTarief','Uurtarief interim','','€')}${ein('hr.eigTarief','Uurkost eigen personeel','','€')}
+ ${ein('hr.vacKost','Kost per openstaande vacature per periode','','€')}${ein('hr.vertrekKost','Kost per vertrek (werving, inwerken)','','€')}</div></div>
+ <div class="card"><h3>Afgeleide cijfers</h3><div class="scroll"><table><tbody>
+ ${rowKV('Verpleegkundigen',pcs(kw[0],kwT),'aandeel van het ingevoerde zorg- en ondersteunend team (VTE)')}
+ ${rowKV('Zorgkundigen',pcs(kw[1],kwT),'')}${rowKV('Logistiek en overige',pcs(kw[2]!==null||kw[3]!==null?(kw[2]||0)+(kw[3]||0):null,kwT),'')}
+ ${rowKV('50 jaar en ouder',pcs(ag[3]!==null||ag[4]!==null?(ag[3]||0)+(ag[4]||0):null,agT),'aandeel van het personeel')}
+ ${rowKV('60 jaar en ouder',pcs(ag[4],agT),'mogelijke uitstroom op middellange termijn')}
+ ${rowKV('Opleidingsuren per VTE',(g('oplUren')!==null&&vte>0)?fmt(g('oplUren')/vte,1):'onbekend','in de periode')}
+ ${rowKV('Onthaalprogramma afgerond',pcs(g('onbK'),g('onbN')),'van de nieuwe medewerkers')}
+ ${rowKV('Arbeidsongevallen per 100 VTE',(g('ongN')!==null&&vte>0)?fmt(g('ongN')/vte*100,1):'onbekend',g('ongD')!==null?g('ongD')+' verloren dagen':'')}
+ ${rowKV('Meerkost interim',eur(prem),'interimuren × (interimtarief min eigen uurkost)')}
+ ${rowKV('Kost openstaande vacatures',eur(vacK),H.vac!==null?H.vac+' open vacature(s)':'vul open vacatures in bij Personeel en inzet')}
+ ${rowKV('Kost uitstroom',eur(vK),H.uit!==null?fmt(H.uit,0)+'% uitstroom per jaar':'vul uitstroom in bij Personeel en inzet')}
+ ${rowKV('Samen (bekende delen)',eur(tot),'kost van tekort en uitstroom. Onbekende delen tellen niet mee.')}
+ </tbody></table></div></div></div>`}
+
+// ----- OPEX -----
+const OPEXC=[['voeding','Voeding'],['wasserij','Wasserij en linnen'],['schoonmaak','Schoonmaak'],['energie','Energie en water'],['ict','ICT en telecom'],['interim','Interim en externe inhuur'],['onderhoud','Onderhoud en herstellingen'],['verzekering','Verzekeringen'],['overig','Overig']];
+function pOpex(){const O=S.x.ext.opex,F=finCalc(),bd=F.bdW;let tw=0,tb=0,anyW=false;
+ const rows=OPEXC.map(c=>{const w=pn(O[c[0]].w),b=pn(O[c[0]].b);if(w!==null){tw+=w;anyW=true}if(b!==null)tb+=b;
+  const dv=(w!==null&&b!==null)?w-b:null,dp=(dv!==null&&b>0)?dv/b*100:null;
+  return`<tr><td>${c[1]}</td>${ci('opex.'+c[0]+'.w')}${ci('opex.'+c[0]+'.b')}<td class="n ${dv===null?'':dv>0?'neg':'pos'}">${dv===null?'–':sgn(dv,0)}</td><td class="n">${dp===null?'–':`<span class="tag ${Math.abs(dp)>10?(dp>0?'bad':''):Math.abs(dp)>5&&dp>0?'warn':''}">${sgn(dp,1)}%</span>`}</td><td class="n">${(w!==null&&bd>0)?'€ '+fmt(w/bd,2):'–'}</td></tr>`}).join('');
+ const vv=pn(O.voedselverlies.w),vo=pn(O.voeding.w);
+ return`${hint('Overige kosten per soort, tegenover het budget en per bewonersdag. Bewonersdagen komen uit Financiën. De kleurdrempels (5% en 10% boven budget) zijn startwaarden die je zelf bijstelt.')}
+ <div class="card"><div class="scroll"><table>${thd(['Kostensoort','#Werkelijk (€)','#Begroot (€)','#Verschil (€)','#Verschil','#Per bewonersdag'])}<tbody>${rows}
+ <tr><td><b>Totaal</b></td><td class="n"><b>${anyW?fmt(tw,0):'–'}</b></td><td class="n"><b>${tb?fmt(tb,0):'–'}</b></td><td class="n">${(anyW&&tb)?sgn(tw-tb,0):'–'}</td><td class="n">${(anyW&&tb)?sgn((tw-tb)/tb*100,1)+'%':'–'}</td><td class="n">${(anyW&&bd>0)?'€ '+fmt(tw/bd,2):'–'}</td></tr></tbody></table></div>
+ ${F.okW!==null&&anyW?`<div class="note" style="margin-top:8px">Overige kosten werkelijk in Financiën: € ${fmt(F.okW,0)}. Som hier: € ${fmt(tw,0)}. ${Math.abs(tw-F.okW)/F.okW>0.05?'Het verschil is groter dan 5%: controleer of beide dezelfde kosten bevatten.':'Beide zijn consistent.'}</div>`:''}</div>
+ <div class="sec">Voedselverlies</div><div class="card"><div class="form" style="max-width:520px">${ein('opex.voedselverlies.w','Weggegooid voedsel in de periode','','€')}</div>
+ <div class="note" style="margin-top:8px">${vv!==null&&vo>0?`Dat is ${fmt(vv/vo*100,1)}% van de voedingskost${bd>0?` en € ${fmt(vv/bd,2)} per bewonersdag`:''}.`:'Vul voedselverlies en voedingskost in om het aandeel te zien.'}</div></div>`}
+
+// ----- gemiste omzet -----
+function pGemist(){const G=S.x.ext.gemist,F=finCalc(),H=hrCalc();
+ const gesl=pn(G.gesl),dg=pn(G.dagen)||F.dm,obd=F.omzBd,gem=(gesl!==null&&dg>0&&obd!==null)?gesl*dg*obd:null;
+ const doel=pn(S.x.doelBez),cap=xBeds()*(F.dm||0),leeg=(doel!==null&&cap>0&&F.bdW!==null)?Math.max(0,doel/100*cap-F.bdW):null,leegE=(leeg!==null&&obd!==null)?leeg*obd:null;
+ const E=S.x.ext.hr,prem=(pn(E.intUren)!==null&&pn(E.intTarief)!==null&&pn(E.eigTarief)!==null)?pn(E.intUren)*(pn(E.intTarief)-pn(E.eigTarief)):null;
+ const bek=[gem,prem].filter(x=>x!==null);
+ return`${hint('Wat kost een personeelstekort echt? Bedden die gesloten zijn door te weinig personeel, en wat interim extra kost. Omzet per bewonersdag komt uit Financiën.')}
+ <div class="g2"><div class="card"><h3>Gegevens</h3><div class="form">${ein('gemist.gesl','Bedden gesloten door personeelstekort','','bedden')}${ein('gemist.dagen','Aantal dagen gesloten','','dagen')}${etx('gemist.reden','Reden (functie of oorzaak, geen namen)','')}</div></div>
+ <div class="card"><h3>Resultaat</h3><div class="scroll"><table><tbody>
+ ${rowKV('Omzet per bewonersdag',obd!==null?'€ '+fmt(obd,2):'onbekend','uit Financiën')}
+ ${rowKV('Gemiste omzet, gesloten bedden',eur(gem),'bedden × dagen × omzet per bewonersdag')}
+ ${rowKV('Lege plaatsen onder bezettingsdoel',leeg!==null?fmt(leeg,0)+' dagen':'onbekend',leegE!==null?'ongeveer '+eur(leegE)+'. Kan deels overlappen met gesloten bedden: niet optellen.':'vul doel bezetting en bewonersdagen in')}
+ ${rowKV('Meerkost interim',eur(prem),'uit HR en talent')}
+ ${rowKV('Kost van tekort (bekende delen)',eur(bek.length?sum(bek):null),'gesloten bedden plus interim-meerkost')}
+ </tbody></table></div></div></div>`}
+
+// ----- CAPEX -----
+const CAPCAT=['Zorgtechnologie','Bedden en meubilair','ICT en domotica','Keuken en wasserij','Technische installaties','Gebouw en verbouwing','Voertuigen','Overig'].map(x=>[x,x]);
+function pCapex(){const C=S.x.ext.capex,Y=new Date().getFullYear();
+ const A=C.act.map(a=>{const j=pn(a.jaar),d=pn(a.duur),w=pn(a.waarde),eind=(j&&d)?j+d:null,rest=eind!==null?eind-Y:null;return{a,j,d,w,eind,rest,prov:(w!==null&&d>0)?w/d:null}});
+ const totW=sum(A.map(x=>x.w||0)),prov=sum(A.map(x=>x.prov||0)),ach=sum(C.act.map(a=>pn(a.achter)||0)),bud=pn(C.budget);
+ const plan=[0,1,2,3,4,5].map(i=>{const y=Y+i,s=A.filter(x=>x.eind!==null&&(i===0?x.eind<=Y:x.eind===y));return{y,n:s.length,w:sum(s.map(x=>x.w||0))}});
+ const late=A.filter(x=>x.rest!==null&&x.rest<=0).length;
+ const rows=A.map((x,i)=>`<tr>${ct('capex.act.'+i+'.naam',170)}${csl('capex.act.'+i+'.cat',CAPCAT,170)}${ci('capex.act.'+i+'.jaar',70)}${ci('capex.act.'+i+'.duur',60)}${ci('capex.act.'+i+'.waarde',90)}${ci('capex.act.'+i+'.achter',80)}<td class="n">${x.eind===null?'–':x.eind}</td><td>${x.rest===null?'<span class="tag">Onbekend</span>':x.rest<=0?'<span class="tag bad">Vervangen nodig</span>':x.rest<=2?`<span class="tag warn">Binnen ${x.rest} jaar</span>`:'<span class="tag ok">In orde</span>'}</td><td class="n">${x.prov===null?'–':fmt(x.prov,0)}</td><td><button class="x" data-ea="capDel" data-i="${i}">✕</button></td></tr>`).join('');
+ const EN=C.en.map((e,i)=>{const k=pn(e.kost),b=pn(e.bes),s=pn(e.sub)||0;return{e,i,tv:(k>0&&b>0)?k*(1-s/100)/b:null}});
+ const enRows=EN.map(x=>`<tr>${ct('capex.en.'+x.i+'.naam',200)}${ci('capex.en.'+x.i+'.kost')}${ci('capex.en.'+x.i+'.sub',60)}${ci('capex.en.'+x.i+'.bes')}<td class="n">${x.tv===null?'–':fmt(x.tv,1)+' jaar'}</td><td><button class="x" data-ea="enDel" data-i="${x.i}">✕</button></td></tr>`).join('');
+ return`${hint('Welk materiaal en welke installaties moeten wanneer vervangen worden, en wat dat per jaar vraagt. Levensduur en waarde zijn jouw eigen inschatting.')}
+ <div class="kpis x3"><div class="card kpi"><div class="lb">Vervangwaarde totaal</div><div class="val">${eur(A.length?totW:null)}</div><div class="ft">jaarprovisie ${eur(A.length?prov:null)}</div></div>
+ <div class="card kpi"><div class="lb">Aan of voorbij einde levensduur</div><div class="val">${A.length?late:'–'}</div><div class="ft">onderdelen</div></div>
+ <div class="card kpi"><div class="lb">Onderhoudsachterstand</div><div class="val">${eur(A.length?ach:null)}</div><div class="ft">${bud!==null&&A.length?'jaarbudget '+eur(bud):'vul jaarbudget in'}</div></div></div>
+ <div class="card" style="margin-top:14px"><h3>Onderdelen</h3><div class="scroll"><table>${thd(['Onderdeel','Soort','#Aankoopjaar','#Levensduur (jaar)','#Vervangwaarde (€)','#Achterstand (€)','#Einde','Stand','#Provisie per jaar',''])}<tbody>${rows}</tbody></table></div>
+ <div class="row" style="margin-top:10px"><button class="btn brown sm" data-ea="capAdd">+ Onderdeel</button><div class="form" style="max-width:260px">${ein('capex.budget','Jaarbudget voor investeringen','','€')}</div></div></div>
+ <div class="sec">Investeringsplan, komende 6 jaar</div><div class="card"><div class="scroll"><table>${thd(['Jaar','#Onderdelen','#Vervangwaarde (€)','#Budget (€)','Verschil'])}<tbody>${plan.map(p=>`<tr><td>${p.y}${p.y===Y?' (inclusief achterstallig)':''}</td><td class="n">${p.n}</td><td class="n">${fmt(p.w,0)}</td><td class="n">${bud!==null?fmt(bud,0):'–'}</td><td class="n ${bud!==null&&p.w>bud?'neg':''}">${bud!==null?sgn(bud-p.w,0):'–'}</td></tr>`).join('')}</tbody></table></div><div class="note" style="margin-top:8px">Subsidie via VIPA kan de kost verlagen. Bekijk de stand in het <a href="#wet" data-go="wet">wettelijk kader</a>.</div></div>
+ <div class="sec">Energie en verduurzaming</div><div class="card"><div class="scroll"><table>${thd(['Maatregel','#Kost (€)','#Subsidie (%)','#Besparing per jaar (€)','#Terugverdientijd',''])}<tbody>${enRows}</tbody></table></div><div class="row" style="margin-top:10px"><button class="btn brown sm" data-ea="enAdd">+ Maatregel</button></div></div>`}
+
+// ----- operationeel -----
+function pOper(){const O=S.x.ext.op,g=k=>pn(O[k]),B=bewonersN(),bed=xBeds(),probs=[];
+ [['bel','belOk','BelRAI-screening'],['zp','zpOk','Zorgplan'],['vbm','vbmOk','Vrijheidsbeperkende maatregelen'],['kl','klOk','Klachten'],['mel','melOk','Meldingen']].forEach(x=>{if(g(x[0])!==null&&g(x[1])!==null&&g(x[1])>g(x[0]))probs.push(x[2]+': het aantal in orde is groter dan het totaal')});
+ const vz=(g('vbm')!==null&&g('vbmOk')!==null)?g('vbm')-g('vbmOk'):null;
+ return`${hint('Bewonersstroom en zorgkwaliteit als aantallen per afdeling of voor het hele huis. '+AGG)}
+ ${probs.length?`<div class="banner bad"><i></i>Controleer de invoer: ${esc(probs.join('; '))}.</div>`:''}
+ <div class="g2"><div class="card"><h3>Gegevens</h3><div class="form">
+ ${ein('op.in','Instroom in de periode','','bewoners')}${ein('op.uit','Uitstroom in de periode','','bewoners')}${ein('op.wacht','Wachtlijst','','aanvragen')}${ein('op.verbl','Gemiddelde verblijfsduur','','maanden')}
+ ${ein('op.bel','Bewoners met BelRAI-screening vereist','','aantal')}${ein('op.belOk','Daarvan tijdig en volledig','','aantal')}
+ ${ein('op.zp','Zorgplannen te evalueren','','aantal')}${ein('op.zpOk','Daarvan tijdig geëvalueerd','','aantal')}
+ ${ein('op.ond','Bewoners met risico op ondervoeding','','aantal')}${ein('op.gew','Bewoners met gewichtsverlies','','aantal')}
+ ${ein('op.vbm','Bewoners met vrijheidsbeperkende maatregel','','aantal')}${ein('op.vbmOk','Daarvan met vastgelegde evaluatie','','aantal')}
+ ${ein('op.kl','Klachten ontvangen','','aantal')}${ein('op.klOk','Daarvan binnen termijn beantwoord','','aantal')}
+ ${ein('op.mel','Meldingen van incidenten','','aantal')}${ein('op.melOk','Daarvan tijdig gemeld','','aantal')}</div></div>
+ <div class="card"><h3>Afgeleide cijfers</h3><div class="scroll"><table><tbody>
+ ${rowKV('Instroom min uitstroom',(g('in')!==null&&g('uit')!==null)?sgn(g('in')-g('uit'),0):'onbekend','netto verandering in de periode')}
+ ${rowKV('Wachtlijst in verhouding tot bedden',pcs(g('wacht'),bed),'')}
+ ${rowKV('BelRAI tijdig en volledig',pcs(g('belOk'),g('bel')),'')}
+ ${rowKV('Zorgplannen tijdig geëvalueerd',pcs(g('zpOk'),g('zp')),'')}
+ ${rowKV('Risico op ondervoeding',pcs(g('ond'),B),B?'van '+B+' bewoners (uit de afdelingen)':'')}
+ ${rowKV('Gewichtsverlies',pcs(g('gew'),B),'')}
+ ${rowKV('Vrijheidsbeperkende maatregelen',pcs(g('vbm'),B),vz!==null?(vz>0?vz+' zonder vastgelegde evaluatie':'allemaal met vastgelegde evaluatie'):'')}
+ ${rowKV('Klachten binnen termijn',pcs(g('klOk'),g('kl')),'')}
+ ${rowKV('Meldingen tijdig',pcs(g('melOk'),g('mel')),'')}
+ </tbody></table></div><div class="note" style="margin-top:8px">De wettelijke voorwaarden en termijnen voor meldingen en maatregelen staan als te verifiëren in het <a href="#wet" data-go="wet">wettelijk kader</a>.</div></div></div>`}
+function checklist(path,items,titel,hintT){
+ return`<div class="card"><h3>${titel}</h3>${hint(hintT)}<div class="scroll"><table>${thd(['Onderdeel','Status','Vervaldatum','Eigenaar',''])}<tbody>${items.map((x,i)=>`<tr>${ct(path+'.'+i+'.naam',260)}${csl(path+'.'+i+'.status',STL)}<td class="in"><input type="date" data-x="ext.${path}.${i}.vervalt" value="${esc(x.vervalt)}"> ${x.status!=='ok'&&x.vervalt&&x.vervalt<TODAY()?'<span class="tag bad">Te laat</span>':''}</td>${ct(path+'.'+i+'.eigenaar',140)}<td><button class="x" data-ea="contDel" data-i="${i}">✕</button></td></tr>`).join('')}</tbody></table></div><div class="row" style="margin-top:10px"><button class="btn brown sm" data-ea="contAdd">+ Onderdeel</button></div></div>`}
+function pCont(){const c=S.x.ext.cont,ok=c.filter(x=>x.status==='ok').length;
+ return`<div class="kpis x3"><div class="card kpi"><div class="lb">In orde</div><div class="val">${ok} / ${c.length}</div><div class="ft">onbekend telt nooit als in orde</div></div></div>
+ <div style="height:14px"></div>${checklist('cont',c,'Plannen voor hitte, uitval en crisis','Een plan bestaat pas als het is geschreven, bekend is en geoefend werd. Zet een vervaldatum voor de volgende oefening of herziening.')}
+ <div class="note" style="margin-top:8px">Of een plan wettelijk verplicht is, staat als te verifiëren in het <a href="#wet" data-go="wet">wettelijk kader</a>.</div>`}
+
+// ----- Lean -----
+function pLean(){const L=S.x.ext.lean,g=k=>pn(L[k]),vte=EXN(),n=R.rows.filter(r=>r.B>0);
+ while(L.g.length<n.length)L.g.push(['','','','','']);
+ const t=['dz','ind','adm','wz','vp'].map(g),tt=t.some(x=>x!==null)?sum(t.map(x=>x||0)):null;
+ const verl=(g('min')!==null&&vte!==null&&g('wdagen')>0&&g('uurk')!==null)?g('min')*vte*g('wdagen')*g('uurk')/60:null;
+ const F=finCalc();
+ const S5=['Sorteren','Schikken','Schoonmaken','Standaardiseren','Standhouden'];
+ const sc=[['','–'],['1','1'],['2','2'],['3','3'],['4','4'],['5','5']];
+ return`${hint('Lean in de zorg: meer tijd bij de bewoner, minder tijd aan zoeken, wachten en dubbel werk. Alle cijfers zijn schattingen of metingen van een steekproef. '+AGG)}
+ <div class="g2"><div class="card"><h3>Zorgtijd (steekproef)</h3><div class="form">
+ ${ein('lean.dz','Direct bij de bewoner','','% van de tijd')}${ein('lean.ind','Indirecte zorg (rapportage, overleg)','','%')}${ein('lean.adm','Administratie en registratie','','%')}${ein('lean.wz','Wachten en zoeken','','%')}${ein('lean.vp','Verplaatsen','','%')}${ein('lean.dzDoel','Eigen doel direct bewonerstijd','','%')}</div>
+ <div class="note" style="margin-top:8px">${tt===null?'Vul de verdeling in.':Math.abs(tt-100)>5?`<span style="color:var(--bad)">De som is ${fmt(tt,0)}%: controleer, dit zou ongeveer 100% moeten zijn.</span>`:'Som van de verdeling: '+fmt(tt,0)+'%.'} ${g('dz')!==null&&g('dzDoel')!==null?(g('dz')>=g('dzDoel')?'Direct bewonerstijd haalt het eigen doel.':'Direct bewonerstijd ligt '+fmt(g('dzDoel')-g('dz'),0)+' procentpunt onder het eigen doel.'):''}</div></div>
+ <div class="card"><h3>Kost van verloren tijd</h3><div class="form">${ein('lean.min','Verloren tijd per medewerker per dag','','minuten')}${ein('lean.wdagen','Werkdagen per maand','','dagen')}${ein('lean.uurk','Uurkost per medewerker','','€')}</div>
+ <div class="scroll"><table style="margin-top:10px"><tbody>${rowKV('Beschikbare VTE',vte!==null?fmt(vte):'onbekend','uit Personeel en inzet')}${rowKV('Verloren tijd per maand',eur(verl),'minuten × VTE × dagen × uurkost')}${rowKV('Aandeel van de personeelskost',(verl!==null&&F.pkW>0)?fmt(verl/F.pkW*100,1)+'%':'onbekend','personeelskost werkelijk uit Financiën')}</tbody></table></div></div></div>
+ <div class="sec">De acht verspillingen in de zorg</div><div class="card">${hint('Geef elke soort een score van 0 (komt niet voor) tot 3 (ernstig). Noteer een voorbeeld en een eigenaar als functie.')}<div class="scroll"><table>${thd(['Soort','Wat dat betekent','Score','Voorbeeld','Eigenaar'])}<tbody>${WASTE.map((w,i)=>`<tr><td><b>${w[0]}</b></td><td class="note" style="white-space:normal;min-width:180px">${w[1]}</td>${csl('lean.waste.'+i+'.ernst',[['','–'],['0','0'],['1','1'],['2','2'],['3','3']])}${ct('lean.waste.'+i+'.vb',200)}${ct('lean.waste.'+i+'.eig',130)}</tr>`).join('')}</tbody></table></div></div>
+ <div class="sec">5S-rondgang per afdeling</div><div class="card">${hint('Loop met de afdelingshoofden mee en geef elk onderdeel 1 tot 5. Het gemiddelde laat zien waar je als eerste start.')}<div class="scroll"><table>${thd(['Afdeling',...S5,'#Gemiddelde'])}<tbody>${n.map((r,i)=>{const v=L.g[i].map(pn).filter(x=>x!==null);return`<tr><td><b>${esc(r.naam||'Afdeling')}</b></td>${S5.map((s,j)=>csl('lean.g.'+i+'.'+j,sc)).join('')}<td class="n">${v.length?fmt(sum(v)/v.length,1):'–'}</td></tr>`}).join('')}</tbody></table></div></div>`}
+function pKaizen(){const L=S.x.ext.lean,k=L.kz,H=L.hud,gp=pn(H.gepland),gh=pn(H.gehouden);
+ const ST=[['open','Open'],['bezig','Bezig'],['klaar','Klaar']];
+ return`${hint('Kleine verbeteringen die de afdeling zelf bedenkt en uitvoert. Eén kaart per verbetering, met één eigenaar en één datum.')}
+ <div class="card"><div class="scroll"><table>${thd(['Verbetering','Afdeling','Eigenaar','Deadline','Status','Effect na afloop',''])}<tbody>${k.map((x,i)=>`<tr>${ct('lean.kz.'+i+'.titel',240)}${ct('lean.kz.'+i+'.afd',110)}${ct('lean.kz.'+i+'.eig',130)}${cdt('lean.kz.'+i+'.dl')}${csl('lean.kz.'+i+'.status',ST)}${ct('lean.kz.'+i+'.eff',180)}<td><button class="x" data-ea="kzDel" data-i="${i}">✕</button></td></tr>`).join('')||'<tr><td colspan="7"><div class="empty">Nog geen kaarten.</div></td></tr>'}</tbody></table></div><div class="row" style="margin-top:10px"><button class="btn brown sm" data-ea="kzAdd">+ Verbeterkaart</button></div>
+ <div class="note" style="margin-top:8px">Een beter cijfer na een verbetering bewijst nog geen oorzaak. Noteer wat je zag, niet wat je hoopte.</div></div>
+ <div class="sec">Dagelijkse huddle</div><div class="card"><div class="form" style="max-width:520px">${ein('lean.hud.gepland','Geplande huddles in de periode','','aantal')}${ein('lean.hud.gehouden','Effectief gehouden','','aantal')}</div><div class="note" style="margin-top:8px">${gp>0&&gh!==null?'Gehouden: '+fmt(gh/gp*100,0)+'%.':'Vul beide aantallen in.'} Houd de huddle kort: wat ging goed, wat is vandaag moeilijk, wat is er nodig.</div></div>`}
+
+// ----- registratie in navigatie -----
+Object.assign(ICON,{cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',flow:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><path d="M8 6h4a3 3 0 0 1 3 3v1M8 18h4a3 3 0 0 0 3-3v-1"/>'});
+Object.assign(SUB,{
+ fin:[['fin','Exploitatie'],['opex','OPEX per kostensoort'],['gemist','Kost van tekort'],['capex','CAPEX en investeringen']],
+ pers:[['pers','Inzet & verzuim'],['hrplus','HR en talent'],['normen','Normen & bronnen']],
+ verb:[['scan','Care Performance Index'],['actie','Actieplan 30/60/90'],['lean','Lean: tijd & verspilling'],['kaizen','Kaizen & huddle']],
+ op:[['oper','Bewonersstroom & zorgkwaliteit'],['cont','Continuïteit & risico']],
+ wet:[['wet','Wettelijk kader'],['kal','Kalender']]});
+Object.assign(GRP,{opex:'fin',gemist:'fin',capex:'fin',hrplus:'pers',lean:'verb',kaizen:'verb',oper:'op',cont:'op',wet:'wet',kal:'wet'});
+Object.assign(TT,{wet:['Wettelijk','kader'],kal:['Kalender','&amp; vervaldata'],hrplus:['HR','&amp; talent'],opex:['OPEX','per kostensoort'],gemist:['Kost','van tekort'],capex:['CAPEX','&amp; investeringen'],oper:['Bewonersstroom','&amp; zorgkwaliteit'],cont:['Continuïteit','&amp; risico'],lean:['Lean','&amp; verspilling'],kaizen:['Kaizen','&amp; huddle']});
+NAV.splice(2,0,['op','oper','Operationeel','flow']);
+NAV.splice(NAV.findIndex(n=>n[0]==='verb'),0,['wet','wet','Wettelijk kader','scale']);
+['wet','kal','hrplus','opex','gemist','capex','oper','cont','lean','kaizen'].forEach(k=>PAGES.push([k]));
+const EXTP={wet:pWet,kal:pKal,hrplus:pHrPlus,opex:pOpex,gemist:pGemist,capex:pCapex,oper:pOper,cont:pCont,lean:pLean,kaizen:pKaizen};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ea]');if(!b)return;const a=b.dataset.ea,E=S.x.ext,i=+b.dataset.i,v=id=>{const el=document.getElementById(id);return el?el.value.trim():''};
+ if(a==='wetNu'){E.wet[b.dataset.id]=Object.assign({d:'',e:'',o:''},E.wet[b.dataset.id],{d:TODAY()})}
+ else if(a==='kalAdd'){const t=v('nk_t'),d=v('nk_d');if(!t||!d){const m=$('#nk_err');if(m)m.textContent='Vul een omschrijving en een datum in.';return}E.kal.push({id:uidx(),titel:t,type:v('nk_ty')||'keuring',datum:d,eigenaar:v('nk_e'),status:'open'})}
+ else if(a==='kalKlaar')E.kal[i].status='klaar';else if(a==='kalDel')E.kal.splice(i,1);
+ else if(a==='capAdd')E.capex.act.push({id:uidx(),naam:'Nieuw onderdeel',cat:'Overig',jaar:'',duur:'',waarde:'',achter:''});else if(a==='capDel')E.capex.act.splice(i,1);
+ else if(a==='enAdd')E.capex.en.push({id:uidx(),naam:'Nieuwe maatregel',kost:'',bes:'',sub:''});else if(a==='enDel')E.capex.en.splice(i,1);
+ else if(a==='contAdd')E.cont.push({id:uidx(),naam:'Nieuw onderdeel',status:'onbekend',vervalt:'',eigenaar:''});else if(a==='contDel')E.cont.splice(i,1);
+ else if(a==='kzAdd')E.lean.kz.push({id:uidx(),titel:'Nieuwe verbetering',afd:'',eig:'',dl:'',status:'open',eff:''});else if(a==='kzDel')E.lean.kz.splice(i,1);
+ else return;
+ save();render()});
 
 // fix: nav buttons use data-p too; normen inputs are inputs => handled separately above
 const h=(location.hash||'').slice(1);if(PAGES.some(p=>p[0]===h))page=h;
