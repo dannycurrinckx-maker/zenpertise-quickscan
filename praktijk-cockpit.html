@@ -241,15 +241,15 @@ const behW=()=>isG()?'behandelaars':'behandelaar';
 // ---------- gegevens ----------
 const KEY='zp_praktijk_cockpit_v1';
 const mem={};
-const lsGet=()=>{try{const v=localStorage.getItem(KEY);if(v)return v}catch(e){}return mem[KEY]||null};
-const lsSet=v=>{mem[KEY]=v;try{localStorage.setItem(KEY,v)}catch(e){}};
+const lsGet=()=>{if(opGet()!=='nee'){try{const v=localStorage.getItem(KEY);if(v)return v}catch(e){}}return mem[KEY]||null};
+const lsSet=v=>{mem[KEY]=v;if(opGet()!=='ja')return;try{localStorage.setItem(KEY,v)}catch(e){}};
 const IN0=()=>({slots:'',geboekt:'',noshow:'',omzet:'',kosten:'',nieuwe:'',wacht:'',afwezig:'',gepland:'',tev:'',klach:'',inc:'',ex:'',verlof:'',feest:'',open:'',ex2:''});
 const BEH0=n=>({n:n,slots:'',geboekt:'',noshow:'',omzet:''});
 function S0(){return{v:1,cfg:null,periode:MONTH(),in:IN0(),beh:[BEH0('Behandelaar 1'),BEH0('Behandelaar 2')],doel:{bez:'',no:'',kost:'',wacht:'',verz:'',tev:'',omzet:'',nieuw:'',ex:'',open:'',ex2:''},
  cap:{dagen:'5',perDag:'',weken:'46'},scen:{dBez:'0',dNo:'0',dTar:'0',dBeh:'0',dDag:'0',kBeh:''},scan:{},acties:[],hist:{},lastExport:''}}
 let S=S0();
 function load(){try{const r=lsGet();if(r){const o=JSON.parse(r);S=Object.assign(S0(),o);S.in=Object.assign(IN0(),o.in||{});S.doel=Object.assign(S0().doel,o.doel||{});S.cap=Object.assign(S0().cap,o.cap||{});S.scen=Object.assign(S0().scen,o.scen||{});if(!Array.isArray(S.beh)||!S.beh.length)S.beh=S0().beh;if(!Array.isArray(S.acties))S.acties=[];if(!S.hist||typeof S.hist!=='object')S.hist={};if(!S.scan||typeof S.scan!=='object')S.scan={}}}catch(e){S=S0()}}
-const save=()=>lsSet(JSON.stringify(S));
+const save=()=>{try{autoSnap()}catch(e){}lsSet(JSON.stringify(S))};
 function applyDefaults(){const d=sec().doel;['bez','no','kost','wacht','verz','tev'].forEach(k=>S.doel[k]=String(d[k]).replace('.',','))}
 
 // effectieve invoer: bij een groepspraktijk telt de tabel per behandelaar als die ingevuld is
@@ -489,7 +489,7 @@ function pScan(){const C=cpi(),Q=C.Q;
  CPI_D().forEach(([id,naam])=>{h+='<div class="sec" style="font-size:16px;margin:14px 0 4px">'+esc(naam)+'</div>';Q.filter(q=>q[1]===id).forEach(q=>{const a=ansOf(q[0]);h+='<div class="qrow"><div>'+esc(q[4])+(q[3]?'<span class="crit">kritiek</span>':'')+'</div><div class="opt">'+[['0','Nee'],['1','Deels'],['2','Ja']].map(o=>'<button data-q="'+q[0]+'" data-a="'+o[0]+'" class="'+(a!==null&&String(a)===o[0]?'on':'')+'">'+o[1]+'</button>').join('')+'<button data-q="'+q[0]+'" data-a="" title="Antwoord wissen">—</button></div></div>'})});
  return h+'</div>'}
 const isLate=a=>a.status!=='klaar'&&a.deadline&&a.deadline<TODAY();
-function actForm(){return'<div class="card"><h3>Nieuwe actie</h3><div class="hint">Elke actie heeft een eigenaar en een deadline.</div><div class="form"><label class="f">Actie<input type="text" id="na_t" placeholder="Wat moet er gebeuren?"></label><label class="f">Domein<select id="na_d">'+CPI_D().map(d=>'<option value="'+d[0]+'">'+esc(d[1])+'</option>').join('')+'</select></label><label class="f">Eigenaar<input type="text" id="na_e" placeholder="Functie of naam"></label><label class="f">Deadline<input type="date" id="na_dl"></label><label class="f">Horizon<select id="na_h"><option value="30">30 dagen</option><option value="60">60 dagen</option><option value="90">90 dagen</option></select></label><label class="f">Prioriteit<select id="na_p"><option>Hoog</option><option selected>Midden</option><option>Laag</option></select></label></div><div class="row" style="margin-top:10px"><button class="btn brown" data-act="addAct">Actie toevoegen</button><span class="note" id="na_err" style="color:var(--bad)"></span></div></div>'}
+function actForm(){return'<div class="card"><h3>Nieuwe actie</h3><div class="hint">Elke actie heeft een eigenaar en een deadline. Gebruik functies en geen namen van personen, en schrijf geen gegevens van patiënten op.</div><div class="form"><label class="f">Actie<input type="text" id="na_t" placeholder="Wat moet er gebeuren?"></label><label class="f">Domein<select id="na_d">'+CPI_D().map(d=>'<option value="'+d[0]+'">'+esc(d[1])+'</option>').join('')+'</select></label><label class="f">Eigenaar<input type="text" id="na_e" placeholder="Functie of naam"></label><label class="f">Deadline<input type="date" id="na_dl"></label><label class="f">Horizon<select id="na_h"><option value="30">30 dagen</option><option value="60">60 dagen</option><option value="90">90 dagen</option></select></label><label class="f">Prioriteit<select id="na_p"><option>Hoog</option><option selected>Midden</option><option>Laag</option></select></label></div><div class="row" style="margin-top:10px"><button class="btn brown" data-act="addAct">Actie toevoegen</button><span class="note" id="na_err" style="color:var(--bad)"></span></div></div>'}
 function actTable(list){if(!list.length)return'<div class="empty">Nog geen acties.</div>';const dn=DOMN();return'<div class="scroll"><table><thead><tr><th>Actie</th><th>Domein</th><th>Eigenaar</th><th>Deadline</th><th>Horizon</th><th>Prioriteit</th><th>Status</th><th></th></tr></thead><tbody>'+list.map(a=>'<tr><td style="white-space:normal;min-width:240px">'+esc(a.titel)+'</td><td>'+esc(dn[a.domein]||a.domein)+'</td><td>'+esc(a.eigenaar||'—')+'</td><td>'+esc(a.deadline||'—')+' '+(isLate(a)?'<span class="tag bad">Te laat</span>':'')+'</td><td>'+a.horizon+' d</td><td>'+prioTag(a.prio)+'</td><td><button class="btn ghost sm" data-act="cycAct" data-id="'+a.id+'">'+(a.status==='open'?'Open':a.status==='bezig'?'Bezig':'Klaar')+'</button></td><td><button class="x" data-act="delAct" data-id="'+a.id+'" title="Verwijderen">✕</button></td></tr>').join('')+'</tbody></table></div>'}
 function pActie(){const open=S.acties.filter(a=>a.status!=='klaar').length;return actForm()+'<div class="sec">Acties ('+open+' open)</div><div class="card">'+actTable(S.acties)+'</div>'}
 function pRap(){const K=kpiList(),sg=signals(),C=cpi(),a=S.acties.filter(x=>x.status!=='klaar');
@@ -502,11 +502,11 @@ function pInst(){const sc=sec();
  '<div class="card" style="margin-bottom:14px"><h3>Doelen</h3><div class="hint">Startwaarden voor '+sc.naam.toLowerCase()+'. Het zijn geen officiële normen: pas ze aan jouw praktijk aan.</div><div class="form">'+xin('doel.bez','Bezetting agenda, minstens','','%')+xin('doel.no','No-show, hoogstens','','%')+xin('doel.kost','Kostenratio, hoogstens','','%')+xin('doel.wacht','Wachttijd, hoogstens','','dagen')+xin('doel.verz','Afwezigheid, hoogstens','','%')+xin('doel.tev','Tevredenheid, minstens','','1 tot 5')+xin('doel.omzet','Omzet per maand, minstens (optioneel)','','€')+xin('doel.nieuw','Nieuwe '+sc.pats+' per maand, minstens (optioneel)','','aantal')+(sc.ex.dir?xin('doel.ex','Doel voor: '+sc.ex.lab,'',sc.ex.unit):'')+(sc.ex2.dir?xin('doel.ex2','Doel voor: '+sc.ex2.lab,'',sc.ex2.unit):'')+xin('doel.open','Openstaande facturen, hoogstens (optioneel)','','€')+'</div><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="resetDoel">Doelen terugzetten naar de startwaarden</button></div></div>'+
  '<div class="card"><h3>Gegevens</h3><div class="hint">Back-up maken, terugzetten of alles wissen. Gegevens staan alleen in deze browser.</div><div class="row"><button class="btn ghost" data-act="exp">Gegevens bewaren</button><button class="btn ghost" data-act="impJson">Gegevens laden</button><button class="btn ghost" data-act="clear" style="color:var(--bad)">Alles wissen</button></div><div class="note" style="margin-top:8px">Laatste back-up: '+(S.lastExport?esc(S.lastExport.slice(0,10)):'nog niet gemaakt')+'</div></div>'}
 function pImp(){return'<div class="card"><h3>Importeren uit Excel of CSV</h3><div class="hint">Eén rij per maand, met totalen. Scheidingsteken ; , of tab. Bewaar je Excel-bestand als CSV, plak de inhoud of kies het bestand.</div><div class="row" style="margin-bottom:8px"><input type="file" id="fi" accept=".csv,.txt,text/csv,text/plain" style="max-width:320px"><button class="btn ghost sm" data-act="tpl">Voorbeeld tonen</button><button class="btn ghost sm" data-act="tplDl">Voorbeeldbestand downloaden (.csv)</button></div><textarea id="ta" style="height:200px;font-family:ui-monospace,Menlo,monospace;font-size:12px" placeholder="maand;slots;geboekt;noshow;omzet;kosten;nieuwe;wacht;afwezig;verlof;feestdagen;gepland;tev;klachten;incidenten;extra;extra2;openstaand"></textarea><div class="row" style="margin-top:8px"><button class="btn brown" data-act="doImp">Importeren</button></div><div class="note" id="impMsg" style="margin-top:8px"></div></div><div class="card" style="margin-top:14px"><h3>Kolommen</h3><ul class="notes"><li><b>maand</b>: JJJJ-MM (bv. 2026-11). Verplicht.</li><li><b>slots</b> beschikbare plaatsen, <b>geboekt</b>, <b>noshow</b>, <b>omzet</b>, <b>kosten</b>.</li><li><b>nieuwe</b> nieuwe '+sec().pats+', <b>wacht</b> wachttijd in dagen, <b>afwezig</b> (ziekte), <b>verlof</b>, <b>feestdagen</b> en <b>gepland</b> werkdagen, <b>openstaand</b> = openstaande facturen in €, <b>extra2</b> = '+esc(sec().ex2.lab)+', <b>tev</b> tevredenheid 1 tot 5, <b>klachten</b>, <b>incidenten</b>, <b>extra</b> = '+esc(sec().ex.lab)+'.</li><li>Lege cellen blijven onbekend. De laatste maand wordt als huidige periode geladen.</li><li>Namen of gegevens van patiënten horen niet in het bestand.</li></ul></div>'}
-function pOver(){return'<div class="card"><h3>Wat dit model is</h3><p>Een intern hulpmiddel om een praktijk te sturen op samengevatte cijfers: agenda en capaciteit, financiën, '+sec().pats+', team en een Performance Index met actieplan. Het past zich aan aan het type praktijk (solo of groep) en de sector.</p><p>Het is geen patiëntendossier, geen boekhouding, geen toets aan wet- of reglementering en geen medisch of financieel advies.</p><h3>Gegevens en privacy</h3><p>Alle gegevens blijven in je eigen browser. Er gaat niets naar een server, behalve wat je zelf in de chat van de assistent stuurt. Voer geen namen of persoonsgegevens van patiënten in, enkel totalen. Maak regelmatig een back-up.</p><h3>Doelen en score</h3><p>De doelen zijn startwaarden die je zelf aanpast, geen officiële normen. De Performance Index is een eigen managementinstrument en niet wetenschappelijk gevalideerd.</p><p class="note">Uitgegeven door DanYuZen CommV, Tervantstraat 257, 3583 Paal. Contact: info@danyuzen.com.</p></div>'}
+function pOver(){return'<div class="card"><h3>Wat dit model is</h3><p>Een intern hulpmiddel om een praktijk te sturen op samengevatte cijfers: agenda en capaciteit, financiën, '+sec().pats+', team en een Performance Index met actieplan. Het past zich aan aan het type praktijk (solo of groep) en de sector.</p><p>Het is geen patiëntendossier, geen boekhouding, geen toets aan wet- of reglementering en geen medisch of financieel advies.</p><h3>Gegevens en privacy</h3><p>Alle gegevens blijven in je eigen browser. Er gaat niets naar een server. Voer geen namen of persoonsgegevens van patiënten in, enkel totalen. Maak regelmatig een back-up.</p><h3>Doelen en score</h3><p>De doelen zijn startwaarden die je zelf aanpast, geen officiële normen. De Performance Index is een eigen managementinstrument en niet wetenschappelijk gevalideerd.</p><p class="note">Uitgegeven door DanYuZen CommV, Tervantstraat 257, 3583 Paal. Contact: info@danyuzen.com.</p></div>'}
 const VIEWS={dir:pDir,invoer:pInvoer,scen:pScen,scan:pScan,actie:pActie,rap:pRap,inst:pInst,imp:pImp,over:pOver};
 function render(){shell();
  if(!S.cfg){$('#view').innerHTML=pSetup();return}
- $('#view').innerHTML=subbar()+VIEWS[page]()+disc();
+ $('#view').innerHTML=subbar()+opBanner()+VIEWS[page]()+disc();
  if(page==='invoer')updLive()}
 function updLive(){const e=$('#live');if(e)e.innerHTML=liveHtml();
  // alleen-lezen totalen verversen na wijziging in de tabel per behandelaar
@@ -571,7 +571,7 @@ const ACT={
  sig2act(){let n=0;signals().filter(s=>s.prio==='Hoog').forEach(s=>{const t='Opvolgen: '+s.tekst;if(!S.acties.some(a=>a.titel===t)){S.acties.push({id:uid(),titel:t,domein:'ag',eigenaar:s.eig,deadline:addDays(TODAY(),30),horizon:30,prio:'Hoog',status:'open'});n++}});save();render();toast(n+' actie(s) toegevoegd')},
  resetDoel(){applyDefaults();save();render()},
  print(){window.print()},
- exp(){const j=JSON.stringify(S,null,1);S.lastExport=new Date().toISOString();save();modal('Gegevens bewaren','<div class="note" style="margin-bottom:8px">Kopieer deze tekst en bewaar ze in een bestand. Via “Gegevens laden” zet je ze later terug.</div><textarea id="ta" readonly style="height:260px;font-family:ui-monospace,Menlo,monospace;font-size:12px">'+esc(j)+'</textarea>','<button class="btn" id="cp">Kopieer</button><button class="btn ghost" id="cl">Sluiten</button>');$('#cp').onclick=e=>copy(j,e.target);$('#cl').onclick=()=>{closeM();render()};$('#ta').onclick=e=>e.target.select()},
+ exp(){const j=JSON.stringify(S,null,1);S.lastExport=new Date().toISOString();save();modal('Gegevens bewaren','<div class="note" style="margin-bottom:8px">Kopieer deze tekst en bewaar ze in een bestand op een veilige plek. Het bevat je cijfers: mail het niet en laat het niet op een gedeelde schijf staan. Via “Gegevens laden” zet je ze later terug.</div><textarea id="ta" readonly style="height:260px;font-family:ui-monospace,Menlo,monospace;font-size:12px">'+esc(j)+'</textarea>','<button class="btn" id="cp">Kopieer</button><button class="btn ghost" id="cl">Sluiten</button>');$('#cp').onclick=e=>copy(j,e.target);$('#cl').onclick=()=>{closeM();render()};$('#ta').onclick=e=>e.target.select()},
  impJson(){modal('Gegevens laden','<div class="note" style="margin-bottom:8px">Plak hier eerder bewaarde gegevens.</div><textarea id="ta" style="height:260px;font-family:ui-monospace,Menlo,monospace;font-size:12px"></textarea><div class="note" id="er" style="color:var(--bad)"></div>','<button class="btn" id="ap">Toepassen</button><button class="btn ghost" id="cl">Annuleren</button>');$('#cl').onclick=closeM;$('#ap').onclick=()=>{try{const o=JSON.parse($('#ta').value);if(!o||typeof o!=='object'||!o.in||!o.cfg||!SEC[o.cfg.sector]||!TYPES[o.cfg.type])throw 0;lsSet(JSON.stringify(o));load();closeM();page='dir';render()}catch(e){$('#er').textContent='Dit lijkt geen geldige gegevens van deze cockpit.'}}},
  clear(){modal('Alles wissen','<p>Alle gegevens in deze cockpit worden gewist. Dit kan niet ongedaan gemaakt worden. Maak eerst een back-up als je ze wil bewaren.</p>','<button class="btn" style="background:var(--bad)" id="ok">Ja, alles wissen</button><button class="btn ghost" id="cl">Annuleren</button>');$('#cl').onclick=closeM;$('#ok').onclick=()=>{S=S0();save();closeM();page='dir';render()}},
  tpl(){$('#ta').value=TPL},
@@ -869,6 +869,464 @@ document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.data
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='pfi'&&el.files&&el.files[0]){const fr=new FileReader();fr.onload=()=>{const t=$('#pta');if(t)t.value=String(fr.result||'')};fr.readAsText(el.files[0]);return}
  if(el.dataset&&el.dataset.pr&&/^m_(inv|lev|team|loc)$/.test(page))render()});
 
+// ================= opslag met toestemming, tijdreeksen en trends =================
+const OPK='zp_praktijk_opslag_v1';
+function opGet(){try{const v=localStorage.getItem(OPK);if(v)return v}catch(e){}return mem[OPK]||null}
+function opSet(v){mem[OPK]=v;try{localStorage.setItem(OPK,v)}catch(e){}}
+function opBanner(){const v=opGet();if(v==='ja')return'';
+ return'<div class="banner warn no-print"><i></i>'+(v==='nee'?'Je koos om niets te bewaren. Sluit je dit tabblad, dan zijn je gegevens weg.':'Je hebt nog niet gekozen of je gegevens bewaard worden. Tot dan blijven ze enkel in dit tabblad.')+' <button class="btn ghost sm" data-act="opJa">Bewaren in deze browser</button> <button class="btn ghost sm" data-act="exp">Als bestand bewaren</button></div>'}
+function bootAsk(){const v=opGet();if(v==='ja'||v==='nee')return;
+ const legacy=(function(){try{return !!localStorage.getItem(KEY)}catch(e){return false}})();
+ modal('Wil je dat je gegevens bewaard worden?','<p>'+(legacy?'Er staan al gegevens van een eerder gebruik in deze browser. ':'')+'Als je ja kiest, bewaart deze cockpit je cijfers (maand- en weektotalen, scores en acties) in <b>deze browser op deze computer</b>, zodat je trends kunt zien over meerdere maanden. Er gaat niets naar Zenpertise of een andere server.</p><p>Kies je nee, dan blijven je gegevens enkel in dit tabblad en zijn ze weg als je het sluit. Je kunt altijd een back-up als bestand bewaren en je keuze later wijzigen onder Instellingen.</p><p class="note">Voer enkel totalen in. Geen namen of gegevens van patiënten of medewerkers.</p>','<button class="btn brown" id="op_ja">Ja, bewaren in deze browser</button><button class="btn ghost" id="op_nee">Nee, niets bewaren</button>');
+ $('#op_ja').onclick=()=>ACT.opJa();$('#op_nee').onclick=()=>ACT.opNee()}
+function autoSnap(){if(!S.cfg)return;const e=eff();if(coreOf(e)>0)S.hist[S.periode]=Object.assign({},e)}
+// ---- bewaartermijn ----
+function cutoffMonth(){const m=num(S.bewaar);if(!m)return null;const d=new Date();d.setMonth(d.getMonth()-m);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function oldItems(){const c=cutoffMonth();if(!c)return null;const P=pS();
+ return{h:Object.keys(S.hist).filter(k=>k<c),m:Object.keys(P.m).filter(k=>k<c),w:Object.keys(wkS()).filter(k=>wkMonth(k)<c),s:P.snap.filter(x=>x.d&&x.d.slice(0,7)<c),r:Object.keys(PL().hs).filter(k=>k<c),b:PL().bs.filter(x=>x.d&&String(x.d).slice(0,7)<c).map(x=>x.id)}}
+function oldCount(){const o=oldItems();return o?o.h.length+o.m.length+o.w.length+o.s.length+o.r.length+o.b.length:0}
+function opslagCard(){const v=opGet(),n=oldCount();
+ return'<div class="card" style="margin-top:14px"><h3>Opslag en bewaartermijn</h3><div class="hint">Je keuze: <b>'+(v==='ja'?'bewaren in deze browser':v==='nee'?'niets bewaren (enkel dit tabblad)':'nog niet gekozen')+'</b>. Gegevens gaan nooit naar een server.</div><div class="row" style="margin-bottom:10px">'+(v==='ja'?'<button class="btn ghost sm" data-act="opNee">Stoppen met bewaren en opgeslagen gegevens wissen</button>':'<button class="btn ghost sm" data-act="opJa">Bewaren in deze browser</button>')+'</div>'+
+ '<div class="form"><label class="f">Bewaartermijn<select data-x="bewaar"><option value=""'+(!S.bewaar?' selected':'')+'>Geen grens</option><option value="24"'+(S.bewaar==='24'?' selected':'')+'>24 maanden</option><option value="36"'+(S.bewaar==='36'?' selected':'')+'>36 maanden</option></select></label></div><div class="note" style="margin-top:8px">'+(S.bewaar?(n?n+' item(s) zijn ouder dan de bewaartermijn.':'Niets ouder dan de bewaartermijn.'):'Zonder grens blijven alle periodes staan tot je ze zelf wist.')+'</div><div class="row" style="margin-top:10px">'+(n?'<button class="btn ghost sm" data-act="pruneAsk">Oudere periodes nu wissen</button>':'')+'<button class="btn ghost sm" data-act="wClear">Alle weekgegevens wissen</button></div></div>'}
+function pruneBanner(){const n=oldCount();return n?'<div class="banner warn no-print"><i></i>'+n+' gegevens zijn ouder dan je bewaartermijn van '+S.bewaar+' maanden. <button class="btn ghost sm" data-act="pruneAsk">Nu wissen</button></div>':''}
+// ---- ISO-weken ----
+const WK_F=['slots','geboekt','noshow','omzet','nieuwe','wacht','afwezig','gepland'];
+const WK_L={slots:'Beschikbare plaatsen',geboekt:'Geboekt',noshow:'No-shows',omzet:'Omzet (€)',nieuwe:'Nieuwe',wacht:'Wachttijd (d)',afwezig:'Afwezige uren of dagen',gepland:'Gepland (uren of dagen)'};
+function wkS(){if(!S.wk||typeof S.wk!=='object')S.wk={};return S.wk}
+function wkKeyOf(iso){const d=new Date(Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10)));const dn=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-dn+3);const y=d.getUTCFullYear(),j4=new Date(Date.UTC(y,0,4)),w=1+Math.round(((d.getTime()-j4.getTime())/864e5-3+((j4.getUTCDay()+6)%7))/7);return y+'-W'+String(w).padStart(2,'0')}
+function wkMonday(k){const m=String(k).match(/^(\d{4})-W(\d{2})$/);if(!m)return null;const y=+m[1],w=+m[2],j4=Date.UTC(y,0,4),mon=j4-((new Date(j4).getUTCDay()+6)%7)*864e5+(w-1)*7*864e5;return new Date(mon).toISOString().slice(0,10)}
+const wkOrd=k=>Math.floor(Date.parse(wkMonday(k)+'T00:00:00Z')/6048e5);
+const wkMonth=k=>addDays(wkMonday(k),3).slice(0,7);
+function wkWd(k){const mon=wkMonday(k);let n=0;for(let i=0;i<5;i++){const d=addDays(mon,i);if(!feestdagenIn(d.slice(0,7)).some(x=>x.dag===+d.slice(8,10)))n++}return n}
+function wkLabel(k){const mon=wkMonday(k),f=x=>x.slice(8,10)+'/'+x.slice(5,7);return'W'+k.slice(6)+' ('+f(mon)+' tot '+f(addDays(mon,6))+')'}
+const wkHas=r=>r&&WK_F.some(f=>num(r[f])!==null);
+function weekIssues(){const o=[];Object.keys(wkS()).forEach(k=>{const r=S.wk[k],sl=num(r.slots),gb=num(r.geboekt),ns=num(r.noshow);if(gb!==null&&sl!==null&&gb>sl)o.push(k+': meer geboekt dan beschikbaar');if(ns!==null&&gb!==null&&ns>gb)o.push(k+': meer no-shows dan geboekt');WK_F.forEach(f=>{const v=pn(r[f]);if(v!==null&&(isNaN(v)||v<0))o.push(k+': ongeldige waarde bij '+WK_L[f])})});return o}
+function thursdaysIn(per){const y=+per.slice(0,4),m=+per.slice(5,7),n=new Date(Date.UTC(y,m,0)).getUTCDate();let c=0;for(let d=1;d<=n;d++)if(new Date(Date.UTC(y,m-1,d)).getUTCDay()===4)c++;return c}
+function fromWeeks(per){const ks=Object.keys(wkS()).filter(k=>wkMonth(k)===per&&wkHas(S.wk[k]));if(!ks.length||ks.length<thursdaysIn(per))return null;
+ const o={};['slots','geboekt','noshow','omzet','nieuwe','afwezig','gepland'].forEach(f=>{const v=ks.map(k=>num(S.wk[k][f])).filter(x=>x!==null);if(v.length)o[f]=String(sum(v))});
+ const w=ks.map(k=>num(S.wk[k].wacht)).filter(x=>x!==null);if(w.length)o.wacht=String(Math.round(sum(w)/w.length*10)/10);return o}
+function monthRaw(per){const base=per===S.periode?eff():(S.hist[per]||null);if(base&&coreOf(base)>0)return base;return fromWeeks(per)}
+function monthList(){const s={};Object.keys(S.hist).forEach(k=>s[k]=1);s[S.periode]=1;Object.keys(wkS()).forEach(k=>{if(wkHas(S.wk[k]))s[wkMonth(k)]=1});return Object.keys(s).sort().filter(p=>monthRaw(p))}
+// ---- indicatoren ----
+function dN(k){const v=D(k);return v===null?null:v/100}
+function INDS(){const sc=sec(),a=[
+ {id:'bez',naam:'Bezetting agenda',key:'bez',u:'frac',dir:'up',doel:dN('bez'),w:1},
+ {id:'no',naam:'No-showpercentage',key:'no',u:'frac',dir:'dn',doel:dN('no'),basis:'noshow',w:1},
+ {id:'omz',naam:'Omzet',key:'omzet',u:'eur',dir:'up',doel:D('omzet'),add:1,w:1,mDoel:1},
+ {id:'omses',naam:'Omzet per '+sc.ses,key:'omSes',u:'eur',dir:'up',doel:null,w:1},
+ {id:'kost',naam:'Kostenratio',key:'kost',u:'frac',dir:'dn',doel:dN('kost')},
+ {id:'wacht',naam:'Wachttijd nieuwe '+sc.pats,key:'wacht',u:'d',dir:'dn',doel:D('wacht'),basis:'nieuwe',w:1},
+ {id:'verz',naam:'Afwezigheid '+behW(),key:'verz',u:'frac',dir:'dn',doel:dN('verz'),w:1},
+ {id:'tev',naam:'Tevredenheid '+sc.pats,key:'tev',u:'x5',dir:'up',doel:D('tev')},
+ {id:'nieuw',naam:'Nieuwe '+sc.pats,key:'nieuw',u:'n',dir:'up',doel:D('nieuw'),add:1,w:1,basis:'nieuwe',mDoel:1},
+ {id:'open',naam:'Openstaande facturen',key:'open',u:'eur',dir:'dn',doel:null},
+ {id:'afwT',naam:'Totale afwezigheid',key:'afwT',u:'frac',dir:'inf',doel:null},
+ {id:'ex',naam:sc.ex.lab,key:'ex',u:'n',dir:sc.ex.dir||'inf',doel:sc.ex.dir?D('ex'):null},
+ {id:'ex2',naam:sc.ex2.lab,key:'ex2',u:sc.ex2.unit==='%'?'pct':'n',dir:sc.ex2.dir||'inf',doel:sc.ex2.dir?D('ex2'):null}];
+ return a}
+function MINDS(){const P=pS();return MET.filter(m=>!m[3]||m[3]===secKey()).filter(m=>Object.keys(P.m).some(p=>metVal(m,p)!==null)).map(m=>({id:'M:'+m[0],naam:m[2],u:m[4]==='pct'?'pct':m[4],dir:m[5],doel:gl(m[0]),met:m,group:'Modules'}))}
+function fv(u,v){if(v===null||v===undefined||isNaN(v))return'—';return u==='frac'?fmt(v*100,1)+' %':u==='pct'?fmt(v,1)+' %':u==='eur'?'€ '+fmt(v,0):u==='d'?fmt(v,0)+' d':u==='u'?fmt(v,1)+' u':u==='min'?fmt(v,0)+' min':u==='x5'?fmt(v,1)+' / 5':fmt(v,Math.abs(v%1)>0.0001?1:0)}
+function fd(u,s){const a=Math.abs(s);return u==='frac'?fmt(a*100,1)+' procentpunt':u==='pct'?fmt(a,1)+' procentpunt':u==='eur'?'€ '+fmt(a,0):u==='d'?fmt(a,1)+' dagen':u==='x5'?fmt(a,2)+' punt':fmt(a,a<10?1:0)}
+// ---- reeksen ----
+const TU={gran:'m',win:12,sel:null,norm:false,grp:'k'};
+function series(ind,gran){const pts=[];
+ if(ind.met){const P=pS();Object.keys(P.m).sort().forEach(p=>{const v=metVal(ind.met,p);if(v!==null&&isFinite(v))pts.push({k:p,label:p,v:v,n:null,ord:+p.slice(0,4)*12+ +p.slice(5,7)})});return pts}
+ if(gran==='w'){Object.keys(wkS()).sort().filter(k=>wkHas(S.wk[k])).forEach(k=>{const r=S.wk[k],c=calc(r);let v=c[ind.key];if(v!==null&&ind.add&&TU.norm){const wd=wkWd(k);v=wd>0?v/wd:null}pts.push({k:k,label:'W'+k.slice(6),v:v,n:ind.basis?num(r[ind.basis]):null,ord:wkOrd(k)})});return pts}
+ monthList().forEach(p=>{const r=monthRaw(p),c=calc(r);let v=c[ind.key];if(v!==null&&ind.add&&TU.norm){const w=werkdagen(p);v=w&&w.net>0?v/w.net:null}pts.push({k:p,label:p,v:v,n:ind.basis?num(r[ind.basis]):null,ord:+p.slice(0,4)*12+ +p.slice(5,7)})});return pts}
+function reg(pts){const p=pts.filter(x=>x.v!==null&&isFinite(x.v));const n=p.length;if(n<2)return{n:n};const mx=sum(p.map(x=>x.ord))/n,my=sum(p.map(x=>x.v))/n;let sxx=0,sxy=0,syy=0;p.forEach(x=>{sxx+=(x.ord-mx)*(x.ord-mx);sxy+=(x.ord-mx)*(x.v-my);syy+=(x.v-my)*(x.v-my)});if(sxx===0)return{n:n};const sl=sxy/sxx,ic=my-sl*mx,r2=syy===0?0:(sxy*sxy)/(sxx*syy);const vs=p.map(x=>x.v);return{n:n,slope:sl,icpt:ic,r2:r2,mean:my,x0:p[0].ord,x1:p[n-1].ord,min:Math.min.apply(null,vs),max:Math.max.apply(null,vs)}}
+function verdict(ind,pts,gran){const w=pts.filter(x=>x.v!==null&&isFinite(x.v)),r=reg(w),per=gran==='w'?'week':'maand',pers=gran==='w'?'weken':'maanden';
+ const out={r:r,n:w.length,kind:'weinig',txt:'',good:null,q:null};
+ if(ind.basis&&w.length&&w.filter(x=>x.n!==null&&x.n<5).length>w.length/2){out.kind='klein';out.txt='De aantallen per '+per+' zijn te klein (minder dan 5) voor een veilige trendconclusie.';return out}
+ if(w.length<4||r.slope===undefined){out.txt='Nog onvoldoende punten voor een trend: '+w.length+' van minstens 4.';return out}
+ const spread=r.max-r.min,change=r.slope*(r.x1-r.x0),base=Math.abs(r.mean)>0?Math.abs(r.mean):spread;
+ out.q=(w.length>=8&&r.r2>=0.5)?'redelijk':(w.length>=6&&r.r2>=0.3)?'matig':'zwak';
+ if(spread===0||(base>0&&Math.abs(change)/base<0.05)){out.kind='stabiel';out.txt='Over de laatste '+w.length+' '+pers+' blijft deze indicator stabiel (verandering onder 5% over de hele periode).';return out}
+ if(r.r2<0.25){out.kind='onduidelijk';out.txt='Over de laatste '+w.length+' '+pers+' is er geen duidelijke richting: de waarden schommelen sterk (R² '+fmt(r.r2,2)+').';return out}
+ const up=r.slope>0;out.kind=up?'op':'neer';
+ out.good=ind.dir==='inf'||!ind.dir?null:((ind.dir==='up')===up);
+ out.txt='Over de laatste '+w.length+' '+pers+' '+(up?'stijgt':'daalt')+' deze indicator gemiddeld met '+fd(ind.u,r.slope)+' per '+per+'. '+(out.good===null?'Dit is een informatieve indicator.':out.good?'Dat is gunstig.':'Dat is ongunstig.')+' Betrouwbaarheid '+out.q+' (R² '+fmt(r.r2,2)+').';
+ return out}
+function lastTwo(pts){const w=pts.filter(x=>x.v!==null);return{l:w[w.length-1]||null,p:w[w.length-2]||null,all:w}}
+function yearAgo(ind,pts,gran){const l=lastTwo(pts).l;if(!l)return null;const k=gran==='w'?(l.k.replace(/^\d{4}/,(+l.k.slice(0,4)-1))):((+l.k.slice(0,4)-1)+l.k.slice(4));return pts.find(x=>x.k===k&&x.v!==null)||null}
+function dirTag(good,kind){return good===null?'':good?'ok':'bad'}
+// ---- grafiek ----
+function chart(ind,pts,vd,gran){const w=pts.filter(x=>x.v!==null&&isFinite(x.v));if(w.length<2)return'<div class="empty">Voor een grafiek zijn minstens 2 periodes met een waarde nodig.</div>';
+ const W=640,H=240,L=58,R=16,T=14,B=38,r=vd.r;let ys=w.map(x=>x.v);const doel=(gran==='w'&&ind.mDoel)?null:ind.doel;if(doel!==null&&doel!==undefined&&isFinite(doel))ys.push(doel);
+ let ty0=null,ty1=null;if(r.slope!==undefined){ty0=r.icpt+r.slope*w[0].ord;ty1=r.icpt+r.slope*w[w.length-1].ord;ys.push(ty0,ty1)}
+ let mn=Math.min.apply(null,ys),mx=Math.max.apply(null,ys);if(mn===mx){mn-=1;mx+=1}const pad=(mx-mn)*0.1;mn-=pad;mx+=pad;if(mn<0&&Math.min.apply(null,w.map(x=>x.v))>=0)mn=0;
+ const o0=w[0].ord,o1=w[w.length-1].ord,X=o=>L+(o1===o0?0.5:(o-o0)/(o1-o0))*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+ let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Verloop van '+esc(ind.naam)+' over '+w.length+' periodes" style="max-width:720px;display:block">';
+ for(let i=0;i<=3;i++){const v=mn+(mx-mn)*i/3,y=Y(v);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#EADFD3" stroke-width="1"/><text x="'+(L-6)+'" y="'+(y+4).toFixed(1)+'" font-size="11" text-anchor="end" fill="#7A6A5C">'+esc(fv(ind.u,v))+'</text>'}
+ const step=Math.max(1,Math.ceil(w.length/8));w.forEach((x,i)=>{if(i%step===0||i===w.length-1)s+='<text x="'+X(x.ord).toFixed(1)+'" y="'+(H-14)+'" font-size="11" text-anchor="middle" fill="#7A6A5C">'+esc(x.label)+'</text>'});
+ if(doel!==null&&doel!==undefined&&isFinite(doel)){const y=Y(doel);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#3A7D44" stroke-width="1.4" stroke-dasharray="2 4"/><text x="'+(W-R)+'" y="'+(y-5).toFixed(1)+'" font-size="11" text-anchor="end" fill="#3A7D44">Doel '+esc(fv(ind.u,doel))+'</text>'}
+ if(ty0!==null)s+='<line x1="'+X(w[0].ord).toFixed(1)+'" y1="'+Y(ty0).toFixed(1)+'" x2="'+X(o1).toFixed(1)+'" y2="'+Y(ty1).toFixed(1)+'" stroke="#B5651D" stroke-width="2" stroke-dasharray="7 5"/>';
+ s+='<path d="'+w.map((x,i)=>(i?'L':'M')+X(x.ord).toFixed(1)+' '+Y(x.v).toFixed(1)).join(' ')+'" fill="none" stroke="#6B4A33" stroke-width="2" stroke-linejoin="round"/>';
+ w.forEach(x=>{const small=ind.basis&&x.n!==null&&x.n<5;s+='<circle cx="'+X(x.ord).toFixed(1)+'" cy="'+Y(x.v).toFixed(1)+'" r="3.6" fill="'+(small?'#fff':'#6B4A33')+'" stroke="#6B4A33" stroke-width="1.6"><title>'+esc(x.label+': '+fv(ind.u,x.v)+(small?' (klein aantal)':''))+'</title></circle>'});
+ return s+'</svg><div class="note" style="margin-top:4px">Doorgetrokken lijn: je cijfers. Gestreepte bruine lijn: trendlijn (lineaire regressie). Gestippelde groene lijn: je eigen doel. Open bolletjes: aantal onder 5, voorzichtig mee omgaan.</div>'}
+// ---- trendpagina ----
+function indList(){return TU.grp==='mod'?MINDS():INDS().filter(i=>TU.gran==='w'?i.w:true)}
+function window_(pts){return pts.filter(x=>x.v!==null).slice(-TU.win)}
+function trendRows(){const gran=TU.grp==='mod'?'m':TU.gran;return indList().map(ind=>{const all=series(ind,gran),pts=window_(all),vd=verdict(ind,pts,gran),lt=lastTwo(pts);return{ind:ind,all:all,pts:pts,vd:vd,lt:lt,gran:gran}}).filter(x=>x.pts.length>0)}
+function deltaTxt(ind,lt){if(!lt.l||!lt.p)return'—';const d=lt.l.v-lt.p.v;if(d===0)return'gelijk';return(d>0?'+':'−')+fd(ind.u,d)}
+function pTrend(){const gran=TU.grp==='mod'?'m':TU.gran,rows=trendRows(),iss=weekIssues();
+ const btn=(a,l,on,ex)=>'<button class="'+(on?'on':'')+'" data-act="'+a+'"'+(ex||'')+'>'+l+'</button>';
+ const ctl='<div class="card"><div class="hint">Trends vergelijken periodes onderling. Een trend beschrijft het verleden en verklaart niets. Gebruik teamtotalen: er zijn geen trends per zorgverlener.</div><div class="opt" style="margin:6px 0">'+btn('tGrp','Kerncijfers',TU.grp==='k',' data-v="k"')+btn('tGrp','Modules',TU.grp==='mod',' data-v="mod"')+'</div>'+(TU.grp==='k'?'<div class="opt" style="margin:6px 0">'+btn('tGran','Per maand',TU.gran==='m',' data-v="m"')+btn('tGran','Per week',TU.gran==='w',' data-v="w"')+'</div>':'')+
+  '<div class="form" style="align-items:end"><label class="f">Aantal periodes in de grafiek<select data-tu="win">'+[6,8,12,24,52].map(n=>'<option value="'+n+'"'+(TU.win===n?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'+(TU.grp==='k'?'<label class="f" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" data-tu="norm"'+(TU.norm?' checked':'')+'> <span>Omzet en nieuwe per werkdag (corrigeert voor feestdagen)</span></label>':'')+'</div></div>'+
+  (iss.length?'<div class="banner warn" style="margin-top:14px"><i></i>Controleer weekcijfers: '+esc(iss.slice(0,3).join('; '))+(iss.length>3?' en '+(iss.length-3)+' andere':'')+'</div>':'');
+ if(!rows.length)return ctl+'<div class="card" style="margin-top:14px"><div class="empty">'+(gran==='w'?'Nog geen weekcijfers. Vul ze in bij Weekcijfers of importeer ze.':'Nog geen periodes met waarden. Vul gegevens in en ze worden bij het bewaren automatisch als periode vastgelegd.')+'</div><button class="btn ghost sm" data-go="'+(gran==='w'?'wk':'invoer')+'">'+(gran==='w'?'Naar weekcijfers':'Naar invoer')+'</button></div>';
+ const good=rows.filter(x=>x.vd.good===true).length,bad=rows.filter(x=>x.vd.good===false).length,unc=rows.length-good-bad;
+ if(!TU.sel||!rows.some(x=>x.ind.id===TU.sel))TU.sel=(rows.find(x=>x.vd.good===false)||rows[0]).ind.id;
+ const sel=rows.find(x=>x.ind.id===TU.sel);
+ const sum_='<div class="kpis x3" style="margin-top:14px"><div class="card kpi"><div class="lb">Gunstige trend</div><div class="val">'+good+'</div></div><div class="card kpi"><div class="lb">Ongunstige trend</div><div class="val">'+bad+'</div></div><div class="card kpi"><div class="lb">Stabiel, onduidelijk of te weinig gegevens</div><div class="val">'+unc+'</div></div></div>';
+ const tag=x=>{const k=x.vd.kind;return k==='op'||k==='neer'?'<span class="tag '+(x.vd.good===null?'':x.vd.good?'ok':'bad')+'">'+(k==='op'?'Stijgend':'Dalend')+'</span>':k==='stabiel'?'<span class="tag ok">Stabiel</span>':k==='onduidelijk'?'<span class="tag warn">Onduidelijk</span>':k==='klein'?'<span class="tag">Te kleine aantallen</span>':'<span class="tag">Te weinig gegevens</span>'};
+ const tab='<div class="card" style="margin-top:14px"><div class="scroll"><table><thead><tr><th>Indicator</th><th class="n">Laatste</th><th class="n">Vs vorige</th><th>Trend</th><th>Betrouwbaarheid</th><th></th></tr></thead><tbody>'+rows.map(x=>'<tr'+(x.ind.id===TU.sel?' style="background:#FAF3EA"':'')+'><td style="white-space:normal;min-width:200px">'+esc(x.ind.naam)+'</td><td class="n"><b>'+esc(fv(x.ind.u,x.lt.l?x.lt.l.v:null))+'</b></td><td class="n">'+esc(deltaTxt(x.ind,x.lt))+'</td><td>'+tag(x)+'</td><td>'+esc(x.vd.q||'—')+'</td><td><button class="btn ghost sm" data-act="tSel" data-v="'+esc(x.ind.id)+'">Grafiek</button></td></tr>').join('')+'</tbody></table></div></div>';
+ const ya=yearAgo(sel.ind,sel.all,sel.gran),l=sel.lt.l;
+ const det='<div class="card" style="margin-top:14px"><h3>'+esc(sel.ind.naam)+'</h3><div class="hint">'+(sel.gran==='w'?'Per week':'Per maand')+' · laatste '+sel.pts.length+' periodes</div>'+chart(sel.ind,sel.pts,sel.vd,sel.gran)+
+  '<div style="margin-top:10px"><b>Conclusie.</b> '+esc(sel.vd.txt)+'</div>'+
+  (l&&sel.lt.p?'<div class="note" style="margin-top:6px">Laatste periode ('+esc(l.label)+'): '+esc(fv(sel.ind.u,l.v))+'; vorige ('+esc(sel.lt.p.label)+'): '+esc(fv(sel.ind.u,sel.lt.p.v))+'. Verandering: '+esc(deltaTxt(sel.ind,sel.lt))+'.'+(ya?' Dezelfde periode vorig jaar ('+esc(ya.label)+'): '+esc(fv(sel.ind.u,ya.v))+'.':' Een vergelijking met vorig jaar kan zodra die periode is ingevuld.')+'</div>':'')+
+  '<details style="margin-top:8px"><summary class="note" style="cursor:pointer">Alle cijfers van deze grafiek</summary><div class="scroll"><table><thead><tr><th>Periode</th><th class="n">Waarde</th></tr></thead><tbody>'+sel.pts.map(x=>'<tr><td>'+esc(x.label)+'</td><td class="n">'+esc(fv(sel.ind.u,x.v))+'</td></tr>').join('')+'</tbody></table></div></details></div>';
+ return ctl+sum_+tab+det+(TU.grp==='k'?scoreTrend():'')}
+function scoreTrend(){const sn=pS().snap.filter(x=>x.score!==null&&x.sector===secKey());if(sn.length<1)return'';
+ const ind={naam:'Score sectorblok',u:'n',dir:'up',doel:null},pts=sn.map((x,i)=>({k:x.d+i,label:x.d,v:x.score,n:null,ord:i}));const vd=verdict(ind,pts,'m');
+ return'<div class="card" style="margin-top:14px"><h3>Score sectorblok per herscan</h3><div class="hint">Enkel herscans van dezelfde sector. Scores zijn vergelijkbaar bij dezelfde vraagversie en dekking; nu '+esc(sn.map(x=>fmt(x.cov*100,0)+'%').join(', '))+' dekking.</div>'+chart(ind,pts,vd,'m')+'<div style="margin-top:8px">'+(sn.length<4?'Er zijn '+sn.length+' herscan(s) vastgelegd. Voor een trend zijn er minstens 4 nodig. Eerste: '+fmt(sn[0].score,0)+', laatste: '+fmt(sn[sn.length-1].score,0)+'.':esc(vd.txt))+'</div></div>'}
+function trendTeaser(){const rows=trendRows().filter(x=>x.vd.good===false&&(x.vd.q==='redelijk'||x.vd.q==='matig')).slice(0,3);
+ return'<div class="sec">Trends</div><div class="card">'+(rows.length?'<ul class="notes">'+rows.map(x=>'<li><b>'+esc(x.ind.naam)+':</b> '+esc(x.vd.txt)+'</li>').join('')+'</ul>':'<div class="note">Geen ongunstige trend met voldoende betrouwbaarheid gevonden, of nog te weinig periodes.</div>')+'<button class="btn ghost sm" data-go="trend" style="margin-top:8px">Alle trends en grafieken</button></div>'}
+function trendReport(){const sv=[TU.gran,TU.grp,TU.win];TU.gran='m';TU.grp='k';TU.win=12;const rows=trendRows();TU.gran=sv[0];TU.grp=sv[1];TU.win=sv[2];
+ return'<div class="card" style="margin-top:14px"><h3>Trends (maandcijfers, laatste 12 periodes)</h3>'+(rows.length?'<div class="scroll"><table><thead><tr><th>Indicator</th><th class="n">Laatste</th><th>Conclusie</th></tr></thead><tbody>'+rows.map(x=>'<tr><td style="white-space:normal">'+esc(x.ind.naam)+'</td><td class="n">'+esc(fv(x.ind.u,x.lt.l?x.lt.l.v:null))+'</td><td style="white-space:normal;min-width:260px" class="note">'+esc(x.vd.txt)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nog geen periodes met waarden.</div>')+'<div class="note" style="margin-top:6px">Een trend beschrijft het verleden en is geen verklaring of voorspelling.</div></div>'}
+// ---- weekcijfers ----
+function weekKeys(){const s={};Object.keys(wkS()).forEach(k=>s[k]=1);let d=TODAY();for(let i=0;i<12;i++){s[wkKeyOf(d)]=1;d=addDays(d,-7)}return Object.keys(s).sort().reverse()}
+function pWeken(){const ks=weekKeys();
+ return'<div class="card"><div class="hint">Vul per week teamtotalen in, niet per zorgverlener. Lege cellen blijven onbekend. Maandcijfers die je zelf invult gaan voor. Een maand wordt uit weken opgebouwd als alle weken van die maand zijn ingevuld (week telt mee voor de maand van de donderdag).</div>'+
+ '<div class="row" style="margin:8px 0"><label class="f" style="flex-direction:row;gap:8px;align-items:center">Week toevoegen <input type="week" id="wk_new" placeholder="JJJJ-Www" style="max-width:190px"></label><button class="btn ghost sm" data-act="wAdd">Toevoegen</button></div>'+
+ '<div class="scroll"><table><thead><tr><th>Week</th><th class="n">Werkdagen</th>'+WK_F.map(f=>'<th>'+esc(WK_L[f])+'</th>').join('')+'<th></th></tr></thead><tbody>'+ks.map(k=>{const r=S.wk&&S.wk[k]||{};return'<tr><td style="white-space:nowrap">'+esc(wkLabel(k))+'</td><td class="n">'+wkWd(k)+'</td>'+WK_F.map(f=>'<td><input type="text" inputmode="decimal" autocomplete="off" data-x="wk.'+k+'.'+f+'" value="'+esc(r[f]||'')+'" style="width:78px"></td>').join('')+'<td>'+(S.wk&&S.wk[k]?'<button class="x" data-act="wDel" data-k="'+k+'" title="Week wissen">✕</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div></div>'+
+ '<div class="card" style="margin-top:14px"><h3>Weken importeren (CSV)</h3><div class="hint">Eén rij per week met kolommen week;'+WK_F.join(';')+'. Week als JJJJ-Www, bijvoorbeeld 2026-W52. Dezelfde week wordt overschreven.</div><div style="margin:8px 0"><input type="file" id="wfi" accept=".csv,.txt"> <button class="btn ghost sm" data-act="wTpl">Voorbeeldbestand downloaden</button></div><textarea id="wta" style="height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12px" placeholder="week;'+WK_F.join(';')+'"></textarea><div style="margin-top:8px"><button class="btn brown" data-act="wImp">Importeren</button></div><div class="note" id="wMsg" style="margin-top:8px"></div></div>'}
+function parseWk(text){const res={rows:[],errors:[]},lines=String(text||'').replace(/\r/g,'').split('\n').filter(l=>l.trim()!=='');
+ if(lines.length<2){res.errors.push('Het bestand heeft een kopregel en minstens één rij nodig.');return res}
+ const cnt=(s,c)=>s.split(c).length-1,d=[';','\t',','].reduce((a,c)=>cnt(lines[0],c)>cnt(lines[0],a)?c:a,';'),sp=l=>l.split(d).map(x=>x.trim()),head=sp(lines[0]).map(h=>h.toLowerCase());
+ if(head[0]!=='week'){res.errors.push('De eerste kolom moet “week” heten.');return res}
+ const unk=head.slice(1).filter(h=>h&&WK_F.indexOf(h)<0);if(unk.length)res.errors.push('Onbekende kolom(men) genegeerd: '+unk.join(', ')+'.');
+ for(let i=1;i<lines.length;i++){const c=sp(lines[i]),m=(c[0]||'').match(/^(\d{4})-W(\d{1,2})$/i);if(!m||+m[2]<1||+m[2]>53){res.errors.push('Rij '+(i+1)+': week niet herkend (gebruik JJJJ-Www).');continue}
+  const key=m[1]+'-W'+String(+m[2]).padStart(2,'0'),row={},bad=[];head.forEach((h,j)=>{if(WK_F.indexOf(h)<0||c[j]===undefined||c[j]==='')return;const v=pn(c[j]);if(v===null||isNaN(v)||v<0)bad.push(h);else row[h]=String(v)});
+  if(bad.length){res.errors.push('Rij '+(i+1)+': ongeldige waarde in '+bad.join(', ')+'.');continue}res.rows.push({week:key,v:row})}
+ return res}
+// ---- handelingen ----
+Object.assign(ACT,{
+ opJa(){opSet('ja');save();closeM();render()},
+ opNee(){opSet('nee');try{localStorage.removeItem(KEY)}catch(e){}closeM();render()},
+ setPer(v){autoSnap();S.periode=v||MONTH();if(S.hist[S.periode])S.in=Object.assign(IN0(),S.hist[S.periode]);else S.in=IN0();S.beh=S.beh.map(b=>BEH0(b.n));save();render()},
+ tGrp(el){TU.grp=el.dataset.v;TU.sel=null;render()},
+ tGran(el){TU.gran=el.dataset.v;TU.sel=null;render()},
+ tSel(el){TU.sel=el.dataset.v;render()},
+ wAdd(){const v=($('#wk_new').value||'').trim(),m=v.match(/^(\d{4})-W(\d{2})$/);if(!m){toast('Kies een week');return}wkS()[v]=wkS()[v]||{};save();render()},
+ wDel(el){delete wkS()[el.dataset.k];save();render()},
+ wClear(){modal('Alle weekgegevens wissen','<p>Alle weekcijfers worden gewist. Maandcijfers blijven bestaan. Dit kan niet ongedaan gemaakt worden.</p>','<button class="btn" style="background:var(--bad)" id="ok">Ja, wissen</button><button class="btn ghost" id="cl">Annuleren</button>');$('#cl').onclick=closeM;$('#ok').onclick=()=>{S.wk={};save();closeM();render()}},
+ pruneAsk(){const o=oldItems();if(!o)return;const n=o.h.length+o.m.length+o.w.length+o.s.length+o.r.length+o.b.length;modal('Oudere periodes wissen','<p>'+n+' gegevens ouder dan '+S.bewaar+' maanden worden gewist: '+o.h.length+' maandcijfers, '+o.w.length+' weken, '+o.m.length+' modulemetingen en '+o.s.length+' herscans, '+o.r.length+' reflecties en '+o.b.length+' beslissingen. Dit kan niet ongedaan gemaakt worden. Maak eerst een back-up als je ze wilt houden.</p>','<button class="btn" style="background:var(--bad)" id="ok">Ja, wissen</button><button class="btn ghost" id="cl">Annuleren</button>');$('#cl').onclick=closeM;$('#ok').onclick=()=>{const P=pS();o.h.forEach(k=>delete S.hist[k]);o.m.forEach(k=>delete P.m[k]);o.w.forEach(k=>delete S.wk[k]);P.snap=P.snap.filter(x=>o.s.indexOf(x)<0);o.r.forEach(k=>delete PL().hs[k]);PL().bs=PL().bs.filter(x=>o.b.indexOf(x.id)<0);save();closeM();render()}},
+ wTpl(){const txt='week;'+WK_F.join(';')+'\n'+wkKeyOf(TODAY())+';'+WK_F.map(()=>'').join(';');try{const b=new Blob([txt+'\n'],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='praktijkcockpit-weken.csv';document.body.appendChild(a);a.click();a.remove()}catch(e){const t=$('#wta');if(t)t.value=txt}},
+ wImp(){const r=parseWk($('#wta').value),m=$('#wMsg');if(!r.rows.length){m.style.color='var(--bad)';m.textContent=r.errors.join(' ')||'Geen bruikbare rijen gevonden.';return}
+  r.rows.forEach(x=>{wkS()[x.week]=Object.assign(wkS()[x.week]||{},x.v)});save();render();const mm=$('#wMsg');if(mm){mm.style.color=r.errors.length?'var(--warn)':'var(--ok)';mm.textContent=r.rows.length+' week/weken geïmporteerd.'+(r.errors.length?' Opmerkingen: '+r.errors.join(' '):'')}}
+});
+// ---- routing ----
+Object.assign(GRP,{trend:'trend',wk:'trend'});SUB.trend=[['trend','Trends'],['wk','Weekcijfers']];
+Object.assign(TT,{trend:['Trends','& vergelijking'],wk:['Week','cijfers']});
+NAV.splice(1,0,['trend','trend','Trends & vergelijking','chart']);
+const _pdir=VIEWS.pdir,_prap=VIEWS.prap,_inst=VIEWS.inst;
+Object.assign(VIEWS,{trend:pTrend,wk:pWeken,pdir:()=>pruneBanner()+_pdir()+trendTeaser(),prap:()=>_prap()+trendReport(),inst:()=>_inst()+opslagCard()});
+document.addEventListener('change',e=>{const el=e.target;if(el.id==='wfi'&&el.files&&el.files[0]){const fr=new FileReader();fr.onload=()=>{const t=$('#wta');if(t)t.value=String(fr.result||'')};fr.readAsText(el.files[0]);return}
+ if(el.dataset&&el.dataset.x==='bewaar'){render();return}
+ if(el.dataset&&el.dataset.tu){if(el.dataset.tu==='win')TU.win=+el.value;else if(el.dataset.tu==='norm')TU.norm=el.checked;render()}});
+
+function demoWeeks(){S.wk={};const e=eff(),sl0=num(e.slots)||80,tar=(calc(e).omSes)||32;
+ for(let i=0;i<16;i++){const k=wkKeyOf(addDays(TODAY(),-7*(15-i))),slots=Math.round(sl0/4.3),gb=Math.round(slots*(0.74+0.004*i)),ns=Math.max(0,Math.round(gb*(0.07-0.0015*i))),wd=wkWd(k);
+  S.wk[k]={slots:String(slots),geboekt:String(gb),noshow:String(ns),omzet:String(Math.round((gb-ns)*tar)),nieuwe:String(3+(i%4)+(isG()?6:0)),wacht:String(Math.max(3,9-Math.round(i/4))),afwezig:String(i%5===0?8:0),gepland:String(wd*8)}}}
+const _d2=ACT.demo,_sd2=ACT.startDemo;
+ACT.demo=function(){_d2();demoWeeks();save();render()};
+ACT.startDemo=function(){_sd2();demoWeeks();save();render()};
+
+// ================= jaardoelen, budget en verspilling =================
+function PL(){if(!S.pl||typeof S.pl!=='object')S.pl={};const p=S.pl;
+ if(!Array.isArray(p.doelen))p.doelen=[];
+ if(!p.bud||typeof p.bud!=='object')p.bud={};
+ if(!p.bj||typeof p.bj!=='object')p.bj={};
+ if(!p.bjaar)p.bjaar=String(new Date().getFullYear());
+ if(!p.asm||typeof p.asm!=='object')p.asm={};
+ if(!Array.isArray(p.kz))p.kz=[];
+ if(!p.hs||typeof p.hs!=='object')p.hs={};
+ if(!Array.isArray(p.bs))p.bs=[];
+ return p}
+const ordM=p=>+String(p).slice(0,4)*12+ +String(p).slice(5,7);
+const ymOf=o=>Math.floor((o-1)/12)+'-'+String((o-1)%12+1).padStart(2,'0');
+const isYM=s=>/^\d{4}-(0[1-9]|1[0-2])$/.test(String(s||''));
+const r1=x=>String(Math.round(x*10)/10);
+const uIn=(ind,x)=>x===null||x===undefined?null:(ind.u==='frac'?x/100:x);
+const uOut=(ind,v)=>v===null||v===undefined?null:(ind.u==='frac'?v*100:v);
+const uLab=ind=>ind.u==='frac'||ind.u==='pct'?'%':ind.u==='eur'?'€':ind.u==='d'?'dagen':ind.u==='x5'?'op 5':ind.u==='u'?'uren':ind.u==='min'?'min':'';
+function indAll(){return INDS().concat(MINDS())}
+function indById(id){return indAll().find(i=>i.id===id)||null}
+function serM(ind){const sv=TU.norm;TU.norm=false;let s;try{s=series(ind,'m')}finally{TU.norm=sv}return s.filter(x=>x.v!==null&&isFinite(x.v))}
+function indOpts(sel,leeg){const a=INDS(),b=MINDS();return(leeg?'<option value="">Geen</option>':'')+'<optgroup label="Kerncijfers">'+a.map(i=>'<option value="'+esc(i.id)+'"'+(i.id===sel?' selected':'')+'>'+esc(i.naam)+'</option>').join('')+'</optgroup>'+(b.length?'<optgroup label="Modules">'+b.map(i=>'<option value="'+esc(i.id)+'"'+(i.id===sel?' selected':'')+'>'+esc(i.naam)+'</option>').join('')+'</optgroup>':'')}
+// ---- invoerhulpen ----
+const pin=(path,val,ph,ex)=>'<input type="text" autocomplete="off" data-pl="'+path+'" value="'+esc(val||'')+'" placeholder="'+esc(ph||'')+'"'+(ex||'')+'>';
+const pta=(path,val,ph)=>'<textarea data-pl="'+path+'" placeholder="'+esc(ph||'')+'" style="min-height:58px">'+esc(val||'')+'</textarea>';
+const psel=(path,val,opts)=>'<select data-pl="'+path+'">'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(String(val)===String(o[0])?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>';
+const pdt=(path,val)=>'<input type="date" data-pl="'+path+'" value="'+esc(val||'')+'">';
+const NOTE_FUNC='Gebruik functies en geen namen van personen. Schrijf geen gegevens van patiënten of medewerkers.';
+function confirmDel(titel,fn){modal(titel,'<p>Dit kan niet ongedaan gemaakt worden.</p>','<button class="btn" style="background:var(--bad)" id="ok">Ja, wissen</button><button class="btn ghost" id="cl">Annuleren</button>');$('#cl').onclick=closeM;$('#ok').onclick=()=>{fn();save();closeM();render()}}
+// ---- voortgang van een meetbaar resultaat ----
+function krCalc(kr,dl){const ind=indById(kr.ind);if(!ind)return{ok:false,msg:'Kies een indicator.',kr:kr};
+ const pts=serM(ind),last=pts[pts.length-1]||null,st=uIn(ind,num(kr.start)),tg=uIn(ind,num(kr.doel)),van=isYM(kr.van)?kr.van:null;
+ const o={ok:false,kr:kr,ind:ind,pts:pts,last:last,st:st,tg:tg,van:van,dl:isYM(dl)?dl:null};
+ if(st===null||tg===null){o.msg='Vul een startwaarde en een doel in.';return o}
+ if(st===tg){o.msg='Startwaarde en doel zijn gelijk.';return o}
+ if(!o.dl){o.msg='Vul een einddatum in als JJJJ-MM.';return o}
+ if(!van){o.msg='Vul de startmaand in als JJJJ-MM.';return o}
+ if(ordM(o.dl)<=ordM(van)){o.msg='De einddatum moet na de startmaand liggen.';return o}
+ o.ok=true;o.o0=ordM(van);o.o1=ordM(o.dl);o.cur=last?last.v:null;
+ o.prog=o.cur===null?null:(o.cur-st)/(tg-st);
+ const nu=ordM(MONTH()),lo=last?ordM(last.k):nu;o.fr=Math.max(0,Math.min(1,(lo-o.o0)/(o.o1-o.o0)));
+ const w=pts.slice(-12),r=reg(w);o.r=r;
+ if(w.length>=4&&r.slope!==undefined){const vd=verdict(ind,w,'m');o.q=vd.q;o.vd=vd;o.proj=r.icpt+r.slope*o.o1;o.reach=tg>st?o.proj>=tg:o.proj<=tg}
+ if(o.cur===null){o.s={k:'geen',t:'Geen gegevens',c:''}}
+ else if(o.prog>=1){o.s={k:'bereikt',t:'Bereikt',c:'ok'}}
+ else if(nu>o.o1){o.s={k:'gemist',t:'Einddatum voorbij',c:'bad'}}
+ else if(o.prog>=o.fr-0.10){o.s={k:'koers',t:'Op koers',c:'ok'}}
+ else if(o.prog>=o.fr-0.30){o.s={k:'let',t:'Let op',c:'warn'}}
+ else{o.s={k:'achter',t:'Achter op schema',c:'bad'}}
+ return o}
+function goalChart(c){const w=c.pts.filter(x=>ordM(x.k)>=c.o0-6).slice(-24);if(w.length<1)return'<div class="empty">Nog geen cijfers vanaf de startmaand.</div>';
+ const W=640,H=230,L=58,R=16,T=14,B=36,o0=Math.min(c.o0,ordM(w[0].k)),o1=c.o1;
+ let ys=w.map(x=>x.v).concat([c.st,c.tg]);const rr=w.length>=4?reg(w.map(x=>({v:x.v,ord:ordM(x.k)}))):{n:0};
+ if(rr.slope!==undefined){ys.push(rr.icpt+rr.slope*ordM(w[0].k),rr.icpt+rr.slope*o1)}
+ let mn=Math.min.apply(null,ys),mx=Math.max.apply(null,ys);if(mn===mx){mn-=1;mx+=1}const pad=(mx-mn)*0.1;mn-=pad;mx+=pad;if(mn<0&&Math.min.apply(null,ys)>=0)mn=0;
+ const X=o=>L+(o-o0)/(o1-o0)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B),ind=c.ind;
+ let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Voortgang van '+esc(ind.naam)+' naar het doel" style="max-width:720px;display:block">';
+ for(let i=0;i<=3;i++){const v=mn+(mx-mn)*i/3,y=Y(v);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#EADFD3"/><text x="'+(L-6)+'" y="'+(y+4).toFixed(1)+'" font-size="11" text-anchor="end" fill="#7A6A5C">'+esc(fv(ind.u,v))+'</text>'}
+ [o0,Math.round((o0+o1)/2),o1].forEach((o,i)=>{s+='<text x="'+X(o).toFixed(1)+'" y="'+(H-14)+'" font-size="11" text-anchor="'+(i===0?'start':i===2?'end':'middle')+'" fill="#7A6A5C">'+ymOf(o)+'</text>'});
+ s+='<line x1="'+X(Math.max(c.o0,o0)).toFixed(1)+'" y1="'+Y(c.st).toFixed(1)+'" x2="'+X(o1).toFixed(1)+'" y2="'+Y(c.tg).toFixed(1)+'" stroke="#A89A8C" stroke-width="1.6" stroke-dasharray="3 3"/>';
+ s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(c.tg).toFixed(1)+'" y2="'+Y(c.tg).toFixed(1)+'" stroke="#3A7D44" stroke-width="1.4" stroke-dasharray="2 4"/><text x="'+(W-R)+'" y="'+(Y(c.tg)-5).toFixed(1)+'" font-size="11" text-anchor="end" fill="#3A7D44">Doel '+esc(fv(ind.u,c.tg))+'</text>';
+ if(rr.slope!==undefined)s+='<line x1="'+X(ordM(w[0].k)).toFixed(1)+'" y1="'+Y(rr.icpt+rr.slope*ordM(w[0].k)).toFixed(1)+'" x2="'+X(o1).toFixed(1)+'" y2="'+Y(rr.icpt+rr.slope*o1).toFixed(1)+'" stroke="#B5651D" stroke-width="2" stroke-dasharray="7 5"/>';
+ s+='<path d="'+w.map((x,i)=>(i?'L':'M')+X(ordM(x.k)).toFixed(1)+' '+Y(x.v).toFixed(1)).join(' ')+'" fill="none" stroke="#6B4A33" stroke-width="2"/>';
+ w.forEach(x=>{s+='<circle cx="'+X(ordM(x.k)).toFixed(1)+'" cy="'+Y(x.v).toFixed(1)+'" r="3.6" fill="#6B4A33"><title>'+esc(x.label+': '+fv(ind.u,x.v))+'</title></circle>'});
+ return s+'</svg><div class="note" style="margin-top:4px">Doorgetrokken: je cijfers. Grijs gestreept: ideale lijn van start naar doel. Bruin gestreept: huidige trend, doorgetrokken tot de einddatum (alleen bij minstens 4 maanden). Groen gestippeld: doel.</div>'}
+function krLine(c){if(!c.ok)return'<div class="note">'+esc(c.msg)+'</div>';const ind=c.ind;
+ const pr=c.prog===null?0:Math.max(0,Math.min(1,c.prog));
+ let t='<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>'+esc(ind.naam)+'</b>: van '+esc(fv(ind.u,c.st))+' naar '+esc(fv(ind.u,c.tg))+' tegen '+esc(c.dl)+'</div><div><span class="tag '+c.s.c+'">'+c.s.t+'</span></div></div>'+
+ '<div style="position:relative;background:#EADFD3;height:9px;border-radius:5px;margin:8px 0 4px"><div style="width:'+(pr*100).toFixed(0)+'%;height:9px;border-radius:5px;background:#6B4A33"></div><div style="position:absolute;left:'+(c.fr*100).toFixed(0)+'%;top:-3px;width:2px;height:15px;background:#B5651D" title="Waar je volgens de tijd zou moeten staan"></div></div>'+
+ '<div class="note">Nu '+esc(fv(ind.u,c.cur))+(c.last?' ('+esc(c.last.k)+')':'')+(c.prog!==null?', voortgang '+fmt(Math.max(0,c.prog)*100,0)+' % van de afstand; volgens de tijd zou je rond '+fmt(c.fr*100,0)+' % moeten zijn (bruine streep).':'.')+'</div>';
+ if(c.proj!==undefined)t+='<div class="note" style="margin-top:4px">Bij de huidige trend kom je in '+esc(c.dl)+' uit op ongeveer '+esc(fv(ind.u,c.proj))+'; dat '+(c.reach?'haalt':'haalt niet')+' het doel. Betrouwbaarheid '+esc(c.q)+(c.q==='zwak'?': neem dit niet als vaste verwachting.':'.')+'</div>';
+ else t+='<div class="note" style="margin-top:4px">Voor een verwachting op basis van de trend zijn minstens 4 maanden met cijfers nodig.</div>';
+ return t+'<details style="margin-top:6px"><summary class="note" style="cursor:pointer">Grafiek</summary>'+goalChart(c)+'</details>'}
+function doelCalc(){return PL().doelen.map(d=>({d:d,krs:(d.kr||[]).map(k=>krCalc(k,d.deadline))}))}
+function doelOut(){const L=doelCalc();if(!L.length)return'';
+ const all=[];L.forEach(x=>x.krs.forEach(c=>{if(c.ok)all.push(c)}));
+ const n=k=>all.filter(c=>c.s.k===k).length;
+ const kp='<div class="kpis x3"><div class="card kpi"><div class="lb">Bereikt of op koers</div><div class="val">'+(n('bereikt')+n('koers'))+'</div></div><div class="card kpi"><div class="lb">Let op</div><div class="val">'+n('let')+'</div></div><div class="card kpi"><div class="lb">Achter of einddatum voorbij</div><div class="val">'+(n('achter')+n('gemist'))+'</div></div></div>';
+ return kp+L.map(x=>'<div class="card" style="margin-top:14px"><h3>'+esc(x.d.titel||'Doel zonder titel')+'</h3><div class="hint">'+(x.d.eigenaar?'Eigenaar: '+esc(x.d.eigenaar)+' · ':'')+'Einddatum '+esc(x.d.deadline||'—')+'</div>'+(x.krs.length?x.krs.map(c=>'<div style="padding:10px 0;border-top:1px solid #EADFD3">'+krLine(c)+'</div>').join(''):'<div class="empty">Voeg een meetbaar resultaat toe.</div>')+'</div>').join('')}
+function pDoel(){const p=PL(),D_=p.doelen;
+ const hint='<div class="card"><h3>Jaardoelen</h3><div class="hint">Werk met weinig, scherpe doelen (hoshin kanri): liefst drie tot vijf. Elk doel krijgt één tot drie meetbare resultaten (OKR) die aan een indicator uit je cijfers hangen. De voortgang komt automatisch uit je maandcijfers. Je geeft de waarden in dezelfde eenheid als de indicator (bijvoorbeeld 5 voor 5 %). “Op koers” vergelijkt je voortgang met het tijdsverloop, met een tolerantie van 10 procentpunt. Dat zijn startwaarden die je zelf kunt hanteren, geen norm. '+NOTE_FUNC+'</div><div class="row" style="margin-top:8px"><button class="btn brown" data-act="dAdd">Doel toevoegen</button></div>'+(D_.length>5?'<div class="banner warn" style="margin-top:10px"><i></i>Je hebt meer dan vijf doelen. Dat verwatert de focus: overweeg er enkele te schrappen of uit te stellen.</div>':'')+'</div>';
+ if(!D_.length)return hint+'<div class="card" style="margin-top:14px"><div class="empty">Nog geen doelen. Voeg er een toe, bijvoorbeeld “Minder no-shows” met als meetbaar resultaat het no-showpercentage.</div></div>';
+ const edit=D_.map((d,i)=>'<div class="card" style="margin-top:14px"><div class="form"><label class="f">Doel<input type="text" autocomplete="off" data-pl="doelen.'+i+'.titel" value="'+esc(d.titel||'')+'" placeholder="Bijvoorbeeld: een volle en betrouwbare agenda"></label><label class="f">Eigenaar (functie)<input type="text" autocomplete="off" data-pl="doelen.'+i+'.eigenaar" value="'+esc(d.eigenaar||'')+'" placeholder="Bijvoorbeeld: praktijkmanager"></label><label class="f">Einddatum (JJJJ-MM)<input type="text" autocomplete="off" data-pl="doelen.'+i+'.deadline" data-live="1" value="'+esc(d.deadline||'')+'" placeholder="2027-12"></label></div>'+
+  '<div class="scroll" style="margin-top:8px"><table><thead><tr><th>Meetbaar resultaat (indicator)</th><th>Start</th><th>Doel</th><th>Startmaand (JJJJ-MM)</th><th></th></tr></thead><tbody>'+(d.kr||[]).map((k,j)=>{const ind=indById(k.ind),u=ind?uLab(ind):'';return'<tr><td style="min-width:240px"><select data-pl="doelen.'+i+'.kr.'+j+'.ind"><option value="">Kies een indicator</option>'+indOpts(k.ind,false)+'</select></td><td><input type="text" inputmode="decimal" autocomplete="off" data-pl="doelen.'+i+'.kr.'+j+'.start" data-live="1" value="'+esc(k.start||'')+'" style="width:84px"> '+esc(u)+'</td><td><input type="text" inputmode="decimal" autocomplete="off" data-pl="doelen.'+i+'.kr.'+j+'.doel" data-live="1" value="'+esc(k.doel||'')+'" style="width:84px"> '+esc(u)+'</td><td><input type="text" autocomplete="off" data-pl="doelen.'+i+'.kr.'+j+'.van" data-live="1" value="'+esc(k.van||'')+'" style="width:90px"></td><td style="white-space:nowrap"><button class="btn ghost sm" data-act="kzFromKr" data-i="'+i+'" data-j="'+j+'" title="Maak een kaizen-kaart voor dit resultaat">Kaizen-kaart</button> <button class="x" data-act="dKrDel" data-i="'+i+'" data-j="'+j+'" title="Resultaat wissen">✕</button></td></tr>'}).join('')+'</tbody></table></div>'+
+  '<div class="row" style="margin-top:8px">'+((d.kr||[]).length<3?'<button class="btn ghost sm" data-act="dKr" data-i="'+i+'">Meetbaar resultaat toevoegen</button>':'')+'<button class="btn ghost sm" data-act="dDel" data-i="'+i+'">Doel wissen</button></div></div>').join('');
+ return hint+edit+'<div class="sec">Voortgang</div><div id="pl_out">'+doelOut()+'</div>'}
+// ---- budget en seizoen ----
+function seizoen(){const byM={};monthList().filter(p=>p<MONTH()).forEach(p=>{const r=monthRaw(p);if(!r)return;const c=calc(r),w=werkdagen(p);if(c.omzet>0&&w&&w.net>0){const mm=p.slice(5,7);(byM[mm]=byM[mm]||[]).push(c.omzet/w.net)}});
+ const ks=Object.keys(byM);if(ks.length<12)return null;const avg={};let tot=0;ks.forEach(m=>{avg[m]=sum(byM[m])/byM[m].length;tot+=avg[m]});const mean=tot/12,idx={};ks.forEach(m=>{idx[m]=avg[m]/mean});
+ return{idx:idx,n:Math.min.apply(null,ks.map(m=>byM[m].length))}}
+function bMonths(){const y=PL().bjaar;return Array.from({length:12},(_,i)=>y+'-'+String(i+1).padStart(2,'0'))}
+const BF=[['omzet','Omzet (€)','omzet'],['kosten','Kosten (€)','kosten'],['nieuwe','Nieuwe','nieuw']];
+function bRows(){const p=PL(),now=MONTH();return bMonths().map(m=>{const b=p.bud[m]||{},raw=monthRaw(m),c=raw?calc(raw):null,closed=m<now;
+ const o={m:m,closed:closed,lopend:m===now,has:!!c};BF.forEach(f=>{o['b_'+f[0]]=num(b[f[0]]);o['a_'+f[0]]=c?c[f[2]]:null});return o})}
+function bStat(f,b,a){if(b===null||a===null||b===0)return{t:'—',c:'',d:null};const d=(a-b)/Math.abs(b),neg=f==='kosten'?d:-d;return{d:d,t:(d>=0?'+':'−')+fmt(Math.abs(d)*100,1)+' %',c:neg>0.15?'bad':neg>0.05?'warn':'ok'}}
+function cumChart(rows,f){const W=640,H=230,L=64,R=16,T=14,B=34;let cb=0,ca=0;const bs=[],as=[];let any=false;
+ rows.forEach((r,i)=>{if(r['b_'+f]!==null){cb+=r['b_'+f];any=true}bs.push(any?cb:null);if(r.closed&&r.has&&r['a_'+f]!==null){ca+=r['a_'+f];as.push(ca)}else as.push(null)});
+ if(!any)return'';const ys=bs.concat(as).filter(v=>v!==null);let mx=Math.max.apply(null,ys),mn=0;if(mx<=0)mx=1;mx*=1.08;
+ const X=i=>L+i/11*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+ let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Cumulatief budget en werkelijk verloop" style="max-width:720px;display:block">';
+ for(let i=0;i<=3;i++){const v=mn+(mx-mn)*i/3,y=Y(v);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#EADFD3"/><text x="'+(L-6)+'" y="'+(y+4).toFixed(1)+'" font-size="11" text-anchor="end" fill="#7A6A5C">'+esc(f==='nieuwe'?fmt(v,0):'€ '+fmt(v,0))+'</text>'}
+ rows.forEach((r,i)=>{s+='<text x="'+X(i).toFixed(1)+'" y="'+(H-12)+'" font-size="11" text-anchor="middle" fill="#7A6A5C">'+r.m.slice(5)+'</text>'});
+ const path=(arr)=>{let d='',st=false;arr.forEach((v,i)=>{if(v===null){return}d+=(st?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)+' ';st=true});return d};
+ s+='<path d="'+path(bs)+'" fill="none" stroke="#A89A8C" stroke-width="2" stroke-dasharray="6 4"/><path d="'+path(as)+'" fill="none" stroke="#6B4A33" stroke-width="2.2"/>';
+ as.forEach((v,i)=>{if(v!==null)s+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="3.6" fill="#6B4A33"><title>'+esc(rows[i].m+': '+fmt(v,0))+'</title></circle>'});
+ return s+'</svg><div class="note" style="margin-top:4px">Grijs gestreept: cumulatief budget. Bruin: cumulatief werkelijk, enkel voor afgesloten maanden met cijfers.</div>'}
+function budOut(){const rows=bRows(),p=PL();
+ const th='<thead><tr><th>Maand</th>'+BF.map(f=>'<th class="n">'+esc(f[1].replace(' (€)',''))+' budget</th><th class="n">werkelijk</th><th class="n">verschil</th>').join('')+'</tr></thead>';
+ const body=rows.map(r=>'<tr><td>'+esc(r.m)+(r.lopend?' <span class="note">(lopend)</span>':'')+'</td>'+BF.map(f=>{const k=f[0],b=r['b_'+k],a=r['a_'+k],u=k==='nieuwe'?'n':'eur',cnt=r.closed&&r.has;const st=cnt?bStat(k,b,a):{t:'—',c:''};return'<td class="n">'+esc(b===null?'—':fv(u,b))+'</td><td class="n">'+esc(r.has&&a!==null?fv(u,a):'—')+'</td><td class="n">'+(st.c?'<span class="tag '+st.c+'">'+st.t+'</span>':st.t)+'</td>'}).join('')+'</tr>').join('');
+ const ytd={};BF.forEach(f=>{const k=f[0];let b=0,a=0,n=0;rows.forEach(r=>{if(r.closed&&r.has&&r['b_'+k]!==null&&r['a_'+k]!==null){b+=r['b_'+k];a+=r['a_'+k];n++}});ytd[k]={b:b,a:a,n:n,yb:sum(rows.map(r=>r['b_'+k]||0))}});
+ const kp='<div class="kpis x3">'+BF.map(f=>{const k=f[0],y=ytd[k],u=k==='nieuwe'?'n':'eur',st=y.n?bStat(k,y.b,y.a):{t:'—',c:''};return'<div class="card kpi"><div class="lb">'+esc(f[1].replace(' (€)',''))+' tot nu (afgesloten maanden)</div><div class="val">'+esc(y.n?fv(u,y.a):'—')+'</div><div class="ft">'+(y.n?'Budget '+esc(fv(u,y.b))+' '+(st.c?'<span class="tag '+st.c+'">'+st.t+'</span>':''):'Nog geen maand met budget en cijfers')+'</div></div>'}).join('')+'</div>';
+ let pr='';const yo=ytd.omzet;if(yo.n>=3&&yo.b>0&&yo.yb>0){const tempo=yo.a/yo.b,eind=yo.a+(yo.yb-yo.b)*tempo;pr='<div class="card" style="margin-top:14px"><b>Eenvoudige projectie omzet.</b> Haal je de resterende maanden aan hetzelfde tempo ('+fmt(tempo*100,0)+' % van budget), dan kom je ongeveer uit op € '+fmt(eind,0)+' op een jaarbudget van € '+fmt(yo.yb,0)+'. Dit is geen voorspelling: seizoenseffecten, verlof en wijzigingen in je team zitten er niet in.</div>'}
+ const ch=['omzet','nieuwe'].map(f=>{const c=cumChart(rows,f);return c?'<div class="card" style="margin-top:14px"><h3>Cumulatief: '+(f==='omzet'?'omzet':'nieuwe')+'</h3>'+c+'</div>':''}).join('');
+ return kp+pr+'<div class="card" style="margin-top:14px"><div class="scroll"><table>'+th+'<tbody>'+body+'</tbody></table></div><div class="note" style="margin-top:6px">Kleur van het verschil: groen tot 5 % onder budget, oranje tot 15 %, rood daarboven (bij kosten omgekeerd: boven budget). Dat zijn startwaarden, geen normen. De lopende maand telt nog niet mee omdat ze niet afgesloten is.</div></div>'+ch}
+function pBudget(){const p=PL(),y=+p.bjaar,sz=seizoen(),yrs=[y-1,y,y+1];
+ const top='<div class="card"><h3>Budget en seizoen</h3><div class="hint">Leg per maand een budget vast voor omzet, kosten en nieuwe patiënten of cliënten, en vergelijk het met wat er echt gebeurde. Een budget is een plan dat jij bepaalt, geen norm. Voer enkel totalen in.</div><div class="form"><label class="f">Jaar<select data-pl="bjaar">'+yrs.map(v=>'<option value="'+v+'"'+(String(v)===p.bjaar?' selected':'')+'>'+v+'</option>').join('')+'</select></label></div></div>';
+ const ver='<div class="card" style="margin-top:14px"><h3>Jaarbudget verdelen over de maanden</h3><div class="hint">Vul een jaartotaal in en kies hoe het verdeeld wordt. Je kunt elke maand daarna zelf aanpassen. Voor elk jaartotaal dat je invult worden de maandbudgetten van dat jaar vervangen.</div><div class="form">'+
+  BF.map(f=>'<label class="f">Jaartotaal '+esc(f[1])+'<input type="text" inputmode="decimal" autocomplete="off" data-pl="bj.'+p.bjaar+'.'+f[0]+'" value="'+esc((p.bj[p.bjaar]||{})[f[0]]||'')+'"></label>').join('')+
+  '<label class="f">Verdeling<select data-pl="bjmode">'+[['wd','Volgens het aantal werkdagen'],['sz','Volgens je eigen seizoenprofiel']].map(o=>'<option value="'+o[0]+'"'+((p.bjmode||'wd')===o[0]?' selected':'')+(o[0]==='sz'&&!sz?' disabled':'')+'>'+o[1]+(o[0]==='sz'&&!sz?' (nog niet beschikbaar)':'')+'</option>').join('')+'</select></label></div>'+
+  '<div class="note" style="margin-top:6px">'+(sz?'Seizoenprofiel uit je eigen cijfers (index 100 is gemiddeld): '+Object.keys(sz.idx).sort().map(m=>m+': '+fmt(sz.idx[m]*100,0)).join(' · ')+'. Gebaseerd op '+sz.n+' jaar per maand; met één jaar is het indicatief.':'Een seizoenprofiel uit je eigen cijfers kan pas als je voor alle 12 kalendermaanden cijfers hebt. Tot dan wordt verdeeld volgens het aantal werkdagen. Er wordt geen standaardprofiel gebruikt.')+'</div><div class="row" style="margin-top:8px"><button class="btn brown" data-act="bVerdeel">Verdelen</button></div></div>';
+ const inv='<div class="card" style="margin-top:14px"><h3>Budget per maand</h3><div class="scroll"><table><thead><tr><th>Maand</th><th class="n">Werkdagen</th>'+BF.map(f=>'<th>'+esc(f[1])+'</th>').join('')+'</tr></thead><tbody>'+bMonths().map(m=>{const b=p.bud[m]||{},w=werkdagen(m);return'<tr><td>'+m+'</td><td class="n">'+(w?w.net:'—')+'</td>'+BF.map(f=>'<td><input type="text" inputmode="decimal" autocomplete="off" data-pl="bud.'+m+'.'+f[0]+'" data-live="1" value="'+esc(b[f[0]]||'')+'" style="width:92px"></td>').join('')+'</tr>'}).join('')+'</tbody></table></div></div>';
+ return top+ver+inv+'<div class="sec">Budget tegenover werkelijk</div><div id="pl_out">'+budOut()+'</div>'}
+// ---- verspilling in euro (mottainai) ----
+function wasteOf(per){const raw=monthRaw(per);if(!raw)return null;const c=calc(raw),a=PL().asm,herb=Math.min(100,Math.max(0,num(a.herb)||0))/100,sv=c.omSes,out=[];
+ const nsD=D('no'),bzD=D('bez');
+ const A=(c.noshow!==null&&sv!==null)?c.noshow*sv*(1-herb):null;
+ const Asave=(A!==null&&c.geboekt!==null&&nsD!==null)?Math.max(0,c.noshow-nsD/100*c.geboekt)*sv*(1-herb):null;
+ const B=(c.slots>0&&c.geboekt!==null&&sv!==null&&bzD!==null)?Math.max(0,bzD/100*c.slots-c.geboekt)*sv:null;
+ const adm=num(a.adm),uk=num(a.uurk),C=(adm!==null&&uk!==null)?adm*uk:null,E=num(a.over);
+ const comps=[
+  {k:'ns',naam:'No-shows die niet herbezet worden',v:A,save:Asave,uitl:'Aantal no-shows × omzet per uitgevoerde sessie × (1 − herbezetting). Herbezetting stel je hieronder in; bij 0 % is dit een bovengrens.',mis:'Vul no-shows en omzet in.'},
+  {k:'bez',naam:'Lege plaatsen onder je bezettingsdoel',v:B,save:B,uitl:'(Bezettingsdoel × beschikbare plaatsen − geboekte plaatsen) × omzet per sessie, enkel als je onder je doel zit.',mis:'Stel een bezettingsdoel in (Instellingen) en vul de agenda in.'},
+  {k:'adm',naam:'Herwerk en dubbel werk',v:C,save:null,uitl:'Uren per maand × kost per uur, beide door jou geschat.',mis:'Vul hieronder uren en kost per uur in.'},
+  {k:'ov',naam:'Overig (eigen schatting)',v:E,save:null,uitl:'Bedrag per maand dat je zelf inschat, bijvoorbeeld materiaalverlies.',mis:'Optioneel.'}];
+ const got=comps.filter(x=>x.v!==null),total=got.length?sum(got.map(x=>x.v)):null;
+ return{per:per,comps:comps,total:total,omzet:c.omzet,pct:(total!==null&&c.omzet>0)?total/c.omzet:null,save:sum(comps.map(x=>x.save||0))}}
+function verOut(){const p=PL(),ml=monthList(),per=ml.indexOf(p.vper)>=0?p.vper:(ml.filter(x=>x<MONTH()).pop()||ml[ml.length-1]||null);
+ if(!per)return'<div class="card"><div class="empty">Nog geen periodes met cijfers.</div></div>';
+ const w=wasteOf(per);if(!w)return'';
+ const kp='<div class="kpis x3"><div class="card kpi"><div class="lb">Geschatte verspilling in '+esc(per)+'</div><div class="val">'+esc(w.total!==null?'€ '+fmt(w.total,0):'—')+'</div></div><div class="card kpi"><div class="lb">Als aandeel van de omzet</div><div class="val">'+esc(w.pct!==null?fmt(w.pct*100,1)+' %':'—')+'</div></div><div class="card kpi"><div class="lb">Weg te werken als je je doelen haalt</div><div class="val">'+esc(w.save>0?'€ '+fmt(w.save,0):'—')+'</div></div></div>';
+ const tab='<div class="card" style="margin-top:14px"><div class="scroll"><table><thead><tr><th>Onderdeel</th><th class="n">€ per maand</th><th>Hoe berekend</th></tr></thead><tbody>'+w.comps.map(x=>'<tr><td style="white-space:normal;min-width:200px">'+esc(x.naam)+'</td><td class="n"><b>'+esc(x.v!==null?'€ '+fmt(x.v,0):'—')+'</b></td><td class="note" style="white-space:normal;min-width:260px">'+esc(x.v!==null?x.uitl:x.uitl+' '+x.mis)+'</td></tr>').join('')+'</tbody></table></div><div class="note" style="margin-top:6px">Dit is een schatting op basis van jouw cijfers en aannames, geen boekhouding. Onderdelen waarvoor gegevens ontbreken tellen niet mee, dus het totaal is eerder een ondergrens. Het toont waar het geld blijft liggen, niet waarom.'+(w.total!==null&&w.total>0?' Op jaarbasis, bij gelijk blijvend niveau, gaat het om ongeveer € '+fmt(w.total*12,0)+'.':'')+'</div></div>';
+ const pts=ml.map(m=>{const x=wasteOf(m);return x&&x.total!==null?{k:m,label:m,v:x.total,n:null,ord:ordM(m)}:null}).filter(Boolean).slice(-12);
+ const ind={naam:'Geschatte verspilling per maand',u:'eur',dir:'dn',doel:null};let tr='';
+ if(pts.length>=2){const vd=verdict(ind,pts,'m');tr='<div class="card" style="margin-top:14px"><h3>Verloop van de geschatte verspilling</h3>'+chart(ind,pts,vd,'m')+'<div style="margin-top:8px"><b>Conclusie.</b> '+esc(vd.txt)+'</div></div>'}
+ return kp+tab+tr}
+function pVerspil(){const p=PL(),a=p.asm,ml=monthList(),per=ml.indexOf(p.vper)>=0?p.vper:(ml.filter(x=>x<MONTH()).pop()||ml[ml.length-1]||'');
+ const top='<div class="card"><h3>Verspilling in euro</h3><div class="hint">In het Japans heet verspilling <i>mottainai</i>: iets dat waarde had en ongebruikt blijft. Hier reken je uit hoeveel waarde er maandelijks blijft liggen door niet-herbezette no-shows, lege plaatsen onder je eigen doel, herwerk en eigen schattingen. Alles volgt uit je cijfers en de aannames hieronder.</div>'+
+  '<div class="form"><label class="f">Periode<select data-pl="vper">'+ml.map(m=>'<option value="'+m+'"'+(m===per?' selected':'')+'>'+m+'</option>').join('')+'</select></label>'+
+  '<label class="f">Herbezetting van no-shows (%)<input type="text" inputmode="decimal" autocomplete="off" data-pl="asm.herb" data-live="1" value="'+esc(a.herb||'')+'" placeholder="0"></label>'+
+  '<label class="f">Uren herwerk of dubbel werk per maand<input type="text" inputmode="decimal" autocomplete="off" data-pl="asm.adm" data-live="1" value="'+esc(a.adm||'')+'"></label>'+
+  '<label class="f">Kost per uur (€)<input type="text" inputmode="decimal" autocomplete="off" data-pl="asm.uurk" data-live="1" value="'+esc(a.uurk||'')+'"></label>'+
+  '<label class="f">Overige verspilling per maand (€)<input type="text" inputmode="decimal" autocomplete="off" data-pl="asm.over" data-live="1" value="'+esc(a.over||'')+'"></label></div><div class="note" style="margin-top:6px">De aannames gelden voor alle maanden. Zonder jouw invulling rekent het systeem niets in bij herwerk en overig.</div></div>';
+ return top+'<div id="pl_out" style="margin-top:14px">'+verOut()+'</div>'}
+
+// ================= kaizen, reflectie, beslissingen, opvolging =================
+const KZS=[['open','Idee of probleem'],['bezig','Maatregel loopt'],['gemeten','Gemeten'],['geborgd','Geborgd in de werkwijze'],['gestopt','Gestopt']];
+const kzLab=s=>(KZS.find(x=>x[0]===s)||['','Idee of probleem'])[1];
+function kzDue(k){return !!(k.hermeet&&k.hermeet<=TODAY()&&(k.status==='open'||k.status==='bezig'||!k.status))}
+function kzEffect(k){const ind=indById(k.ind);if(!ind)return null;
+ const base=uIn(ind,num(k.baseline)),tg=uIn(ind,num(k.doel)),hm=String(k.hermeet||'').slice(0,7);
+ if(base===null)return{kind:'inv',txt:'Vul een baseline in om het effect te meten.'};
+ if(!isYM(hm))return{kind:'inv',txt:'Kies een hermeetdatum.'};
+ const last=serM(ind).filter(x=>x.k>=hm).pop();
+ if(!last)return{kind:'wacht',txt:'Nog geen cijfers vanaf de hermeetmaand '+hm+'.'};
+ const cur=last.v,ch=cur-base,rel=Math.abs(ch)/Math.max(Math.abs(base),1e-9),small=ind.basis&&last.n!==null&&last.n<5;
+ const feit='Baseline '+fv(ind.u,base)+'; meting in '+last.k+': '+fv(ind.u,cur)+' (verandering '+(ch>0?'+':ch<0?'−':'')+fd(ind.u,ch)+').';
+ const cav=' Een verbetering bewijst niet dat deze maatregel de oorzaak is: andere factoren kunnen meespelen.'+(small?' Het aantal is klein (minder dan 5), dus wees voorzichtig.':'');
+ if(ind.dir==='inf'||!ind.dir)return{kind:'info',txt:feit+' Dit is een informatieve indicator.'+cav};
+ if(rel<0.02)return{kind:'gelijk',txt:feit+' Praktisch gelijk gebleven.'+cav};
+ const good=(ind.dir==='up')===(ch>0),reached=tg!==null&&(ind.dir==='up'?cur>=tg:cur<=tg);
+ return good?{kind:reached?'doel':'beter',txt:feit+(reached?' Het doel is bereikt.':' Verbeterd, het doel is nog niet bereikt.')+cav}:{kind:'slechter',txt:feit+' Verslechterd.'+cav}}
+const efTag=e=>!e?'':e.kind==='doel'||e.kind==='beter'?'<span class="tag ok">'+(e.kind==='doel'?'Doel bereikt':'Verbeterd')+'</span>':e.kind==='gelijk'?'<span class="tag warn">Gelijk</span>':e.kind==='slechter'?'<span class="tag bad">Verslechterd</span>':'';
+function pKz(){const p=PL(),L=p.kz,due=L.filter(kzDue).length;
+ const top='<div class="card"><h3>Kaizen-kaarten</h3><div class="hint">Kaizen is kleine, voortdurende verbetering. Per kaart beschrijf je één probleem met feiten, zoek je de oorzaak met “vijf keer waarom” (de oorzaak ligt in het proces, niet bij personen), kies je één maatregel en meet je later of het hielp. '+NOTE_FUNC+'</div><div class="row" style="margin-top:8px"><button class="btn brown" data-act="kzAdd">Kaart toevoegen</button></div>'+(due?'<div class="banner warn" style="margin-top:10px"><i></i>'+due+' kaart(en) hebben hun hermeetdatum bereikt of overschreden. Kijk of de maatregel gewerkt heeft en zet de status op Gemeten.</div>':'')+'</div>';
+ if(!L.length)return top+'<div class="card" style="margin-top:14px"><div class="empty">Nog geen kaarten. Je kunt er één maken vanuit een jaardoel (knop Kaizen-kaart) of hier een lege kaart starten.</div></div>';
+ return top+L.map((k,i)=>{const e=kzEffect(k),open=!(k.status==='geborgd'||k.status==='gestopt'),W=k.w||{};
+  return'<details class="card" style="margin-top:14px"'+(open?' open':'')+'><summary style="cursor:pointer"><b>'+esc(k.probleem||'Nieuwe kaart')+'</b> <span class="tag">'+esc(kzLab(k.status))+'</span> '+efTag(e)+(kzDue(k)?' <span class="tag warn">Hermeten</span>':'')+'</summary>'+
+  '<div class="form" style="margin-top:10px"><label class="f" style="grid-column:1/-1">Probleem (feiten, geen namen)<input type="text" autocomplete="off" data-pl="kz.'+i+'.probleem" value="'+esc(k.probleem||'')+'" placeholder="Bijvoorbeeld: in de avondagenda is het no-showpercentage hoger"></label></div>'+
+  '<div class="form"><label class="f">Indicator<select data-pl="kz.'+i+'.ind">'+indOpts(k.ind,true)+'</select></label><label class="f">Baseline (nu)<input type="text" inputmode="decimal" autocomplete="off" data-pl="kz.'+i+'.baseline" value="'+esc(k.baseline||'')+'"></label><label class="f">Doel<input type="text" inputmode="decimal" autocomplete="off" data-pl="kz.'+i+'.doel" value="'+esc(k.doel||'')+'"></label><label class="f">Hermeetdatum'+pdt('kz.'+i+'.hermeet',k.hermeet)+'</label></div>'+
+  '<div style="margin-top:10px"><b>Vijf keer waarom</b><div class="note">Vraag bij elk antwoord opnieuw waarom, tot je bij een oorzaak komt die je kunt aanpakken. Stop gerust eerder.</div></div><div class="form" style="margin-top:6px">'+[0,1,2,3,4].map(n=>'<label class="f">Waarom '+(n+1)+'<input type="text" autocomplete="off" data-pl="kz.'+i+'.w.'+n+'" value="'+esc(W[n]||'')+'"></label>').join('')+'</div>'+
+  '<div class="form" style="margin-top:10px"><label class="f" style="grid-column:1/-1">Maatregel<input type="text" autocomplete="off" data-pl="kz.'+i+'.maatregel" value="'+esc(k.maatregel||'')+'" placeholder="Eén concrete verandering"></label><label class="f">Eigenaar (functie)<input type="text" autocomplete="off" data-pl="kz.'+i+'.eigenaar" value="'+esc(k.eigenaar||'')+'"></label><label class="f">Startdatum'+pdt('kz.'+i+'.start',k.start)+'</label><label class="f">Status<select data-pl="kz.'+i+'.status">'+KZS.map(s=>'<option value="'+s[0]+'"'+((k.status||'open')===s[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select></label></div>'+
+  '<div style="margin-top:10px"><label class="f">Borging en leerpunt: wat zetten we vast zodat het blijft werken?'+pta('kz.'+i+'.borg',k.borg,'Bijvoorbeeld: herinnering 48 uur vooraf is nu standaard')+'</label></div>'+
+  (e?'<div class="card" style="margin-top:10px;background:#FAF3EA"><b>Effect.</b> '+esc(e.txt)+'</div>':'<div class="note" style="margin-top:8px">Kies een indicator, baseline en hermeetdatum om het effect automatisch te laten berekenen.</div>')+
+  '<div class="row" style="margin-top:10px">'+(k.act?'<span class="note">Staat in het actieplan.</span>':'<button class="btn ghost sm" data-act="kzAct" data-i="'+i+'">Naar actieplan</button>')+'<button class="btn ghost sm" data-act="kzDel" data-i="'+i+'">Kaart wissen</button></div></details>'}).join('')}
+// ---- hansei: maandelijkse reflectie ----
+function hsList(){const p=PL(),s={};monthList().forEach(m=>s[m]=1);Object.keys(p.hs).forEach(m=>s[m]=1);return Object.keys(s).sort().reverse()}
+function hsPer(){const p=PL(),ml=monthList(),all=hsList(),dflt=ml.filter(x=>x<MONTH()).pop()||ml[ml.length-1]||MONTH();return p.hper&&all.indexOf(p.hper)>=0?p.hper:dflt}
+function hsFacts(per){const rows=INDS().filter(i=>i.dir==='up'||i.dir==='dn').map(ind=>{const s=serM(ind),i=s.findIndex(x=>x.k===per);if(i<1)return null;const a=s[i],b=s[i-1],d=a.v-b.v;if(d===0)return null;return{ind:ind,a:a,b:b,d:d,good:(ind.dir==='up')===(d>0),rel:Math.abs(d)/Math.max(Math.abs(b.v),1e-9)}}).filter(Boolean);
+ const f=(x)=>'<li><b>'+esc(x.ind.naam)+':</b> '+esc(fv(x.ind.u,x.b.v))+' ('+esc(x.b.k)+') naar '+esc(fv(x.ind.u,x.a.v))+' ('+esc(x.a.k)+')</li>';
+ const g=rows.filter(x=>x.good).sort((a,b)=>b.rel-a.rel).slice(0,3),b=rows.filter(x=>!x.good).sort((a,b)=>b.rel-a.rel).slice(0,3);
+ return rows.length?'<div class="form"><div><b>Gunstig verschoven</b><ul class="notes">'+(g.length?g.map(f).join(''):'<li>Niets opvallend.</li>')+'</ul></div><div><b>Ongunstig verschoven</b><ul class="notes">'+(b.length?b.map(f).join(''):'<li>Niets opvallend.</li>')+'</ul></div></div>':'<div class="note">Voor deze maand is er geen vorige maand met cijfers om mee te vergelijken.</div>'}
+function pHs(){const p=PL(),per=hsPer(),h=p.hs[per]||{},all=hsList(),prev=Object.keys(p.hs).filter(k=>k<per).sort().pop(),pv=prev?p.hs[prev]:null;
+ const top='<div class="card"><h3>Maandelijkse reflectie (hansei)</h3><div class="hint">Hansei is eerlijk terugkijken om te leren, niet om schuld te zoeken. Neem er elke maand een kwartier voor. Beschrijf feiten en werkwijzen. '+NOTE_FUNC+'</div><div class="form"><label class="f">Maand<select data-pl="hper">'+all.map(m=>'<option value="'+m+'"'+(m===per?' selected':'')+'>'+m+'</option>').join('')+'</select></label></div></div>';
+ const facts='<div class="card" style="margin-top:14px"><h3>De cijfers van '+esc(per)+'</h3>'+hsFacts(per)+'</div>';
+ const prevBlock=pv&&pv.stap?'<div class="card" style="margin-top:14px"><b>Verbeterstap van '+esc(prev)+':</b> '+esc(pv.stap)+'<div class="form" style="margin-top:8px"><label class="f">Is dit uitgevoerd?<select data-pl="hs.'+per+'.vorigOk">'+[['','Nog niet beantwoord'],['ja','Ja'],['deels','Deels'],['nee','Nee']].map(o=>'<option value="'+o[0]+'"'+((h.vorigOk||'')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label></div></div>':'';
+ const form='<div class="card" style="margin-top:14px"><div class="form"><label class="f" style="grid-column:1/-1">Wat ging goed?'+pta('hs.'+per+'.goed',h.goed,'Feiten en werkwijzen')+'</label><label class="f" style="grid-column:1/-1">Wat ging minder goed?'+pta('hs.'+per+'.minder',h.minder,'Feiten en werkwijzen, geen namen')+'</label><label class="f" style="grid-column:1/-1">Wat leren we hieruit?'+pta('hs.'+per+'.leer',h.leer,'')+'</label><label class="f" style="grid-column:1/-1">Eén verbeterstap voor de volgende maand'+pta('hs.'+per+'.stap',h.stap,'Klein en concreet')+'</label></div></div>';
+ const hist=Object.keys(p.hs).sort().reverse().filter(k=>k!==per&&(p.hs[k].stap||p.hs[k].leer)).slice(0,6);
+ const hl=hist.length?'<div class="card" style="margin-top:14px"><h3>Eerdere reflecties</h3><ul class="notes">'+hist.map(k=>'<li><b>'+esc(k)+':</b> '+esc(p.hs[k].stap||p.hs[k].leer)+(p.hs[k].vorigOk?' <span class="note">(vorige stap uitgevoerd: '+esc(p.hs[k].vorigOk)+')</span>':'')+'</li>').join('')+'</ul></div>':'';
+ return top+facts+prevBlock+form+hl}
+// ---- beslissingenlogboek ----
+function bsDue(b){return !!(b.hermeet&&b.hermeet<=TODAY()&&b.status!=='klaar')}
+function pBs(){const p=PL(),L=p.bs,due=L.filter(bsDue).length;
+ const top='<div class="card"><h3>Beslissingenlogboek</h3><div class="hint">Leg belangrijke beslissingen vast met de reden en wanneer je ze evalueert. Zo leer je van wat je besliste in plaats van het te vergeten. '+NOTE_FUNC+'</div><div class="row" style="margin-top:8px"><button class="btn brown" data-act="bsAdd">Beslissing toevoegen</button></div>'+(due?'<div class="banner warn" style="margin-top:10px"><i></i>'+due+' beslissing(en) moeten nu geëvalueerd worden.</div>':'')+'</div>';
+ if(!L.length)return top+'<div class="card" style="margin-top:14px"><div class="empty">Nog geen beslissingen vastgelegd.</div></div>';
+ return top+L.slice().map((b,i)=>({b:b,i:i})).sort((a,c)=>String(c.b.d).localeCompare(String(a.b.d))).map(x=>{const b=x.b,i=x.i,ind=indById(b.ind),s=ind?serM(ind):[],l=s[s.length-1];
+  return'<div class="card" style="margin-top:14px"><div class="form"><label class="f">Datum'+pdt('bs.'+i+'.d',b.d)+'</label><label class="f">Eigenaar (functie)<input type="text" autocomplete="off" data-pl="bs.'+i+'.eigenaar" value="'+esc(b.eigenaar||'')+'"></label><label class="f">Evalueren op'+pdt('bs.'+i+'.hermeet',b.hermeet)+'</label><label class="f">Status<select data-pl="bs.'+i+'.status"><option value="open"'+(b.status!=='klaar'?' selected':'')+'>Open</option><option value="klaar"'+(b.status==='klaar'?' selected':'')+'>Geëvalueerd</option></select></label></div>'+
+  '<div class="form" style="margin-top:8px"><label class="f" style="grid-column:1/-1">Besluit'+pta('bs.'+i+'.besluit',b.besluit,'Wat is er beslist?')+'</label><label class="f" style="grid-column:1/-1">Reden en gegevens waarop het steunt'+pta('bs.'+i+'.reden',b.reden,'Welke cijfers of feiten?')+'</label></div>'+
+  '<div class="form" style="margin-top:8px"><label class="f">Indicator om te volgen<select data-pl="bs.'+i+'.ind">'+indOpts(b.ind,true)+'</select></label><label class="f">Waarde bij besluit<input type="text" inputmode="decimal" autocomplete="off" data-pl="bs.'+i+'.basis" value="'+esc(b.basis||'')+'"></label></div>'+(ind&&l?'<div class="note" style="margin-top:6px">Laatste waarde van '+esc(ind.naam)+': '+esc(fv(ind.u,l.v))+' ('+esc(l.k)+').</div>':'')+
+  '<div class="form" style="margin-top:8px"><label class="f" style="grid-column:1/-1">Uitkomst en les'+pta('bs.'+i+'.uitkomst',b.uitkomst,'Wat is er gebeurd? Wat leren we?')+'</label></div><div class="row" style="margin-top:8px">'+(bsDue(b)?'<span class="tag warn">Te evalueren</span>':'')+'<button class="btn ghost sm" data-act="bsDel" data-i="'+i+'">Wissen</button></div></div>'}).join('')}
+// ---- opvolging op de directiecockpit en het rapport ----
+function planTeaser(){const L=doelCalc(),p=PL(),it=[];
+ const lag=[];L.forEach(x=>x.krs.forEach(c=>{if(c.ok&&(c.s.k==='achter'||c.s.k==='gemist'||c.s.k==='let'))lag.push({d:x.d,c:c})}));
+ lag.slice(0,3).forEach(z=>it.push('<li><b>'+esc(z.d.titel||'Doel')+':</b> '+esc(z.c.ind.naam)+' staat op '+esc(fv(z.c.ind.u,z.c.cur))+' met doel '+esc(fv(z.c.ind.u,z.c.tg))+' ('+z.c.s.t.toLowerCase()+'). <button class="btn ghost sm" data-go="doel">Bekijk</button></li>'));
+ const kd=p.kz.filter(kzDue).length;if(kd)it.push('<li>'+kd+' kaizen-kaart(en) wachten op hermeting. <button class="btn ghost sm" data-go="kz">Bekijk</button></li>');
+ const bd=p.bs.filter(bsDue).length;if(bd)it.push('<li>'+bd+' beslissing(en) moeten geëvalueerd worden. <button class="btn ghost sm" data-go="bs">Bekijk</button></li>');
+ const ml=monthList(),lc=ml.filter(x=>x<MONTH()).pop();if(lc&&!(p.hs[lc]&&(p.hs[lc].goed||p.hs[lc].minder||p.hs[lc].leer||p.hs[lc].stap)))it.push('<li>De reflectie van '+esc(lc)+' is nog niet ingevuld. <button class="btn ghost sm" data-go="hs">Reflecteren</button></li>');
+ const ro=bRows(),yo=ro.filter(r=>r.closed&&r.has&&r.b_omzet!==null&&r.a_omzet!==null);if(yo.length>=2){const b=sum(yo.map(r=>r.b_omzet)),a=sum(yo.map(r=>r.a_omzet)),st=bStat('omzet',b,a);if(st.c==='bad'||st.c==='warn')it.push('<li>Omzet tot nu is '+st.t.replace('−','').replace('+','')+(st.d<0?' onder':' boven')+' budget. <button class="btn ghost sm" data-go="budget">Bekijk</button></li>')}
+ const has=p.doelen.length||p.kz.length||p.bs.length||Object.keys(p.bud).length;
+ return'<div class="sec">Opvolging</div><div class="card">'+(it.length?'<ul class="notes">'+it.join('')+'</ul>':has?'<div class="note">Niets dat nu opvolging vraagt.</div>':'<div class="note">Je hebt nog geen jaardoelen, budget of verbeterkaarten ingesteld.</div><button class="btn ghost sm" data-go="doel" style="margin-top:8px">Jaardoelen instellen</button>')+'</div>'}
+function planReport(){const L=doelCalc(),p=PL(),rows=[];L.forEach(x=>x.krs.forEach(c=>{if(c.ok)rows.push({d:x.d,c:c})}));
+ const ml=monthList(),lc=ml.filter(x=>x<MONTH()).pop(),w=lc?wasteOf(lc):null,ro=bRows().filter(r=>r.closed&&r.has&&r.b_omzet!==null&&r.a_omzet!==null);
+ let s='<div class="card" style="margin-top:14px"><h3>Doelen, budget en verbeteren</h3>';
+ s+=rows.length?'<div class="scroll"><table><thead><tr><th>Doel</th><th>Resultaat</th><th class="n">Nu</th><th class="n">Doel</th><th>Status</th></tr></thead><tbody>'+rows.map(z=>'<tr><td style="white-space:normal">'+esc(z.d.titel||'—')+'</td><td style="white-space:normal">'+esc(z.c.ind.naam)+'</td><td class="n">'+esc(fv(z.c.ind.u,z.c.cur))+'</td><td class="n">'+esc(fv(z.c.ind.u,z.c.tg))+' ('+esc(z.c.dl)+')</td><td><span class="tag '+z.c.s.c+'">'+z.c.s.t+'</span></td></tr>').join('')+'</tbody></table></div>':'<div class="note">Geen jaardoelen ingesteld.</div>';
+ if(ro.length){const b=sum(ro.map(r=>r.b_omzet)),a=sum(ro.map(r=>r.a_omzet)),st=bStat('omzet',b,a);s+='<div style="margin-top:8px"><b>Budget.</b> Omzet over '+ro.length+' afgesloten maand(en): € '+fmt(a,0)+' tegenover budget € '+fmt(b,0)+' ('+st.t+').</div>'}
+ if(w&&w.total!==null)s+='<div style="margin-top:6px"><b>Geschatte verspilling in '+esc(lc)+':</b> € '+fmt(w.total,0)+(w.pct!==null?' ('+fmt(w.pct*100,1)+' % van de omzet)':'')+'. Schatting op basis van eigen aannames.</div>';
+ const kz=p.kz;if(kz.length){const ef=kz.map(kzEffect).filter(Boolean),ok=ef.filter(e=>e.kind==='doel'||e.kind==='beter').length;s+='<div style="margin-top:6px"><b>Kaizen.</b> '+kz.length+' kaart(en), '+kz.filter(k=>k.status==='geborgd').length+' geborgd, '+ok+' met gemeten verbetering. Een verbetering bewijst niet dat de maatregel de oorzaak is.</div>'}
+ return s+'</div>'}
+// ---- handelingen ----
+function krDefaults(kr){const ind=indById(kr.ind);if(!ind)return;const s=serM(ind),l=s[s.length-1];
+ if(l&&(kr.start===undefined||kr.start===''))kr.start=r1(uOut(ind,l.v));
+ if((kr.doel===undefined||kr.doel==='')&&ind.doel!==null&&ind.doel!==undefined&&isFinite(ind.doel))kr.doel=r1(uOut(ind,ind.doel));
+ if(!isYM(kr.van))kr.van=l?l.k:MONTH()}
+function PLchg(path){let m=path.match(/^doelen\.(\d+)\.kr\.(\d+)\.ind$/);if(m){const d=PL().doelen[+m[1]];if(d&&d.kr&&d.kr[+m[2]]){const k=d.kr[+m[2]];k.start='';k.doel='';krDefaults(k)}return}
+ m=path.match(/^kz\.(\d+)\.ind$/);if(m){const k=PL().kz[+m[1]];if(k){const ind=indById(k.ind);if(ind){const s=serM(ind),l=s[s.length-1];if(l&&!k.baseline)k.baseline=r1(uOut(ind,l.v));if(!k.doel&&ind.doel!==null&&ind.doel!==undefined&&isFinite(ind.doel))k.doel=r1(uOut(ind,ind.doel))}}}}
+function bDistr(yr,f,tot,mode){const sz=mode==='sz'?seizoen():null,ms=Array.from({length:12},(_,i)=>yr+'-'+String(i+1).padStart(2,'0')),ws=ms.map(m=>{const w=werkdagen(m),n=w?w.net:20;return n*(sz&&sz.idx[m.slice(5)]?sz.idx[m.slice(5)]:1)}),sw=sum(ws),p=PL();let acc=0;
+ ms.forEach((m,i)=>{if(!p.bud[m])p.bud[m]={};const v=i===11?tot-acc:Math.round(tot*ws[i]/sw);acc+=v;p.bud[m][f]=String(Math.max(0,v))})}
+Object.assign(ACT,{
+ dAdd(){PL().doelen.push({id:uid(),titel:'',eigenaar:'',deadline:(new Date().getFullYear())+'-12',kr:[]});save();render()},
+ dDel(el){const i=+el.dataset.i;confirmDel('Doel wissen',()=>{PL().doelen.splice(i,1)})},
+ dKr(el){const d=PL().doelen[+el.dataset.i];if(!d)return;if(!Array.isArray(d.kr))d.kr=[];if(d.kr.length>=3)return;const kr={ind:'',start:'',doel:'',van:MONTH()};
+  const first=['no','bez','omz','nieuw'].map(indById).find(i=>i&&serM(i).length)||INDS()[0];kr.ind=first?first.id:'';krDefaults(kr);d.kr.push(kr);save();render()},
+ dKrDel(el){const d=PL().doelen[+el.dataset.i];if(d&&d.kr){d.kr.splice(+el.dataset.j,1);save();render()}},
+ kzFromKr(el){const d=PL().doelen[+el.dataset.i],k=d&&d.kr&&d.kr[+el.dataset.j];if(!k)return;const ind=indById(k.ind);
+  PL().kz.push({id:uid(),probleem:(d.titel||'')+(ind?': '+ind.naam:''),ind:k.ind,baseline:k.start||'',doel:k.doel||'',hermeet:addDays(TODAY(),90),w:{},maatregel:'',eigenaar:d.eigenaar||'',start:TODAY(),status:'open',borg:''});save();page='kz';render();window.scrollTo(0,0)},
+ bVerdeel(el){const p=PL(),yr=p.bjaar,bj=p.bj[yr]||{};let n=0;BF.forEach(f=>{const t=num(bj[f[0]]);if(t!==null&&t>=0){bDistr(yr,f[0],Math.round(t),p.bjmode==='sz'&&seizoen()?'sz':'wd');n++}});save();render();toast(n?n+' budgetlijn(en) verdeeld':'Vul eerst een jaartotaal in')},
+ kzAdd(){PL().kz.push({id:uid(),probleem:'',ind:'',baseline:'',doel:'',hermeet:addDays(TODAY(),60),w:{},maatregel:'',eigenaar:'',start:TODAY(),status:'open',borg:''});save();render()},
+ kzDel(el){const i=+el.dataset.i;confirmDel('Kaart wissen',()=>{PL().kz.splice(i,1)})},
+ kzAct(el){const k=PL().kz[+el.dataset.i];if(!k||k.act)return;S.acties.push({id:uid(),titel:'Kaizen: '+(k.probleem||'zonder titel'),domein:'ag',eigenaar:k.eigenaar||'',deadline:k.hermeet||addDays(TODAY(),30),horizon:30,prio:'Midden',status:'open'});k.act=true;save();render();toast('Toegevoegd aan het actieplan')},
+ bsAdd(){PL().bs.push({id:uid(),d:TODAY(),besluit:'',reden:'',eigenaar:'',ind:'',basis:'',hermeet:addDays(TODAY(),90),uitkomst:'',status:'open'});save();render()},
+ bsDel(el){const i=+el.dataset.i;confirmDel('Beslissing wissen',()=>{PL().bs.splice(i,1)})}
+});
+// ---- routing ----
+Object.assign(GRP,{doel:'plan',budget:'plan',verspil:'plan',kz:'kaizen',hs:'kaizen',bs:'kaizen'});
+SUB.plan=[['doel','Jaardoelen'],['budget','Budget'],['verspil','Verspilling']];
+SUB.kaizen=[['kz','Kaizen-kaarten'],['hs','Reflectie'],['bs','Beslissingen']];
+Object.assign(TT,{doel:['Jaar','doelen'],budget:['Budget','& seizoen'],verspil:['Verspilling','in euro'],kz:['Kaizen','kaarten'],hs:['Maand','reflectie'],bs:['Beslissingen','logboek']});
+NAV.splice(2,0,['plan','doel','Doelen & budget','target'],['kaizen','kz','Verbeteren','list']);
+const LIVE={doel:doelOut,budget:budOut,verspil:verOut};
+const _pdir2=VIEWS.pdir,_prap2=VIEWS.prap;
+Object.assign(VIEWS,{doel:pDoel,budget:pBudget,verspil:pVerspil,kz:pKz,hs:pHs,bs:pBs,pdir:()=>_pdir2()+planTeaser(),prap:()=>_prap2()+planReport()});
+document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.pl)return;const t=el.type;if(t==='date'||el.tagName==='SELECT'||t==='checkbox')return;
+ setP('pl.'+el.dataset.pl,el.value);save();if(el.dataset.live&&LIVE[page]){const o=$('#pl_out');if(o)o.innerHTML=LIVE[page]()}});
+document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.pl)return;const t=el.type;if(!(t==='date'||el.tagName==='SELECT'||t==='checkbox'))return;
+ setP('pl.'+el.dataset.pl,t==='checkbox'?(el.checked?'1':''):el.value);PLchg(el.dataset.pl);save();render()});
+// ---- demo ----
+function demoPlan(){const p=PL();p.doelen=[];p.kz=[];p.hs={};p.bs=[];p.bud={};p.bj={};p.asm={herb:'25',adm:'6',uurk:'35',over:''};p.bjmode='wd';
+ const y=String(new Date().getFullYear()),yn=String(new Date().getFullYear()+1);p.bjaar=y;
+ const ns=indById('no'),bz=indById('bez'),sn=ns?serM(ns):[],sb=bz?serM(bz):[];
+ if(sn.length&&sb.length){p.doelen.push({id:uid(),titel:'Een volle en betrouwbare agenda',eigenaar:'Praktijkmanager',deadline:yn+'-06',kr:[
+  {ind:'no',start:r1(uOut(ns,sn[0].v)),doel:(ns.doel!==null&&ns.doel!==undefined)?r1(uOut(ns,ns.doel)):'5',van:sn[0].k},
+  {ind:'bez',start:r1(uOut(bz,sb[0].v)),doel:(bz.doel!==null&&bz.doel!==undefined)?r1(uOut(bz,bz.doel)):'85',van:sb[0].k}]});
+  p.kz.push({id:uid(),probleem:'No-shows in de avondagenda liggen hoger dan overdag',ind:'no',baseline:r1(uOut(ns,sn[0].v)),doel:(ns.doel!==null&&ns.doel!==undefined)?r1(uOut(ns,ns.doel)):'5',hermeet:sn[Math.min(1,sn.length-1)].k+'-28',w:{0:'Afspraken in de avond worden vaker niet nagekomen',1:'De herinnering komt pas een uur vooraf',2:'Er is geen vaste herinnering 48 uur vooraf',3:'De herinneringsprocedure is niet beschreven'},maatregel:'Vaste herinnering 48 uur en 24 uur vooraf voor alle afspraken',eigenaar:'Onthaal',start:addDays(TODAY(),-60),status:'bezig',borg:''})}
+ const ml=monthList(),moms=ml.map(m=>calc(monthRaw(m)));
+ const avg=k=>{const v=moms.map(c=>c[k]).filter(x=>x!==null&&x>0);return v.length?sum(v)/v.length:null};
+ const ao=avg('omzet'),ak=avg('kosten'),an=avg('nieuw');p.bj[y]={};
+ if(ao){p.bj[y].omzet=String(Math.round(ao*12*1.05));bDistr(y,'omzet',Math.round(ao*12*1.05),'wd')}
+ if(ak){p.bj[y].kosten=String(Math.round(ak*12));bDistr(y,'kosten',Math.round(ak*12),'wd')}
+ if(an){p.bj[y].nieuwe=String(Math.round(an*12*1.05));bDistr(y,'nieuwe',Math.round(an*12*1.05),'wd')}
+ const lc=ml.filter(x=>x<MONTH()).pop();
+ if(lc){p.hs[lc]={goed:'De herinneringsprocedure is ingevoerd en wordt gevolgd.',minder:'De wachttijd voor nieuwe aanmeldingen bleef te lang.',leer:'Een duidelijke vaste werkwijze werkt beter dan losse afspraken.',stap:'De wachtlijst wekelijks overlopen en vrijgekomen plaatsen meteen herbezetten.',vorigOk:''}}
+ p.bs.push({id:uid(),d:addDays(TODAY(),-30),besluit:'Twee avondplaatsen per week extra openen.',reden:'De bezetting in de avond ligt boven het gemiddelde en de wachttijd is hoog.',eigenaar:'Praktijkmanager',ind:'wacht',basis:'',hermeet:addDays(TODAY(),60),uitkomst:'',status:'open'})}
+const _d4=ACT.demo,_sd4=ACT.startDemo;
+ACT.demo=function(){_d4();demoPlan();save();render()};
+ACT.startDemo=function(){_sd4();demoPlan();save();render()};
+
 // ---------- events ----------
 document.addEventListener('click',e=>{
  const q=e.target.closest('[data-q]');if(q){const id=q.dataset.q,a=q.dataset.a;if(a==='')delete S.scan[id];else S.scan[id]=Number(a);save();render();return}
@@ -879,20 +1337,20 @@ document.addEventListener('click',e=>{
  if(e.target.id==='modal')closeM()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('xk')){const g=e.target.dataset.go;if(g){page=g;render()}}});
 document.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.x==='periode')return;
  if(el.dataset.x){setP(el.dataset.x,el.value);save();if(el.dataset.r){const v=$('#v_'+el.dataset.x);if(v)v.textContent=fmt(num(el.value)||0,0);const w=$('#scWrap');if(w)w.innerHTML=scenOut()}else if(page==='invoer')updLive();return}
  if(el.dataset.b){const[i,f]=el.dataset.b.split('.');S.beh[+i][f]=el.value;save();updLive();return}});
 document.addEventListener('change',e=>{const el=e.target;
- if(el.dataset.x&&el.dataset.x==='periode'){S.periode=el.value||MONTH();save();render();return}
+ if(el.dataset.x&&el.dataset.x==='periode'){ACT.setPer(el.value);return}
  if(el.dataset.x&&page==='scen'&&!el.dataset.r){render();return}
  if(el.dataset.cfg){S.cfg[el.dataset.cfg]=el.value;if(el.dataset.cfg==='sector')applyDefaults();save();render();return}
  if(el.id==='fi'&&el.files&&el.files[0]){const fr=new FileReader();fr.onload=()=>{$('#ta').value=String(fr.result||'')};fr.readAsText(el.files[0])}});
 $('#bExp').onclick=()=>ACT.exp();$('#bImp').onclick=()=>ACT.impJson();
 
 // test-haak (alleen gebruikt door de geautomatiseerde tests)
-if(typeof window!=='undefined')window.__ZP={ACT,pS,sqStats,weak,MET,metVal,snapNow,snapCmp,parsePrem,premKeys,allQ,werkdagen,feestdagenIn,TPL,calc,kpiList,cpi,signals,checks,scenario,capacity,parseCsv,applyImport,demo,eff,render,pages:VIEWS,get S(){return S},set S(v){S=v},setCfg(c){S.cfg=c;applyDefaults()},go(p){page=p},load,save};
-load();render();
+if(typeof window!=='undefined')window.__ZP={PL,krCalc,doelCalc,bRows,bStat,bDistr,seizoen,wasteOf,kzEffect,planTeaser,planReport,demoPlan,indById,serM,hsFacts,ordM,ACT,reg,verdict,series,INDS,MINDS,TU,wkKeyOf,wkMonday,wkWd,monthRaw,fromWeeks,parseWk,opGet,opSet,oldItems,autoSnap,pTrend,weekIssues,monthList,fv,pS,sqStats,weak,MET,metVal,snapNow,snapCmp,parsePrem,premKeys,allQ,werkdagen,feestdagenIn,TPL,calc,kpiList,cpi,signals,checks,scenario,capacity,parseCsv,applyImport,demo,eff,render,pages:VIEWS,get S(){return S},set S(v){S=v},setCfg(c){S.cfg=c;applyDefaults()},go(p){page=p},load,save};
+load();render();bootAsk();
 })();
 </script>
-<script src="assistent.js" defer></script>
 </body>
 </html>
