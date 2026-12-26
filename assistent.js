@@ -1,4 +1,5 @@
-// Zenpertise assistent: robot met vaste uitleg in de Praktijkcockpit. Geen chat, geen gegevens naar buiten.
+// Zenpertise assistent: robot met vaste uitleg en chat.
+// Alleen bij een chatvraag gaat er tekst naar de Zenpertise-server; cijfers enkel als de klant dat aanvinkt.
 (function(){
 'use strict';
 const host=document.createElement('div');host.id='zp-assistent';
@@ -14,9 +15,22 @@ button:hover{background:#FAF3EC}
 #panel{width:min(320px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:radial-gradient(420px 260px at 80% -10%,#F7EEE6,transparent),var(--panel,#F7F1EC);color:var(--ink,#2A201A);border:1px solid #E4D7CC;border-radius:20px;padding:12px;box-shadow:0 18px 40px -8px rgba(90,60,40,.35)}
 [hidden]{display:none!important}
 header{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px}
-#c{width:100%;aspect-ratio:1/1;display:block}
+#c{width:190px;max-width:100%;aspect-ratio:1/1;display:block;margin:0 auto;cursor:pointer}
+#panel.open-area #c{width:130px}
 #t{background:var(--card,#FDFAF7);border:1px solid var(--line,#EBE0D6);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.45;min-height:62px}
-.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+#area{margin-top:8px;max-height:200px;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.45}
+.msg{padding:8px 10px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;flex:none}
+.me{align-self:flex-end;background:var(--brown,#6B4A33);color:#fff;max-width:85%}
+.bot{align-self:flex-start;background:var(--card,#FDFAF7);border:1px solid var(--line,#EBE0D6);max-width:95%}
+.item{flex:none;text-align:left;font-weight:500;padding:8px 10px}
+.item b{display:block;font-weight:700}
+.item span{color:var(--mute,#7E6C60);font-size:12px}
+form{display:flex;gap:6px;margin-top:8px}
+#q{flex:1;min-width:0;font:inherit;font-size:14px;border:1px solid var(--line,#EBE0D6);border-radius:11px;padding:8px 10px;background:#fff;color:var(--ink,#2A201A)}
+#send{background:var(--brown,#6B4A33);color:#fff;border:0;padding:8px 12px}
+button:disabled{opacity:.55;cursor:default}
+label{display:flex;gap:6px;align-items:flex-start;margin-top:8px;font-size:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 small{display:block;margin-top:8px;color:var(--mute,#7E6C60);font-size:11px}
 </style>
 <button id="open" type="button">Assistent</button>
@@ -24,8 +38,11 @@ small{display:block;margin-top:8px;color:var(--mute,#7E6C60);font-size:11px}
 <header><span>Zenpertise assistent</span><button id="x" type="button" aria-label="Assistent sluiten">✕</button></header>
 <canvas id="c" role="img" aria-label="Robotassistent van Zenpertise"></canvas>
 <div id="t" aria-live="polite"></div>
-<div class="row"><button id="uit" type="button">Leg dit uit</button><button id="let" type="button">Aandachtspunten</button><button id="tev" type="button">Tevredenheid</button></div>
-<small>Digitale assistent met vaste uitleg. Er is nog geen chat.</small>
+<div id="area" aria-live="polite" hidden></div>
+<div class="row"><button id="uit" type="button">Leg dit uit</button><button id="nu" type="button">Wat doe ik nu?</button><button id="let" type="button">Aandachtspunten</button><button id="cij" type="button">Alle cijfers</button><button id="tev" type="button">Tevredenheid</button><button id="chat" type="button">Ons gesprek</button></div>
+<form id="f"><input id="q" maxlength="600" autocomplete="off" placeholder="Stel je vraag…" aria-label="Stel je vraag"><button id="send" type="submit">Stuur</button></form>
+<label><input type="checkbox" id="mee"><span>Stuur mijn cijfers mee voor een antwoord op maat</span></label>
+<small>Je vraag gaat naar de Zenpertise-server en wordt beantwoord door een AI-model. Typ geen namen of patiëntgegevens. AI kan zich vergissen.</small>
 </div>`;
 const $=id=>root.getElementById(id);
 let bot=null,loading=false,page='dir',idle,back,sig=0;
@@ -37,7 +54,7 @@ actie:'Hier zet je je acties voor 30, 60 en 90 dagen.',
 rap:'Hier maak je je rapport en vind je de instellingen.',
 inst:'Hier pas je je praktijk en je doelen aan.',
 imp:'Hier laad je een CSV-bestand in. De laatste maand wordt je huidige periode.',
-over:'Hier lees je wat de cockpit doet. Je cijfers blijven in je eigen browser.'};
+over:'Hier lees je wat de cockpit doet. Je cijfers blijven in je eigen browser, tenzij je in de chat aanvinkt dat ze mee mogen.'};
 function Robot(){
 const cv=root.getElementById('c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
@@ -178,11 +195,54 @@ function show(){$('panel').hidden=false;$('open').hidden=true;
 function hide(){$('panel').hidden=true;$('open').hidden=false;clearTimeout(idle);clearTimeout(back);if(bot)bot.stop()}
 $('open').onclick=show;
 $('x').onclick=()=>{if(!bot){hide();return}play('buig','Graag gedaan. Tot de volgende keer!');back=setTimeout(hide,1300)};
-$('uit').onclick=()=>{if(!bot){$('t').textContent=explain();return}play('wijs',explain())};
-$('let').onclick=()=>{const d=data();if(!d){play('weetniet','Dat weet ik nog niet. Stel eerst je praktijk in.');return}
- if(!d.sig.length){if(d.K.every(k=>k.v===null))play('weetniet','Dat weet ik nog niet. Vul eerst je cijfers in.');else play('duim','Goed zo! Ik zie nu geen aandachtspunten in je ingevulde cijfers.');return}
- const s=d.sig[sig++%d.sig.length];play('denk','Even kijken…',['letop','Let op: '+s.tekst+(s.ctx?'. '+s.ctx:'')],1100)};
-$('tev').onclick=()=>{const c=bot?chart():null;if(!c||c.v===null){play('weetniet','Ik zie nog geen meting. Vul bij Invoer je tevredenheid in, van 1 tot 5.');return}
+$('uit').onclick=()=>{area(null);if(!bot){$('t').textContent=explain();return}play('wijs',explain())};
+// lijsten waarin je kan doorklikken
+const chatLog=[];let view=null,busy=false;
+function area(name){view=name;const el=$('area');el.hidden=!name;el.textContent='';$('panel').classList.toggle('open-area',!!name);return el}
+function add(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
+function goto(p){const Z=window.__ZP;if(!Z||!PAGES[p])return;Z.go(p);Z.render();page=p;window.scrollTo(0,0);play('wijs',explain())}
+function item(title,sub,p){const b=add('button','item');b.type='button';b.appendChild(add('b','',title));b.appendChild(add('span','',sub));b.onclick=()=>goto(p);return b}
+const target=x=>x.k==='scan'?'scan':PAGES[x.link]?x.link:'actie';
+$('let').onclick=()=>{const d=data();if(!d){area(null);play('weetniet','Dat weet ik nog niet. Stel eerst je praktijk in.');return}
+ if(d.K.every(k=>k.v===null)){area(null);play('weetniet','Dat weet ik nog niet. Vul eerst je cijfers in.');return}
+ if(!d.sig.length){area(null);play('duim','Goed zo! Ik zie nu geen aandachtspunten in je ingevulde cijfers.');return}
+ const el=area('let');d.sig.forEach(x=>el.appendChild(item(x.prio+' · '+x.tekst,x.ctx||'',target(x))));
+ play('letop',(d.sig.length===1?'Ik zie 1 aandachtspunt.':'Ik zie '+d.sig.length+' aandachtspunten.')+' Klik er een aan om erheen te gaan.')};
+$('cij').onclick=()=>{const d=data();if(!d){area(null);play('weetniet','Dat weet ik nog niet. Stel eerst je praktijk in.');return}
+ const el=area('cij'),S={ok:'op doel',warn:'let op',bad:'niet op doel',unk:'niet ingevuld',inf:'ter info'};
+ d.K.forEach(k=>el.appendChild(item(k.naam+': '+k.txt,(S[k.stat]||'')+' · doel: '+k.doel,k.v===null?'invoer':'dir')));
+ play('uitleg','Dit zijn al je cijfers van deze periode.')};
+$('nu').onclick=()=>{const d=data();if(!d){area(null);play('wijs','Start de voorbeeldpraktijk of stel je eigen praktijk in.');return}
+ let t,p,w;const x=d.sig.find(x=>x.k!=='data');
+ if(d.K.every(k=>k.v===null)){t='Vul je cijfers van de maand in';w='Zonder cijfers kan ik niets beoordelen.';p='invoer'}
+ else if(x){t=x.stap||x.tekst;w=x.tekst;p=x.stap?'actie':target(x)}
+ else if(d.sig.length){t='Vul de ontbrekende cijfers aan';w=d.sig[0].tekst;p='invoer'}
+ else{t='Maak je maandrapport';w='Er zijn nu geen aandachtspunten.';p='rap'}
+ area('nu').appendChild(item(t,w+' Klik om erheen te gaan.',p));play('wijs','Dit zou ik nu eerst doen.')};
+$('c').onclick=()=>{const m=[['welkom','Hallo!'],['duim','Goed bezig!'],['top','Samen komen we er.'],['wandel','Even de benen strekken.']];play(...m[sig++%m.length])};
+// chat via de bestaande vraagfunctie van de Zenpertise-server
+const API='https://zenpertise-backend.onrender.com/api/qa';
+function drawChat(){const el=area('chat');if(!chatLog.length)el.appendChild(add('div','msg bot','Nog geen gesprek. Typ hieronder je vraag.'));
+ chatLog.forEach(m=>el.appendChild(add('div','msg '+(m.role==='user'?'me':'bot'),m.content)));
+ if(busy)el.appendChild(add('div','msg bot','Bezig met typen… Het eerste antwoord kan tot een minuut duren.'));
+ el.scrollTop=el.scrollHeight}
+$('chat').onclick=()=>{drawChat();play('luister','Ik luister.')};
+function payload(q){const d=data(),cfg=window.__ZP&&window.__ZP.S.cfg,name={kine:'Kinesitherapie',logo:'Logopedie',tandarts:'Tandheelkunde',huisarts:'Huisartsenpraktijk',dierenarts:'Dierenartsenpraktijk'};
+ let c='(Context, geen vraag. Ik werk nu in de Zenpertise OS Praktijkcockpit, niet in de Quick Scan. De cockpit heeft de pagina\u2019s Overzicht, Invoer, Scenario\u2019s, Performance Index, Actieplan en Rapport. Ik sta op de pagina waarover geldt: '+explain()+' Antwoord in het Nederlands, in gewone taal, kort (hoogstens 120 woorden), zonder opmaaktekens. Zeg het eerlijk als je iets niet weet.';
+ if($('mee').checked&&d){const k=d.K.filter(k=>k.v!==null).map(k=>k.naam+' '+k.txt+' (doel '+k.doel+')');if(k.length)c+=' Mijn cijfers van '+(d.Z.S.periode||'deze periode')+': '+k.join('; ')+'.'}
+ return{sector:(cfg&&name[cfg.sector])||'Zorgpraktijk',history:[{role:'user',content:c+')'},{role:'assistant',content:'Genoteerd.'},...chatLog.slice(-8)],message:q}}
+async function ask(q){busy=true;$('send').disabled=true;const body=JSON.stringify(payload(q));chatLog.push({role:'user',content:q});drawChat();play('denk','Even nadenken…');
+ const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),60000);
+ let reply=null,fout='Ik krijg nu geen verbinding. Je vraag staat nog in het vak, probeer het zo opnieuw.';
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body,signal:stop.signal});
+  if(r.status===429)fout='Er kwamen te veel vragen na elkaar. Probeer het over enkele minuten opnieuw.';
+  else if(r.ok){const j=await r.json();if(j&&typeof j.reply==='string'&&j.reply.trim())reply=j.reply.replace(/\*\*|^#+\s*/gm,'').trim()}}catch(e){}
+ clearTimeout(timer);busy=false;$('send').disabled=false;
+ if(reply){chatLog.push({role:'assistant',content:reply});if(view==='chat')drawChat();play('uitleg','Hier is mijn antwoord.')}
+ else{chatLog.pop();if(!$('q').value)$('q').value=q;drawChat();$('area').appendChild(add('div','msg bot',fout));$('area').scrollTop=$('area').scrollHeight;play('weetniet','Dat lukte niet.')}}
+$('f').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim();if(!q||busy)return;$('q').value='';ask(q)};
+for(const n of ['keydown','keyup','keypress'])root.addEventListener(n,e=>e.stopPropagation());
+$('tev').onclick=()=>{area(null);const c=bot?chart():null;if(!c||c.v===null){play('weetniet','Ik zie nog geen meting. Vul bij Invoer je tevredenheid in, van 1 tot 5.');return}
  const f=x=>x.toFixed(1).replace('.',',');
  play('uitleg','Je klanten geven je '+f(c.v)+' op 5'+(c.doel===null?'.':c.ok?'. Je doel van '+f(c.doel)+' is gehaald.':'. Je doel is '+f(c.doel)+'.'))};
 // meebewegen met wat de klant doet
@@ -193,7 +253,7 @@ document.addEventListener('click',e=>{if(mine(e))return;
   else if(a.dataset.act==='start'){page='dir';play('top','Mooi! Je praktijk is ingesteld.')}
   if(bot)setTimeout(chart,50)}},true);
 document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input,textarea,select'))play('luister','Ik kijk mee. Vul gerust in.')});
-document.addEventListener('input',()=>play('typ','Ik zie je cijfers binnenkomen.'));
-document.addEventListener('change',()=>{play('ja','Genoteerd.');if(bot)setTimeout(chart,50)});
+document.addEventListener('input',e=>{if(!mine(e))play('typ','Ik zie je cijfers binnenkomen.')});
+document.addEventListener('change',e=>{if(mine(e))return;play('ja','Genoteerd.');if(bot)setTimeout(chart,50)});
 document.body.appendChild(host);
 })();
